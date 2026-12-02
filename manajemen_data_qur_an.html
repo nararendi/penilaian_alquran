@@ -414,8 +414,8 @@
     <!-- ==================== HALAMAN LOGIN UTAMA (STATIS, CENTER & RESPONSIF) ==================== -->
     <div id="login-screen"
         class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-gradient-to-br from-emerald-50 via-teal-50/50 to-amber-50/40 p-3 sm:p-6 relative">
-        <!-- Ornamen Ambient Lembut -->
-        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <!-- Ornamen Ambient Lembut (Desktop) -->
+        <div class="pointer-events-none hidden sm:block fixed inset-0 overflow-hidden">
             <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl"></div>
             <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-teal-300/20 blur-3xl"></div>
             <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-amber-200/25 blur-3xl"></div>
@@ -897,16 +897,16 @@
                     <div class="relative flex-1 max-w-md">
                         <i data-lucide="search"
                             class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="master-search" oninput="renderMasterTable()"
+                        <input type="text" id="master-search" oninput="onSearchInput('master')"
                             placeholder="Cari NIPD atau Nama Siswa..."
                             class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                     </div>
                     <div class="grid grid-cols-2 sm:flex gap-2">
-                        <select id="master-filter-class" onchange="renderMasterTable()"
+                        <select id="master-filter-class" onchange="resetPageAndRender('master')"
                             class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Semua Kelas</option>
                         </select>
-                        <select id="master-filter-gender" onchange="renderMasterTable()"
+                        <select id="master-filter-gender" onchange="resetPageAndRender('master')"
                             class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Semua L/P</option>
                             <option value="L">Laki-laki (L)</option>
@@ -934,6 +934,9 @@
                             <tbody id="master-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
                             </tbody>
                         </table>
+                    </div>
+                    <div id="master-pagination-bar"
+                        class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                     </div>
                     <div
                         class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
@@ -965,7 +968,7 @@
                     <div class="relative flex-1 max-w-md">
                         <i data-lucide="search"
                             class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="pembimbing-search" oninput="renderPembimbingTable()"
+                        <input type="text" id="pembimbing-search" oninput="onSearchInput('pembimbing')"
                             placeholder="Cari nama pembimbing atau kelas bimbingan..."
                             class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                     </div>
@@ -1001,18 +1004,18 @@
                     <div class="relative flex-1 max-w-md">
                         <i data-lucide="search"
                             class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="search-input" oninput="renderCapaianTable()"
+                        <input type="text" id="search-input" oninput="onSearchInput('capaian')"
                             placeholder="Cari NIPD, siswa, kelas, surah, atau hafalan..."
                             class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <select id="filter-class" onchange="renderCapaianTable()"
+                        <select id="filter-class" onchange="resetPageAndRender('capaian')"
                             class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Semua Kelas</option>
                         </select>
 
-                        <select id="filter-media" onchange="renderCapaianTable()"
+                        <select id="filter-media" onchange="resetPageAndRender('capaian')"
                             class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Semua Media</option>
                             <option value="Jilid 1">Jilid 1</option>
@@ -1024,7 +1027,7 @@
                             <option value="BELUM">Belum Ada Setoran</option>
                         </select>
 
-                        <select id="filter-record" onchange="renderCapaianTable()"
+                        <select id="filter-record" onchange="resetPageAndRender('capaian')"
                             class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                             <option value="ALL">Semua Warna Record</option>
                             <option value="hijau">Hijau (Lancar / Lanjut)</option>
@@ -1054,6 +1057,9 @@
                             <tbody id="capaian-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
                             </tbody>
                         </table>
+                    </div>
+                    <div id="capaian-pagination-bar"
+                        class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                     </div>
                     <div
                         class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
@@ -1172,7 +1178,7 @@
                             <div class="relative flex-1 max-w-md">
                                 <i data-lucide="search"
                                     class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="rekap-siswa-search" oninput="renderRekapanSiswaView()"
+                                <input type="text" id="rekap-siswa-search" oninput="onSearchInput('rekapSiswa')"
                                     placeholder="Cari NIPD atau nama siswa..."
                                     class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
                             </div>
@@ -1296,6 +1302,9 @@
                                 </thead>
                                 <tbody id="rekap-siswa-tbody" class="divide-y divide-slate-100"></tbody>
                             </table>
+                        </div>
+                        <div id="rekap-siswa-pagination-bar"
+                            class="no-print px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                         </div>
                         <div
                             class="print-table-footer px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -2263,10 +2272,11 @@
             document.getElementById('app-shell').classList.remove('hidden');
             const savedTab = sessionStorage.getItem(SESSION_ACTIVE_TAB_KEY);
             if (savedTab) activeTab = savedTab;
-            refreshAllViews();
+            ensurePembimbingUsersSynced();
+            applyRoleUIState();
+            syncClassFilterDropdowns();
             switchTab(activeTab);
             startRealtimeSyncLoop();
-            lucide.createIcons();
         }
 
         function toggleLoginCloudBox(forceShow = null) {
@@ -2474,6 +2484,12 @@
             return Boolean(activeInTable || hasDirtyRow);
         }
 
+        let lastCloudDataSignature = '';
+
+        function computeSyncDataSignature(siswa, pembimbing, capaian, users) {
+            return JSON.stringify([siswa || [], pembimbing || [], capaian || [], users || []]);
+        }
+
         function startRealtimeSyncLoop() {
             stopRealtimeSyncLoop();
             realtimeSyncTimer = setInterval(() => {
@@ -2481,7 +2497,7 @@
                     document.visibilityState === 'visible' && !isSyncInFlight && !hasOpenModal() && !hasPendingInlineCapaianEdits()) {
                     pullFromOnlineSpreadsheet(true);
                 }
-            }, 15000);
+            }, 30000);
         }
 
         function stopRealtimeSyncLoop() {
@@ -2571,26 +2587,42 @@
                     const data = await res.json();
 
                     if (data && data.status === 'ok') {
-                        if (Array.isArray(data.masterSiswa)) masterSiswa = data.masterSiswa;
-                        if (Array.isArray(data.masterPembimbing)) masterPembimbing = data.masterPembimbing;
-                        if (Array.isArray(data.capaianData)) capaianData = data.capaianData;
-                        if (Array.isArray(data.users) && data.users.length > 0) {
-                            appSettings.users = data.users;
-                            saveGlobalSettings(false);
-                        }
-                        saveCurrentTAData(false);
+                        const nextSiswa = Array.isArray(data.masterSiswa) ? data.masterSiswa : masterSiswa;
+                        const nextPembimbing = Array.isArray(data.masterPembimbing) ? data.masterPembimbing : masterPembimbing;
+                        const nextCapaian = Array.isArray(data.capaianData) ? data.capaianData : capaianData;
+                        const nextUsers = (Array.isArray(data.users) && data.users.length > 0) ? data.users : appSettings.users;
+
+                        const currentSig = lastCloudDataSignature || computeSyncDataSignature(masterSiswa, masterPembimbing, capaianData, appSettings.users);
+                        const incomingSig = computeSyncDataSignature(nextSiswa, nextPembimbing, nextCapaian, nextUsers);
+                        const hasDataChanged = incomingSig !== currentSig;
+                        lastCloudDataSignature = incomingSig;
+
                         const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                         appSettings.sync.lastSync = `Tarik data online: ${sysDate.shortDate} pukul ${nowTime} WIB`;
-                        saveGlobalSettings(false);
-                        updateBackendConnectionIndicators();
 
-                        if (loggedInUserId) {
-                            if (!getCurrentUser()) {
-                                handleLogout();
-                                return true;
+                        if (hasDataChanged) {
+                            masterSiswa = nextSiswa;
+                            masterPembimbing = nextPembimbing;
+                            capaianData = nextCapaian;
+                            if (Array.isArray(data.users) && data.users.length > 0) {
+                                appSettings.users = data.users;
                             }
-                            refreshAllViews();
+                            saveCurrentTAData(false);
+                            saveGlobalSettings(false);
+                            updateBackendConnectionIndicators();
+
+                            if (loggedInUserId) {
+                                if (!getCurrentUser()) {
+                                    handleLogout();
+                                    return true;
+                                }
+                                refreshAllViews();
+                            }
+                        } else {
+                            saveGlobalSettings(false);
+                            updateBackendConnectionIndicators();
                         }
+
                         if (!silent) showToast(`Data real-time TA ${activeAcademicYear} berhasil diperbarui dari Cloud!`);
                         return true;
                     }
@@ -3019,8 +3051,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function getMergedCapaian() {
             const scopedSiswa = getScopedMasterSiswa();
             const scopedCapaian = getScopedCapaianData();
+            const studentMap = new Map();
+            scopedSiswa.forEach(s => studentMap.set(String(s.nipd), s));
             return scopedCapaian.map(item => {
-                const student = scopedSiswa.find(s => s.nipd === item.nipd) || {
+                const student = studentMap.get(String(item.nipd)) || {
                     nipd: item.nipd,
                     name: "(Siswa Tidak Ditemukan)",
                     gender: "-",
@@ -3030,11 +3064,106 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             });
         }
 
+        const SURAH_BY_NO_MAP = new Map(QURAN_SURAHS.map(s => [s.no, s]));
+
         function getSurahByNo(no) {
-            return QURAN_SURAHS.find(s => s.no === Number(no)) || QURAN_SURAHS[0];
+            return SURAH_BY_NO_MAP.get(Number(no)) || QURAN_SURAHS[0];
         }
 
         const JUZ_30_SURAHS = QURAN_SURAHS.filter(s => s.no >= 78 && s.no <= 114);
+
+        const ICON_SVG_PENCIL = `<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
+        const ICON_SVG_PENCIL_SM = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
+        const ICON_SVG_TRASH = `<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+        const ICON_SVG_TRASH_SM = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+        const ICON_SVG_SAVE = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>`;
+
+        const tablePaginationState = {
+            master: { page: 1, pageSize: 25 },
+            capaian: { page: 1, pageSize: 25 },
+            rekapSiswa: { page: 1, pageSize: 25 }
+        };
+        const searchDebounceTimers = {};
+        let isPrintingRekap = false;
+
+        function paginateRows(rows, key) {
+            const state = tablePaginationState[key] || { page: 1, pageSize: 25 };
+            const total = rows.length;
+            const size = state.pageSize <= 0 ? Math.max(1, total) : state.pageSize;
+            const totalPages = Math.max(1, Math.ceil(total / size));
+            state.page = Math.max(1, Math.min(state.page, totalPages));
+            const startIdx = (state.page - 1) * size;
+            const endIdx = state.pageSize <= 0 ? total : Math.min(total, startIdx + size);
+            return {
+                items: rows.slice(startIdx, endIdx),
+                startIdx,
+                endIdx,
+                total,
+                page: state.page,
+                pageSize: state.pageSize,
+                totalPages
+            };
+        }
+
+        function renderPaginationBar(containerId, key, meta) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const { total, startIdx, endIdx, page, pageSize, totalPages } = meta;
+            const startDisplay = total === 0 ? 0 : startIdx + 1;
+            const pageSizes = [25, 50, 100, 0];
+            el.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span>Menampilkan <b>${startDisplay}–${endIdx}</b> dari <b>${total}</b> data</span>
+                        <label class="inline-flex items-center gap-1.5 text-slate-500">
+                            <span>Per halaman:</span>
+                            <select onchange="changeTablePageSize('${key}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                                ${pageSizes.map(sz => `<option value="${sz}" ${pageSize === sz ? 'selected' : ''}>${sz === 0 ? 'Semua' : sz}</option>`).join('')}
+                            </select>
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="changeTablePage('${key}', ${page - 1})" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 cursor-pointer transition">‹ Prev</button>
+                        <span class="px-2 font-semibold text-slate-700">Hal. ${page} / ${totalPages}</span>
+                        <button type="button" onclick="changeTablePage('${key}', ${page + 1})" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 cursor-pointer transition">Next ›</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTableByKey(key) {
+            if (key === 'master') renderMasterTable();
+            else if (key === 'pembimbing') renderPembimbingTable();
+            else if (key === 'capaian') renderCapaianTable();
+            else if (key === 'rekapSiswa') renderRekapanSiswaView();
+        }
+
+        function changeTablePage(key, nextPage) {
+            if (!tablePaginationState[key]) return;
+            tablePaginationState[key].page = Math.max(1, Number(nextPage) || 1);
+            renderTableByKey(key);
+        }
+
+        function changeTablePageSize(key, nextSize) {
+            if (!tablePaginationState[key]) return;
+            tablePaginationState[key].pageSize = Number(nextSize) || 0;
+            tablePaginationState[key].page = 1;
+            renderTableByKey(key);
+        }
+
+        function resetPageAndRender(key) {
+            if (tablePaginationState[key]) {
+                tablePaginationState[key].page = 1;
+            }
+            renderTableByKey(key);
+        }
+
+        function onSearchInput(key) {
+            clearTimeout(searchDebounceTimers[key]);
+            searchDebounceTimers[key] = setTimeout(() => {
+                resetPageAndRender(key);
+            }, 180);
+        }
 
         function formatHafalanText(row) {
             const surahNo = Number(row?.hafalanSurahNo || 0);
@@ -3182,15 +3311,21 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 return matchSearch && matchClass && matchGender;
             });
 
+            const scopedCapaian = getScopedCapaianData();
+            const capaianByNipd = new Map();
+            scopedCapaian.forEach(c => capaianByNipd.set(String(c.nipd), c));
+            const pg = paginateRows(filtered, 'master');
+
             const tbody = document.getElementById('master-table-body');
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data siswa pada TA ${activeAcademicYear}.</td></tr>`;
             } else {
-                tbody.innerHTML = filtered.map((s, idx) => {
-                    const cap = capaianData.find(c => c.nipd === s.nipd);
+                tbody.innerHTML = pg.items.map((s, idx) => {
+                    const rowNo = pg.startIdx + idx + 1;
+                    const cap = capaianByNipd.get(String(s.nipd));
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
-                            <td class="py-3 px-3 sm:px-4 text-slate-500">${idx + 1}</td>
+                            <td class="py-3 px-3 sm:px-4 text-slate-500">${rowNo}</td>
                             <td class="py-3 px-3 sm:px-4 font-mono text-xs font-semibold text-slate-700">${s.nipd}</td>
                             <td class="py-3 px-3 sm:px-4 font-semibold text-slate-900">${s.name}</td>
                             <td class="py-3 px-3 sm:px-4">
@@ -3207,18 +3342,18 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             </td>
                             <td class="py-3 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
                                 <button onclick="openMasterModal('${s.nipd}')" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Siswa">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    ${ICON_SVG_PENCIL}
                                 </button>
                                 <button onclick="deleteMasterSiswa('${s.nipd}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Siswa">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    ${ICON_SVG_TRASH}
                                 </button>
                             </td>
                         </tr>
                     `;
                 }).join('');
             }
-            document.getElementById('master-table-info').textContent = `Menampilkan ${filtered.length} dari ${scopedSiswa.length} siswa (TA ${activeAcademicYear})`;
-            lucide.createIcons();
+            document.getElementById('master-table-info').textContent = `Total ${filtered.length} dari ${scopedSiswa.length} siswa (TA ${activeAcademicYear})`;
+            renderPaginationBar('master-pagination-bar', 'master', pg);
         }
 
         function openMasterModal(editNipd = null) {
@@ -3464,17 +3599,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <td class="py-3 px-3 sm:px-4 text-center font-semibold text-slate-700">${totalBinaan} Siswa</td>
                             <td class="py-3 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
                                 <button onclick="openPembimbingModal(${p.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Pembimbing & Akun">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    ${ICON_SVG_PENCIL}
                                 </button>
                                 <button onclick="deletePembimbing(${p.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Pembimbing">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    ${ICON_SVG_TRASH}
                                 </button>
                             </td>
                         </tr>
                     `;
                 }).join('');
             }
-            lucide.createIcons();
         }
 
         function openPembimbingModal(editId = null) {
@@ -3646,11 +3780,25 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 .replace(/>/g, '&gt;');
         }
 
+        const CACHED_SURAH_OPTIONS_HTML = QURAN_SURAHS.map(s =>
+            `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat})</option>`
+        ).join('');
+
+        const CACHED_JUZ30_OPTIONS_HTML = JUZ_30_SURAHS.map(s =>
+            `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat} Ayat)</option>`
+        ).join('');
+
         function getInlineSurahOptionsHtml(selectedNo = 1) {
             const targetNo = Number(selectedNo) || 1;
-            return QURAN_SURAHS.map(s =>
-                `<option value="${s.no}" ${s.no === targetNo ? 'selected' : ''}>${s.no}. ${s.name} (${s.ayat})</option>`
-            ).join('');
+            return CACHED_SURAH_OPTIONS_HTML.replace(`value="${targetNo}"`, `value="${targetNo}" selected`);
+        }
+
+        function ensureInlineSurahOptionsLoaded(idx) {
+            const sel = document.getElementById(`inline-surah-${idx}`);
+            if (!sel || sel.dataset.loaded === '1') return;
+            const prevVal = Number(sel.value) || 1;
+            sel.innerHTML = getInlineSurahOptionsHtml(prevVal);
+            sel.dataset.loaded = '1';
         }
 
         function resolveDefaultTeacherForStudent(nipd) {
@@ -3683,6 +3831,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const jilidBox = document.getElementById(`inline-jilid-${idx}`);
             const quranBox = document.getElementById(`inline-quran-${idx}`);
             if (media === "Al-Qur'an") {
+                ensureInlineSurahOptionsLoaded(idx);
                 if (jilidBox) jilidBox.classList.add('hidden');
                 if (quranBox) quranBox.classList.remove('hidden');
                 onInlineSurahChange(idx, false);
@@ -3707,10 +3856,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
         function getInlineHafalanOptionsHtml(selectedNo = 0) {
             const targetNo = Number(selectedNo) || 0;
-            const opts = JUZ_30_SURAHS.map(s =>
-                `<option value="${s.no}" ${s.no === targetNo ? 'selected' : ''}>${s.no}. ${s.name} (${s.ayat} Ayat)</option>`
-            ).join('');
-            return `<option value="" ${targetNo < 78 ? 'selected' : ''}>-- Belum Hafalan Juz 30 --</option>${opts}`;
+            const emptyOpt = `<option value="" ${targetNo < 78 ? 'selected' : ''}>-- Belum Hafalan Juz 30 --</option>`;
+            const opts = targetNo >= 78
+                ? CACHED_JUZ30_OPTIONS_HTML.replace(`value="${targetNo}"`, `value="${targetNo}" selected`)
+                : CACHED_JUZ30_OPTIONS_HTML;
+            return emptyOpt + opts;
         }
 
         const RECORD_DROPDOWN_STYLES = {
@@ -3788,7 +3938,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 recordColor,
                 editId: null
             });
-            refreshAllViews();
+            renderCapaianTable();
         }
 
         function renderCapaianTable() {
@@ -3844,6 +3994,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 return matchSearch && matchClass && matchMedia && matchRecord;
             });
 
+            const pg = paginateRows(filtered, 'capaian');
             const tbody = document.getElementById('capaian-table-body');
             if (filtered.length === 0) {
                 const emptyMsg = combinedRows.length === 0
@@ -3859,7 +4010,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     { value: 'merah', label: 'Merah (Ulang)' }
                 ];
 
-                tbody.innerHTML = filtered.map((row, idx) => {
+                tbody.innerHTML = pg.items.map((row, localIdx) => {
+                    const idx = pg.startIdx + localIdx;
                     const cap = row.cap;
                     const safeNipd = row.nipd.replace(/'/g, "\\'");
                     const dateISO = cap ? (cap.updatedAtISO || parseIndoDateToISO(cap.updatedAt, sysDate.todayISO)) : sysDate.todayISO;
@@ -3868,7 +4020,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const jilidPage = cap ? (Number(cap.jilidPage) || 1) : 1;
                     const jilidNote = cap ? (cap.jilidNote || '') : '';
                     const surahNo = cap ? (Number(cap.surahNo) || 1) : 1;
-                    const maxAyat = getSurahByNo(surahNo).ayat;
+                    const surahObj = getSurahByNo(surahNo);
+                    const maxAyat = surahObj.ayat;
                     const ayat = cap ? (Number(cap.ayat) || 1) : 1;
                     const target = cap ? (cap.target ?? 1) : 1;
                     const actual = cap ? (cap.actual ?? 0.5) : 0.5;
@@ -3886,6 +4039,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const recordSelectHtml = recordOptions.map(opt =>
                         `<option value="${opt.value}" ${recordColor === opt.value ? 'selected' : ''}>${opt.label}</option>`
                     ).join('');
+
+                    const surahSelectOpts = isQuran
+                        ? getInlineSurahOptionsHtml(surahNo)
+                        : `<option value="${surahNo}" selected>${surahObj.no}. ${surahObj.name} (${surahObj.ayat})</option>`;
 
                     return `
                         <tr id="inline-row-${idx}" data-dirty="0" class="hover:bg-slate-50/70 transition align-top">
@@ -3926,8 +4083,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                     <div class="flex items-end gap-1.5">
                                         <div class="flex-1 min-w-[130px]">
                                             <span class="block text-[10px] font-semibold text-emerald-700 mb-0.5">Surah</span>
-                                            <select id="inline-surah-${idx}" onchange="onInlineSurahChange(${idx})" class="w-full px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/40 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
-                                                ${getInlineSurahOptionsHtml(surahNo)}
+                                            <select id="inline-surah-${idx}" data-loaded="${isQuran ? '1' : '0'}" onfocus="ensureInlineSurahOptionsLoaded(${idx})" onchange="onInlineSurahChange(${idx})" class="w-full px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/40 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+                                                ${surahSelectOpts}
                                             </select>
                                         </div>
                                         <div>
@@ -3970,12 +4127,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
                                     <button type="button" id="inline-save-btn-${idx}" onclick="saveInlineSetoran('${safeNipd}', ${idx})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold ${cap ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200' : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'} transition cursor-pointer" title="Simpan Capaian Siswa Ini">
-                                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                        ${ICON_SVG_SAVE}
                                         <span>Simpan</span>
                                     </button>
                                     ${cap ? `
                                         <button type="button" onclick="deleteCapaian(${cap.id})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Data Capaian">
-                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            ${ICON_SVG_TRASH}
                                         </button>
                                     ` : ''}
                                 </div>
@@ -3986,8 +4143,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
             const withSetoranCount = filtered.filter(r => r.cap).length;
             const belumSetoranCount = filtered.length - withSetoranCount;
-            document.getElementById('table-info').textContent = `Menampilkan ${filtered.length} siswa (${withSetoranCount} sudah setoran, ${belumSetoranCount} belum setoran • TA ${activeAcademicYear})`;
-            lucide.createIcons();
+            document.getElementById('table-info').textContent = `Total ${filtered.length} siswa (${withSetoranCount} sudah setoran, ${belumSetoranCount} belum setoran • TA ${activeAcademicYear})`;
+            renderPaginationBar('capaian-pagination-bar', 'capaian', pg);
         }
 
         function initSurahDropdown() {
@@ -4515,12 +4672,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 endEl.value = sysDate.todayISO;
             }
 
-            if (shouldRender) renderRekapanSiswaView();
+            if (shouldRender) {
+                tablePaginationState.rekapSiswa.page = 1;
+                renderRekapanSiswaView();
+            }
         }
 
         function onManualRekapDateChange() {
             const presetEl = document.getElementById('rekap-range-preset');
             if (presetEl) presetEl.value = 'CUSTOM';
+            tablePaginationState.rekapSiswa.page = 1;
             renderRekapanSiswaView();
         }
 
@@ -4609,6 +4770,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (students.some(s => String(s.nipd) === String(prevVal))) {
                 selectEl.value = prevVal;
             }
+            tablePaginationState.rekapSiswa.page = 1;
         }
 
         function viewStudentRekapTimeline(nipd) {
@@ -4731,12 +4893,17 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 }
             }
 
+            const pg = isPrintingRekap
+                ? { items: rows, startIdx: 0, endIdx: rows.length, total: rows.length, page: 1, pageSize: 0, totalPages: 1 }
+                : paginateRows(rows, 'rekapSiswa');
+
             const tbody = document.getElementById('rekap-siswa-tbody');
             if (!tbody) return;
             if (rows.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data siswa yang sesuai filter pada TA ${activeAcademicYear}.</td></tr>`;
             } else {
-                tbody.innerHTML = rows.map((item, idx) => {
+                tbody.innerHTML = pg.items.map((item, idx) => {
+                    const rowNo = pg.startIdx + idx + 1;
                     const st = item.student;
                     const entries = item.entries;
                     const first = entries[0] || null;
@@ -4753,7 +4920,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
                     return `
                         <tr class="hover:bg-slate-50/80 transition align-top">
-                            <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+                            <td class="py-2.5 px-3 text-slate-500">${rowNo}</td>
                             <td class="py-2.5 px-3">
                                 <div class="font-bold text-slate-900">${st.name}</div>
                                 <div class="text-[11px] text-slate-500 font-mono">${st.nipd} • <span class="font-sans font-semibold text-emerald-700">${st.className}</span></div>
@@ -4783,9 +4950,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const withLogsCount = rows.filter(r => r.entries.length > 0).length;
             const infoEl = document.getElementById('rekap-siswa-info');
             if (infoEl) {
-                infoEl.textContent = `Menampilkan ${rows.length} siswa (${withLogsCount} memiliki riwayat setoran pada rentang ini)`;
+                infoEl.textContent = `Total ${rows.length} siswa (${withLogsCount} memiliki riwayat setoran pada rentang ini)`;
             }
-            lucide.createIcons();
+            renderPaginationBar('rekap-siswa-pagination-bar', 'rekapSiswa', pg);
         }
 
         function printRekapan() {
@@ -4793,6 +4960,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const metaEl = document.getElementById('rekap-print-meta');
             const currentUser = getCurrentUser();
             const userLabel = currentUser ? currentUser.fullName : '-';
+            let didExpandForPrint = false;
 
             if (rekapMode === 'siswa') {
                 const { rangeLabel, selectedNipd, rows } = getFilteredRekapSiswaRows();
@@ -4801,6 +4969,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         ? `Rekapan Perkembangan Siswa: ${rows[0].student.name} (${rows[0].student.className})`
                         : 'Rekapan Perkembangan Capaian Per Siswa';
                     subEl.textContent = `${targetLabel} — Rentang: ${rangeLabel}`;
+                }
+                if (rows.length > (tablePaginationState.rekapSiswa.pageSize || rows.length)) {
+                    isPrintingRekap = true;
+                    didExpandForPrint = true;
+                    renderRekapanSiswaView();
                 }
             } else {
                 const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
@@ -4811,6 +4984,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 metaEl.textContent = `Tahun Ajaran ${activeAcademicYear} • Dicetak oleh ${userLabel} pada ${sysDate.formattedDate}`;
             }
             window.print();
+            if (didExpandForPrint) {
+                isPrintingRekap = false;
+                renderRekapanSiswaView();
+            }
         }
 
         function renderRekapanTable() {
@@ -5035,16 +5212,15 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         <td class="py-2.5 px-3">${classBadges}</td>
                         <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
                             <button onclick="openUserModal(${u.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit User">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                ${ICON_SVG_PENCIL_SM}
                             </button>
                             <button onclick="deleteAppUser(${u.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus User">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                ${ICON_SVG_TRASH_SM}
                             </button>
                         </td>
                     </tr>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
         function handleSaveSyncSettings(e) {
@@ -5248,15 +5424,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             ensurePembimbingUsersSynced();
             applyRoleUIState();
             syncClassFilterDropdowns();
-            renderDashboard();
-            renderMasterTable();
-            renderPembimbingTable();
-            renderCapaianTable();
-            renderRekapanTable();
-            if (rekapMode === 'siswa') {
-                renderRekapanSiswaView();
+            updateTAIndicators();
+            if (activeTab === 'dashboard') renderDashboard();
+            else if (activeTab === 'master') renderMasterTable();
+            else if (activeTab === 'pembimbing') renderPembimbingTable();
+            else if (activeTab === 'capaian') renderCapaianTable();
+            else if (activeTab === 'rekapan') {
+                if (rekapMode === 'siswa') renderRekapanSiswaView();
+                else renderRekapanTable();
             }
-            renderSettingsView();
+            else if (activeTab === 'setting') renderSettingsView();
         }
 
         // Close custom student picker on outside click
