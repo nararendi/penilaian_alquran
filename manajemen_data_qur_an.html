@@ -1188,8 +1188,8 @@
             return getEmptyTAStore();
         }
 
-        // Opsional: isi URL Web App Apps Script (.../exec) di sini jika ingin semua perangkat otomatis terhubung tanpa parameter ?cloud=
-        const DEFAULT_CLOUD_WEBHOOK_URL = '';
+        // URL Web App Google Apps Script permanen agar semua perangkat (HP/laptop) otomatis terhubung online
+        const DEFAULT_CLOUD_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzchKx2lxPHPoJTfs6T8N0zzl73g-f76qDPGeEUwfgb5bYOmIeJ1fRicbD5QhZ5xu-2/exec';
 
         function saveCurrentTAData(triggerCloudPush = true, syncScope = 'full') {
             const storageKey = `smk_assalaam_clean_quran_${activeAcademicYear.replace('/', '_')}`;
@@ -1230,6 +1230,7 @@
             if (!settings.sync) settings.sync = { sheetId: '', webhookUrl: '', autoSync: true, lastSync: '' };
             if (!settings.sync.webhookUrl && DEFAULT_CLOUD_WEBHOOK_URL) {
                 settings.sync.webhookUrl = DEFAULT_CLOUD_WEBHOOK_URL;
+                settings.sync.autoSync = true;
             }
 
             // Dukungan auto-konfigurasi dari link akses guru (?cloud=https://script.google.com/...)
@@ -1605,7 +1606,8 @@
             activePullPromise = (async () => {
                 try {
                     const sep = appSettings.sync.webhookUrl.includes('?') ? '&' : '?';
-                    const url = `${appSettings.sync.webhookUrl}${sep}action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}&_t=${Date.now()}`;
+                    const sheetParam = appSettings.sync.sheetId ? `&sheetId=${encodeURIComponent(appSettings.sync.sheetId)}` : '';
+                    const url = `${appSettings.sync.webhookUrl}${sep}action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}${sheetParam}&_t=${Date.now()}`;
                     const res = await fetch(url);
                     const data = await res.json();
 
@@ -2056,7 +2058,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             document.getElementById('kpi-total-students').textContent = totalMaster;
             document.getElementById('kpi-total-classes').textContent = `di ${uniqueClasses.length} Kelas`;
-            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • ${femaleCount} P`;
+            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • 0 P`.replace('0 P', `${femaleCount} P`);
 
             document.getElementById('kpi-quran-count').textContent = quranCount;
             const quranPct = totalMaster > 0 ? Math.round((quranCount / totalMaster) * 100) : 0;
@@ -2541,7 +2543,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             const existingP = editId ? masterPembimbing.find(p => p.id === Number(editId)) : null;
             const linkedUser = findLinkedUserForPembimbing(existingP);
-            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linked.id : null);
+            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linkedUser.id : null);
 
             if (appSettings.users.some(u => u.username.toLowerCase() === username && (!linkedUser || u.id !== linkedUser.id))) {
                 showToast(`Username "@${username}" sudah dipakai user lain!`, "error");
