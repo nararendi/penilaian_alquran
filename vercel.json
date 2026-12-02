@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/manajemen_data_qur_an.html"
+    }
+  ]
+}
