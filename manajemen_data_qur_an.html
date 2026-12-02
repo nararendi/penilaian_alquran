@@ -24,6 +24,18 @@
         .nav-tab { border-bottom: 2px solid transparent; }
         .tab-active { border-bottom-color: #059669; color: #059669; font-weight: 600; }
         .mobile-nav-active { color: #059669; background-color: #ecfdf5; font-weight: 700; }
+        @media print {
+            body { background: #ffffff !important; color: #0f172a !important; }
+            header, nav, #toast-container, .no-print { display: none !important; }
+            #app-shell { padding-bottom: 0 !important; display: block !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .print-only-header { display: block !important; }
+            .print-card { border: none !important; box-shadow: none !important; }
+            .print-bg-emerald { background-color: #047857 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .print-bg-amber { background-color: #fde68a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -556,26 +568,105 @@
 
             <!-- ==================== TAB 5: REKAPAN CAPAIAN SISWA ==================== -->
             <section id="view-rekapan" class="hidden space-y-4 sm:space-y-5">
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekapan Capaian Siswa per Kelas (<span class="active-ta-text"></span>)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi jumlah siswa pada tahap Jilid 1–5 dan Al-Qur'an berdasarkan kelas.</p>
+                <!-- Header Resmi Khusus Print -->
+                <div id="rekap-print-header" class="hidden print-only-header border-b-2 border-slate-800 pb-3 mb-4 text-center">
+                    <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">SMK ASSALAAM — LAPORAN CAPAIAN MAPEL AL-QUR'AN</h2>
+                    <p id="rekap-print-subtitle" class="text-xs text-slate-700 mt-0.5"></p>
+                    <p id="rekap-print-meta" class="text-[11px] text-slate-500 mt-0.5"></p>
+                </div>
+
+                <!-- Control Bar & Mode Switcher -->
+                <div class="no-print bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekapan Capaian Al-Qur'an (<span class="active-ta-text"></span>)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Lihat rekapitulasi per kelas maupun grafik riwayat perkembangan per siswa sesuai rentang waktu.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Mode Switcher -->
+                            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                                <button type="button" id="rekap-mode-btn-kelas" onclick="switchRekapMode('kelas')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-emerald-700 shadow-xs">
+                                    Rekap Per Kelas
+                                </button>
+                                <button type="button" id="rekap-mode-btn-siswa" onclick="switchRekapMode('siswa')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                                    Rekap / Siswa (Perkembangan)
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="printRekapan()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+                                <i data-lucide="printer" class="w-4 h-4 text-slate-700"></i>
+                                <span>Print Rekapan</span>
+                            </button>
+
+                            <button type="button" onclick="exportRekapanExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Export (.xlsx)</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
+
+                    <!-- Filter Bar Khusus Mode Per Kelas -->
+                    <div id="rekap-filter-kelas-bar" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-500">Pilih bulan laporan untuk rekap per kelas:</span>
                         <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
                             <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
                             <select id="rekap-bulan-select" onchange="renderRekapanTable()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
                             </select>
                         </div>
-                        <button onclick="exportRekapanExcel()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>Export (.xlsx)</span>
-                        </button>
+                    </div>
+
+                    <!-- Filter Bar Khusus Mode Per Siswa (Rentang Waktu + Kelas + Siswa) -->
+                    <div id="rekap-filter-siswa-bar" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Preset Rentang Waktu</label>
+                                <select id="rekap-range-preset" onchange="applyRekapRangePreset()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+                                    <option value="ALL">Semua Waktu (TA Aktif)</option>
+                                    <option value="7D">7 Hari Terakhir</option>
+                                    <option value="30D" selected>30 Hari Terakhir</option>
+                                    <option value="MONTH">Bulan Ini</option>
+                                    <option value="SEMESTER">6 Bulan Terakhir</option>
+                                    <option value="CUSTOM">Pilih Tanggal Sendiri</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+                                <input type="date" id="rekap-start-date" onchange="onManualRekapDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+                                <input type="date" id="rekap-end-date" onchange="onManualRekapDateChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Kelas</label>
+                                <select id="rekap-siswa-class" onchange="syncRekapStudentDropdown(); renderRekapanSiswaView();" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                                    <option value="ALL">Semua Kelas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Siswa (Opsional)</label>
+                                <select id="rekap-siswa-select" onchange="renderRekapanSiswaView()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                                    <option value="ALL">Semua Siswa</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="relative flex-1 max-w-md">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="rekap-siswa-search" oninput="renderRekapanSiswaView()" placeholder="Cari NIPD atau nama siswa..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <span id="rekap-range-summary" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                                Rentang: Semua Waktu
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                <!-- Konten Mode 1: Rekap Per Kelas -->
+                <div id="rekap-kelas-container" class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
                         REKAPITULASI CAPAIAN AL-QUR'AN SMK ASSALAAM — <span id="rekap-banner-bulan">BULAN BERJALAN</span>
                     </div>
                     <div class="overflow-x-auto">
@@ -604,6 +695,68 @@
                     <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
                         <span>Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
+                    </div>
+                </div>
+
+                <!-- Konten Mode 2: Rekap Perkembangan / Siswa -->
+                <div id="rekap-siswa-container" class="hidden space-y-4">
+                    <!-- Kartu Timeline Khusus Saat Memilih 1 Siswa -->
+                    <div id="rekap-single-student-card" class="hidden print-card bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+                        <div class="print-bg-emerald bg-emerald-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 id="rekap-single-name" class="text-sm sm:text-base font-bold">Nama Siswa</h3>
+                                <p id="rekap-single-meta" class="text-xs text-emerald-100">NIPD • Kelas • Rentang Waktu</p>
+                            </div>
+                            <button type="button" onclick="resetSingleStudentSelection()" class="no-print px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+                                Tampilkan Semua Siswa
+                            </button>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                                            <th class="py-2.5 px-3">No</th>
+                                            <th class="py-2.5 px-3">Tanggal Setoran</th>
+                                            <th class="py-2.5 px-3">Media</th>
+                                            <th class="py-2.5 px-3">Capaian (Halaman / Surah & Ayat)</th>
+                                            <th class="py-2.5 px-3">Pembimbing</th>
+                                            <th class="py-2.5 px-3">Status Record</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekap-single-timeline-tbody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rekap Perkembangan Semua Siswa -->
+                    <div class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                            REKAP PERKEMBANGAN CAPAIAN PER SISWA — <span id="rekap-siswa-banner-range">SEMUA WAKTU</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 font-bold uppercase border-b border-slate-200 text-[11px]">
+                                        <th class="py-2.5 px-3 w-10">No</th>
+                                        <th class="py-2.5 px-3">NIPD, Siswa & Kelas</th>
+                                        <th class="py-2.5 px-3 text-center">Jml Setoran</th>
+                                        <th class="py-2.5 px-3">Capaian Awal (Rentang)</th>
+                                        <th class="py-2.5 px-3">Capaian Akhir (Rentang)</th>
+                                        <th class="py-2.5 px-3">Perkembangan</th>
+                                        <th class="py-2.5 px-3">Riwayat dari Waktu ke Waktu</th>
+                                        <th class="no-print py-2.5 px-3 text-right">Detail</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekap-siswa-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span id="rekap-siswa-info">Menampilkan 0 siswa</span>
+                            <span>Setiap input setoran otomatis tercatat ke riwayat perkembangan siswa</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -791,7 +944,11 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Setoran *</label>
+                        <input type="date" required id="form-date-iso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500 font-medium text-slate-800">
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Media Pembelajaran *</label>
                         <select id="form-media" onchange="toggleMediaFields()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500 font-medium text-slate-800">
@@ -1081,13 +1238,50 @@
             const currentAcademicYear = `${startYear}/${startYear + 1}`;
             const formattedDate = `${dayName}, ${date} ${monthName} ${year}`;
             const shortDate = `${String(date).padStart(2, '0')} ${monthName.slice(0, 3)} ${year}`;
+            const todayISO = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
             const currentMonthLabel = `${monthName} ${year}`;
 
             return {
                 now, year, month, date, dayName, monthName,
                 startYear, currentAcademicYear, formattedDate, shortDate,
-                currentMonthLabel
+                todayISO, currentMonthLabel
             };
+        }
+
+        const BULAN_PENDEK_MAP = {
+            jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5,
+            jun: 6, jul: 7, agu: 8, aug: 8, sep: 9, okt: 10,
+            oct: 10, nov: 11, des: 12, dec: 12
+        };
+
+        function formatShortIndoDate(isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || sysDate.shortDate;
+            const [y, m, d] = isoStr.split('-').map(Number);
+            const mName = BULAN_INDO[m - 1] || BULAN_INDO[0];
+            return `${String(d).padStart(2, '0')} ${mName.slice(0, 3)} ${y}`;
+        }
+
+        function parseIndoDateToISO(dateStr, fallbackISO = sysDate.todayISO) {
+            if (!dateStr) return fallbackISO;
+            const trimmed = String(dateStr).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+            const parts = trimmed.split(/\s+/);
+            if (parts.length === 3) {
+                const day = parseInt(parts[0], 10);
+                const monKey = parts[1].toLowerCase().slice(0, 3);
+                const month = BULAN_PENDEK_MAP[monKey];
+                const year = parseInt(parts[2], 10);
+                if (day && month && year) {
+                    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                }
+            }
+            return fallbackISO;
+        }
+
+        function addDaysISO(isoDate, deltaDays) {
+            const [y, m, d] = (isoDate || sysDate.todayISO).split('-').map(Number);
+            const dt = new Date(y, m - 1, d + deltaDays);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         }
 
         const sysDate = getSystemDateInfo();
@@ -2093,7 +2287,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (tabName === 'master') renderMasterTable();
             if (tabName === 'pembimbing') renderPembimbingTable();
             if (tabName === 'capaian') renderCapaianTable();
-            if (tabName === 'rekapan') renderRekapanTable();
+            if (tabName === 'rekapan') {
+                if (rekapMode === 'siswa') switchRekapMode('siswa');
+                else renderRekapanTable();
+            }
             if (tabName === 'setting') renderSettingsView();
         }
 
@@ -2963,6 +3160,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 title.textContent = "Edit Setoran Capaian Siswa";
                 document.getElementById('edit-id').value = item.id;
                 selectStudentForSetoran(item.nipd);
+                const dateEl = document.getElementById('form-date-iso');
+                if (dateEl) dateEl.value = item.updatedAtISO || parseIndoDateToISO(item.updatedAt, sysDate.todayISO);
                 document.getElementById('form-media').value = item.media;
                 document.getElementById('form-teacher').value = item.teacher || '';
                 document.getElementById('form-jilid-page').value = item.jilidPage || 1;
@@ -2978,6 +3177,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 title.textContent = "Input Setoran Capaian Siswa";
                 document.getElementById('edit-id').value = "";
                 document.getElementById('setoran-form').reset();
+                const dateEl = document.getElementById('form-date-iso');
+                if (dateEl) dateEl.value = sysDate.todayISO;
                 document.getElementById('form-nipd').value = "";
                 document.getElementById('picker-selected-avatar').textContent = "?";
                 document.getElementById('picker-selected-avatar').className = "w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0";
@@ -3004,6 +3205,53 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             modal.classList.remove('flex');
         }
 
+        function sortHistoryAsc(entries) {
+            return [...entries].sort((a, b) => {
+                if (a.dateISO !== b.dateISO) return String(a.dateISO).localeCompare(String(b.dateISO));
+                return Number(a.timestamp || a.logId || 0) - Number(b.timestamp || b.logId || 0);
+            });
+        }
+
+        function getNormalizedHistory(cap) {
+            if (!cap) return [];
+            if (Array.isArray(cap.history) && cap.history.length > 0) {
+                return sortHistoryAsc(cap.history.map(h => {
+                    const iso = h.dateISO || parseIndoDateToISO(h.dateLabel || cap.updatedAt, sysDate.todayISO);
+                    return {
+                        logId: h.logId || Number(cap.id) || Date.now(),
+                        dateISO: iso,
+                        dateLabel: h.dateLabel || formatShortIndoDate(iso),
+                        timestamp: Number(h.timestamp || h.logId || 0),
+                        teacher: h.teacher ?? cap.teacher ?? '',
+                        media: h.media || 'Jilid 1',
+                        jilidPage: Number(h.jilidPage) || 1,
+                        jilidNote: h.jilidNote || '',
+                        surahNo: Number(h.surahNo) || 1,
+                        ayat: Number(h.ayat) || 1,
+                        target: parseFloat(h.target) || 1,
+                        actual: parseFloat(h.actual) || 0,
+                        recordColor: h.recordColor || 'hijau'
+                    };
+                }));
+            }
+            const iso = cap.updatedAtISO || parseIndoDateToISO(cap.updatedAt, sysDate.todayISO);
+            return [{
+                logId: Number(cap.id) || Date.now(),
+                dateISO: iso,
+                dateLabel: cap.updatedAt || formatShortIndoDate(iso),
+                timestamp: Number(cap.id) || 0,
+                teacher: cap.teacher || '',
+                media: cap.media || 'Jilid 1',
+                jilidPage: Number(cap.jilidPage) || 1,
+                jilidNote: cap.jilidNote || '',
+                surahNo: Number(cap.surahNo) || 1,
+                ayat: Number(cap.ayat) || 1,
+                target: parseFloat(cap.target) || 1,
+                actual: parseFloat(cap.actual) || 0,
+                recordColor: cap.recordColor || 'hijau'
+            }];
+        }
+
         function handleSaveSetoran(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-id').value;
@@ -3013,6 +3261,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 return;
             }
 
+            const dateISO = document.getElementById('form-date-iso')?.value || sysDate.todayISO;
+            const dateLabel = formatShortIndoDate(dateISO);
             const media = document.getElementById('form-media').value;
             const teacher = document.getElementById('form-teacher').value.trim();
             const jilidPage = Number(document.getElementById('form-jilid-page').value) || 1;
@@ -3022,33 +3272,93 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const target = parseFloat(document.getElementById('form-target').value) || 1;
             const actual = parseFloat(document.getElementById('form-actual').value) || 0;
             const recordColor = document.querySelector('input[name="recordColor"]:checked')?.value || 'hijau';
+            const nowTs = Date.now();
 
-            const payload = {
-                id: editId ? Number(editId) : Date.now(),
-                nipd, teacher, media, jilidPage, jilidNote,
-                surahNo, ayat, target, actual, recordColor,
-                updatedAt: sysDate.shortDate
+            const entry = {
+                logId: nowTs,
+                dateISO,
+                dateLabel,
+                timestamp: nowTs,
+                teacher, media, jilidPage, jilidNote,
+                surahNo, ayat, target, actual, recordColor
             };
 
+            let targetRecord = null;
             if (editId) {
                 const idx = capaianData.findIndex(c => c.id === Number(editId));
-                if (idx !== -1) capaianData[idx] = payload;
+                if (idx !== -1) {
+                    const existing = capaianData[idx];
+                    const history = getNormalizedHistory(existing);
+                    if (history.length > 0) {
+                        const lastIdx = history.length - 1;
+                        entry.logId = history[lastIdx].logId || nowTs;
+                        history[lastIdx] = entry;
+                    } else {
+                        history.push(entry);
+                    }
+                    const sortedHist = sortHistoryAsc(history);
+                    const latest = sortedHist[sortedHist.length - 1];
+                    targetRecord = {
+                        id: existing.id,
+                        nipd,
+                        teacher: latest.teacher,
+                        media: latest.media,
+                        jilidPage: latest.jilidPage,
+                        jilidNote: latest.jilidNote,
+                        surahNo: latest.surahNo,
+                        ayat: latest.ayat,
+                        target: latest.target,
+                        actual: latest.actual,
+                        recordColor: latest.recordColor,
+                        updatedAt: latest.dateLabel,
+                        updatedAtISO: latest.dateISO,
+                        history: sortedHist
+                    };
+                    capaianData[idx] = targetRecord;
+                }
                 showToast("Capaian siswa berhasil diperbarui");
             } else {
                 const existingIdx = capaianData.findIndex(c => c.nipd === nipd);
                 if (existingIdx !== -1) {
-                    payload.id = capaianData[existingIdx].id;
-                    capaianData[existingIdx] = payload;
-                    showToast("Progres setoran siswa diperbarui");
+                    const existing = capaianData[existingIdx];
+                    const history = sortHistoryAsc([...getNormalizedHistory(existing), entry]);
+                    const latest = history[history.length - 1];
+                    targetRecord = {
+                        id: existing.id,
+                        nipd,
+                        teacher: latest.teacher,
+                        media: latest.media,
+                        jilidPage: latest.jilidPage,
+                        jilidNote: latest.jilidNote,
+                        surahNo: latest.surahNo,
+                        ayat: latest.ayat,
+                        target: latest.target,
+                        actual: latest.actual,
+                        recordColor: latest.recordColor,
+                        updatedAt: latest.dateLabel,
+                        updatedAtISO: latest.dateISO,
+                        history
+                    };
+                    capaianData[existingIdx] = targetRecord;
+                    showToast("Progres setoran siswa ditambahkan ke riwayat");
                 } else {
-                    capaianData.push(payload);
+                    targetRecord = {
+                        id: nowTs,
+                        nipd,
+                        teacher, media, jilidPage, jilidNote,
+                        surahNo, ayat, target, actual, recordColor,
+                        updatedAt: dateLabel,
+                        updatedAtISO: dateISO,
+                        history: [entry]
+                    };
+                    capaianData.push(targetRecord);
                     showToast("Setoran capaian siswa berhasil disimpan");
                 }
             }
 
             saveCurrentTAData(false);
-            if (appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
-                pushCapaianChangeToCloud('UPSERT_CAPAIAN', { item: payload });
+            if (targetRecord && appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
+                pushCapaianChangeToCloud('UPSERT_CAPAIAN', { item: targetRecord });
             }
             closeSetoranModal();
             refreshAllViews();
@@ -3065,14 +3375,373 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         // ==========================================
-        // 12. REKAPAN CAPAIAN SISWA PER KELAS
+        // 12. REKAPAN CAPAIAN (PER KELAS, PER SISWA & PRINT)
         // ==========================================
+        let rekapMode = 'kelas';
+        let rekapRangeInitialized = false;
+
         function getLevelFromClassName(className) {
             const upper = className.trim().toUpperCase();
             if (upper.startsWith('XII')) return 'XII';
             if (upper.startsWith('XI')) return 'XI';
             if (upper.startsWith('X')) return 'X';
             return 'LAINNYA';
+        }
+
+        function switchRekapMode(mode) {
+            rekapMode = mode === 'siswa' ? 'siswa' : 'kelas';
+            const btnKelas = document.getElementById('rekap-mode-btn-kelas');
+            const btnSiswa = document.getElementById('rekap-mode-btn-siswa');
+            const filterKelasBar = document.getElementById('rekap-filter-kelas-bar');
+            const filterSiswaBar = document.getElementById('rekap-filter-siswa-bar');
+            const kelasCont = document.getElementById('rekap-kelas-container');
+            const siswaCont = document.getElementById('rekap-siswa-container');
+
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-emerald-700 shadow-xs';
+            const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+
+            if (rekapMode === 'siswa') {
+                if (btnKelas) btnKelas.className = idleCls;
+                if (btnSiswa) btnSiswa.className = activeCls;
+                if (filterKelasBar) filterKelasBar.classList.add('hidden');
+                if (filterSiswaBar) filterSiswaBar.classList.remove('hidden');
+                if (kelasCont) kelasCont.classList.add('hidden');
+                if (siswaCont) siswaCont.classList.remove('hidden');
+
+                if (!rekapRangeInitialized) {
+                    rekapRangeInitialized = true;
+                    applyRekapRangePreset(false);
+                }
+                syncRekapStudentDropdown();
+                renderRekapanSiswaView();
+            } else {
+                if (btnKelas) btnKelas.className = activeCls;
+                if (btnSiswa) btnSiswa.className = idleCls;
+                if (filterKelasBar) filterKelasBar.classList.remove('hidden');
+                if (filterSiswaBar) filterSiswaBar.classList.add('hidden');
+                if (kelasCont) kelasCont.classList.remove('hidden');
+                if (siswaCont) siswaCont.classList.add('hidden');
+                renderRekapanTable();
+            }
+        }
+
+        function applyRekapRangePreset(shouldRender = true) {
+            const preset = document.getElementById('rekap-range-preset')?.value || '30D';
+            const startEl = document.getElementById('rekap-start-date');
+            const endEl = document.getElementById('rekap-end-date');
+            if (!startEl || !endEl) return;
+
+            if (preset === 'ALL') {
+                startEl.value = '';
+                endEl.value = '';
+            } else if (preset === '7D') {
+                startEl.value = addDaysISO(sysDate.todayISO, -6);
+                endEl.value = sysDate.todayISO;
+            } else if (preset === '30D') {
+                startEl.value = addDaysISO(sysDate.todayISO, -29);
+                endEl.value = sysDate.todayISO;
+            } else if (preset === 'MONTH') {
+                startEl.value = `${sysDate.todayISO.slice(0, 7)}-01`;
+                endEl.value = sysDate.todayISO;
+            } else if (preset === 'SEMESTER') {
+                startEl.value = addDaysISO(sysDate.todayISO, -180);
+                endEl.value = sysDate.todayISO;
+            }
+
+            if (shouldRender) renderRekapanSiswaView();
+        }
+
+        function onManualRekapDateChange() {
+            const presetEl = document.getElementById('rekap-range-preset');
+            if (presetEl) presetEl.value = 'CUSTOM';
+            renderRekapanSiswaView();
+        }
+
+        function getRekapDateRange() {
+            const startDate = document.getElementById('rekap-start-date')?.value || '';
+            const endDate = document.getElementById('rekap-end-date')?.value || '';
+            let label = `Semua Waktu (TA ${activeAcademicYear})`;
+            if (startDate && endDate) {
+                label = `${formatShortIndoDate(startDate)} s.d. ${formatShortIndoDate(endDate)}`;
+            } else if (startDate) {
+                label = `Mulai ${formatShortIndoDate(startDate)}`;
+            } else if (endDate) {
+                label = `Sampai ${formatShortIndoDate(endDate)}`;
+            }
+            return { startDate, endDate, label };
+        }
+
+        function getStageRank(media) {
+            const ranks = { "Jilid 1": 1, "Jilid 2": 2, "Jilid 3": 3, "Jilid 4": 4, "Jilid 5": 5, "Al-Qur'an": 6 };
+            return ranks[media] || 0;
+        }
+
+        function computeStudentProgressionSummary(entries) {
+            if (!entries || entries.length === 0) {
+                return { text: 'Belum ada setoran di rentang ini', pill: 'bg-slate-100 text-slate-500 border-slate-200' };
+            }
+            if (entries.length === 1) {
+                return { text: '1x setoran tercatat', pill: 'bg-blue-50 text-blue-700 border-blue-200' };
+            }
+            const first = entries[0];
+            const last = entries[entries.length - 1];
+            const r1 = getStageRank(first.media);
+            const r2 = getStageRank(last.media);
+
+            if (r2 > r1) {
+                return {
+                    text: `Naik tahap: ${first.media} → ${last.media} (${entries.length}x)`,
+                    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                };
+            }
+            if (r2 < r1) {
+                return {
+                    text: `Penyesuaian: ${first.media} → ${last.media} (${entries.length}x)`,
+                    pill: 'bg-amber-50 text-amber-800 border-amber-200'
+                };
+            }
+            if (last.media === "Al-Qur'an") {
+                const juzDiff = Number((Number(last.actual || 0) - Number(first.actual || 0)).toFixed(1));
+                if (juzDiff > 0) {
+                    return {
+                        text: `+${juzDiff} Juz (${entries.length}x setoran)`,
+                        pill: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    };
+                }
+                if (Number(last.surahNo) > Number(first.surahNo) ||
+                    (Number(last.surahNo) === Number(first.surahNo) && Number(last.ayat) > Number(first.ayat))) {
+                    const lastSurah = getSurahByNo(last.surahNo);
+                    return {
+                        text: `Lanjut ke QS. ${lastSurah.name}:${last.ayat} (${entries.length}x)`,
+                        pill: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    };
+                }
+                return { text: `${entries.length}x setoran (Muroja'ah)`, pill: 'bg-blue-50 text-blue-700 border-blue-200' };
+            }
+            const pageDiff = (Number(last.jilidPage) || 1) - (Number(first.jilidPage) || 1);
+            if (pageDiff > 0) {
+                return {
+                    text: `Hal. ${first.jilidPage} → ${last.jilidPage} (+${pageDiff} hal • ${entries.length}x)`,
+                    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                };
+            }
+            return { text: `${entries.length}x setoran (${first.media})`, pill: 'bg-blue-50 text-blue-700 border-blue-200' };
+        }
+
+        function syncRekapStudentDropdown() {
+            const selectEl = document.getElementById('rekap-siswa-select');
+            if (!selectEl) return;
+            const classFilter = document.getElementById('rekap-siswa-class')?.value || 'ALL';
+            const prevVal = selectEl.value;
+            const students = getScopedMasterSiswa()
+                .filter(s => classFilter === 'ALL' || s.className === classFilter)
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            selectEl.innerHTML = `<option value="ALL">Semua Siswa (${students.length})</option>` +
+                students.map(s => `<option value="${s.nipd}">${s.name} — ${s.className}</option>`).join('');
+            if (students.some(s => String(s.nipd) === String(prevVal))) {
+                selectEl.value = prevVal;
+            }
+        }
+
+        function viewStudentRekapTimeline(nipd) {
+            const selectEl = document.getElementById('rekap-siswa-select');
+            if (selectEl) {
+                selectEl.value = String(nipd);
+            }
+            renderRekapanSiswaView();
+            const card = document.getElementById('rekap-single-student-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetSingleStudentSelection() {
+            const selectEl = document.getElementById('rekap-siswa-select');
+            if (selectEl) selectEl.value = 'ALL';
+            renderRekapanSiswaView();
+        }
+
+        function getFilteredRekapSiswaRows() {
+            const { startDate, endDate, label } = getRekapDateRange();
+            const classFilter = document.getElementById('rekap-siswa-class')?.value || 'ALL';
+            const selectedNipd = document.getElementById('rekap-siswa-select')?.value || 'ALL';
+            const search = (document.getElementById('rekap-siswa-search')?.value || '').toLowerCase().trim();
+
+            const scopedSiswa = getScopedMasterSiswa();
+            const scopedCapaian = getScopedCapaianData();
+            const capByNipd = new Map();
+            scopedCapaian.forEach(c => capByNipd.set(String(c.nipd), c));
+
+            const rows = scopedSiswa
+                .filter(s => {
+                    const matchClass = classFilter === 'ALL' || s.className === classFilter;
+                    const matchSelected = selectedNipd === 'ALL' || String(s.nipd) === String(selectedNipd);
+                    const matchSearch = !search ||
+                        String(s.nipd).toLowerCase().includes(search) ||
+                        s.name.toLowerCase().includes(search) ||
+                        s.className.toLowerCase().includes(search);
+                    return matchClass && matchSelected && matchSearch;
+                })
+                .map(s => {
+                    const cap = capByNipd.get(String(s.nipd));
+                    const fullHistory = getNormalizedHistory(cap);
+                    const entries = fullHistory.filter(h => {
+                        if (startDate && h.dateISO < startDate) return false;
+                        if (endDate && h.dateISO > endDate) return false;
+                        return true;
+                    });
+                    return {
+                        student: s,
+                        cap,
+                        entries,
+                        progression: computeStudentProgressionSummary(entries)
+                    };
+                });
+
+            return { rows, rangeLabel: label, selectedNipd };
+        }
+
+        function renderRekapanSiswaView() {
+            const { rows, rangeLabel, selectedNipd } = getFilteredRekapSiswaRows();
+            const rangeSummaryEl = document.getElementById('rekap-range-summary');
+            const bannerRangeEl = document.getElementById('rekap-siswa-banner-range');
+            if (rangeSummaryEl) rangeSummaryEl.textContent = `Rentang: ${rangeLabel}`;
+            if (bannerRangeEl) bannerRangeEl.textContent = `${rangeLabel.toUpperCase()} (TA ${activeAcademicYear})`;
+
+            // Render kartu detail timeline saat 1 siswa dipilih
+            const singleCard = document.getElementById('rekap-single-student-card');
+            if (singleCard) {
+                if (selectedNipd !== 'ALL' && rows.length === 1) {
+                    const item = rows[0];
+                    const st = item.student;
+                    const entries = item.entries;
+                    document.getElementById('rekap-single-name').textContent = `${st.name} (${st.className})`;
+                    document.getElementById('rekap-single-meta').textContent = `NIPD: ${st.nipd} • Rentang: ${rangeLabel} • TA ${activeAcademicYear}`;
+
+                    const firstTxt = entries.length > 0 ? `${entries[0].dateLabel}: ${formatCapaianText(entries[0])}` : '-';
+                    const lastTxt = entries.length > 0 ? `${entries[entries.length - 1].dateLabel}: ${formatCapaianText(entries[entries.length - 1])}` : '-';
+                    document.getElementById('rekap-single-summary').innerHTML = `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[11px] text-slate-500 block">Capaian Awal Rentang</span>
+                            <span class="text-xs font-bold text-slate-800">${firstTxt}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <span class="text-[11px] text-emerald-700 block">Capaian Akhir Rentang</span>
+                            <span class="text-xs font-bold text-emerald-900">${lastTxt}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                            <span class="text-[11px] text-blue-700 block">Ringkasan Perkembangan</span>
+                            <span class="text-xs font-bold text-blue-900">${item.progression.text}</span>
+                        </div>
+                    `;
+
+                    const tlBody = document.getElementById('rekap-single-timeline-tbody');
+                    if (entries.length === 0) {
+                        tlBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada catatan setoran pada rentang tanggal ini.</td></tr>`;
+                    } else {
+                        tlBody.innerHTML = entries.map((h, i) => {
+                            const rec = RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau;
+                            return `
+                                <tr class="hover:bg-slate-50/80">
+                                    <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${h.dateLabel}</td>
+                                    <td class="py-2.5 px-3 font-semibold text-emerald-700 whitespace-nowrap">${h.media}</td>
+                                    <td class="py-2.5 px-3 text-slate-800">${formatCapaianText(h)}</td>
+                                    <td class="py-2.5 px-3 text-slate-600">${h.teacher || '-'}</td>
+                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${rec.pill}">
+                                            <span class="w-1.5 h-1.5 rounded-full ${rec.dot}"></span>
+                                            ${rec.label}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                    singleCard.classList.remove('hidden');
+                } else {
+                    singleCard.classList.add('hidden');
+                }
+            }
+
+            const tbody = document.getElementById('rekap-siswa-tbody');
+            if (!tbody) return;
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data siswa yang sesuai filter pada TA ${activeAcademicYear}.</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map((item, idx) => {
+                    const st = item.student;
+                    const entries = item.entries;
+                    const first = entries[0] || null;
+                    const last = entries.length > 0 ? entries[entries.length - 1] : null;
+                    const safeNipd = String(st.nipd).replace(/'/g, "\\'");
+
+                    const historyChips = entries.length === 0
+                        ? `<span class="text-slate-400 italic">Belum ada setoran pada rentang ini</span>`
+                        : entries.slice(-4).map(h => {
+                            const rec = RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau;
+                            return `<div class="flex items-center gap-1.5 text-[11px] leading-snug"><span class="w-2 h-2 rounded-full shrink-0 ${rec.dot}"></span><span class="font-semibold text-slate-600 shrink-0">${h.dateLabel}:</span><span class="text-slate-800 truncate">${formatCapaianText(h)}</span></div>`;
+                        }).join('') + (entries.length > 4 ? `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5">+${entries.length - 4} riwayat sebelumnya (klik Detail)</div>` : '');
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition align-top">
+                            <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+                            <td class="py-2.5 px-3">
+                                <div class="font-bold text-slate-900">${st.name}</div>
+                                <div class="text-[11px] text-slate-500 font-mono">${st.nipd} • <span class="font-sans font-semibold text-emerald-700">${st.className}</span></div>
+                            </td>
+                            <td class="py-2.5 px-3 text-center">
+                                <span class="inline-flex items-center justify-center min-w-[26px] px-2 py-0.5 rounded-full text-xs font-bold ${entries.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${entries.length}x</span>
+                            </td>
+                            <td class="py-2.5 px-3 text-xs">
+                                ${first ? `<div class="font-semibold text-slate-800">${formatCapaianText(first)}</div><div class="text-[10px] text-slate-400">${first.dateLabel}</div>` : '<span class="text-slate-400">-</span>'}
+                            </td>
+                            <td class="py-2.5 px-3 text-xs">
+                                ${last ? `<div class="font-semibold text-slate-900">${formatCapaianText(last)}</div><div class="text-[10px] text-slate-400">${last.dateLabel}</div>` : '<span class="text-slate-400">-</span>'}
+                            </td>
+                            <td class="py-2.5 px-3">
+                                <span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-semibold border ${item.progression.pill}">${item.progression.text}</span>
+                            </td>
+                            <td class="py-2.5 px-3 space-y-1 max-w-xs">${historyChips}</td>
+                            <td class="no-print py-2.5 px-3 text-right whitespace-nowrap">
+                                <button type="button" onclick="viewStudentRekapTimeline('${safeNipd}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+                                    Detail
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            const withLogsCount = rows.filter(r => r.entries.length > 0).length;
+            const infoEl = document.getElementById('rekap-siswa-info');
+            if (infoEl) {
+                infoEl.textContent = `Menampilkan ${rows.length} siswa (${withLogsCount} memiliki riwayat setoran pada rentang ini)`;
+            }
+            lucide.createIcons();
+        }
+
+        function printRekapan() {
+            const subEl = document.getElementById('rekap-print-subtitle');
+            const metaEl = document.getElementById('rekap-print-meta');
+            const currentUser = getCurrentUser();
+            const userLabel = currentUser ? currentUser.fullName : '-';
+
+            if (rekapMode === 'siswa') {
+                const { rangeLabel, selectedNipd, rows } = getFilteredRekapSiswaRows();
+                if (subEl) {
+                    const targetLabel = (selectedNipd !== 'ALL' && rows.length === 1)
+                        ? `Rekapan Perkembangan Siswa: ${rows[0].student.name} (${rows[0].student.className})`
+                        : 'Rekapan Perkembangan Capaian Per Siswa';
+                    subEl.textContent = `${targetLabel} — Rentang: ${rangeLabel}`;
+                }
+            } else {
+                const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
+                if (subEl) subEl.textContent = `Rekapan Capaian Per Kelas — Periode ${bulan}`;
+            }
+
+            if (metaEl) {
+                metaEl.textContent = `Tahun Ajaran ${activeAcademicYear} • Dicetak oleh ${userLabel} pada ${sysDate.formattedDate}`;
+            }
+            window.print();
         }
 
         function renderRekapanTable() {
@@ -3142,7 +3811,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 grand.j4 += sub.j4; grand.j5 += sub.j5; grand.qur += sub.qur; grand.tot += sub.tot;
 
                 html += `
-                    <tr class="bg-amber-200/80 font-bold text-slate-900 border-y border-amber-300">
+                    <tr class="print-bg-amber bg-amber-200/80 font-bold text-slate-900 border-y border-amber-300">
                         <td class="py-2 px-2.5 border-r border-amber-300"></td>
                         <td class="py-2 px-3.5 border-r border-amber-300 text-left">JUMLAH KELAS ${lvl}</td>
                         <td class="py-2 px-2.5 border-r border-amber-300">${sub.jml}</td>
@@ -3158,7 +3827,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             });
 
             html += `
-                <tr class="bg-emerald-700 text-white font-bold">
+                <tr class="print-bg-emerald bg-emerald-700 text-white font-bold">
                     <td class="py-2.5 px-2.5 border-r border-emerald-600"></td>
                     <td class="py-2.5 px-3.5 border-r border-emerald-600 text-left">TOTAL KESELURUHAN</td>
                     <td class="py-2.5 px-2.5 border-r border-emerald-600">${grand.jml}</td>
@@ -3176,6 +3845,50 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         function exportRekapanExcel() {
+            if (rekapMode === 'siswa') {
+                const { rows, rangeLabel } = getFilteredRekapSiswaRows();
+                const summaryRows = rows.map((item, i) => {
+                    const first = item.entries[0] || null;
+                    const last = item.entries.length > 0 ? item.entries[item.entries.length - 1] : null;
+                    return {
+                        "NO": i + 1,
+                        "NIPD": item.student.nipd,
+                        "NAMA SISWA": item.student.name,
+                        "KELAS": item.student.className,
+                        "JML SETORAN": item.entries.length,
+                        "CAPAIAN AWAL": first ? `${first.dateLabel} — ${formatCapaianText(first)}` : "-",
+                        "CAPAIAN AKHIR": last ? `${last.dateLabel} — ${formatCapaianText(last)}` : "-",
+                        "PERKEMBANGAN": item.progression.text
+                    };
+                });
+
+                const detailRows = [];
+                rows.forEach(item => {
+                    item.entries.forEach((h, idx) => {
+                        detailRows.push({
+                            "NIPD": item.student.nipd,
+                            "NAMA SISWA": item.student.name,
+                            "KELAS": item.student.className,
+                            "SETORAN KE": idx + 1,
+                            "TANGGAL": h.dateLabel,
+                            "MEDIA": h.media,
+                            "CAPAIAN": formatCapaianText(h),
+                            "PEMBIMBING": h.teacher || '-',
+                            "STATUS RECORD": (RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau).label
+                        });
+                    });
+                });
+
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Rekap_Per_Siswa");
+                if (detailRows.length > 0) {
+                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Riwayat_Setoran");
+                }
+                XLSX.writeFile(wb, `Rekapan_Perkembangan_Siswa_${rangeLabel.replace(/[^a-zA-Z0-9]+/g, '_')}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
+                showToast("File Excel Rekapan Per Siswa berhasil diunduh");
+                return;
+            }
+
             const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
             const scopedSiswa = getScopedMasterSiswa();
             const scopedCapaian = getScopedCapaianData();
@@ -3449,7 +4162,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function syncClassFilterDropdowns() {
             const scopedSiswa = getScopedMasterSiswa();
             const uniqueClasses = [...new Set(scopedSiswa.map(s => s.className))].sort();
-            ['filter-class', 'master-filter-class'].forEach(id => {
+            ['filter-class', 'master-filter-class', 'rekap-siswa-class'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 const current = el.value;
@@ -3457,6 +4170,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     uniqueClasses.map(c => `<option value="${c}">${c}</option>`).join('');
                 if (uniqueClasses.includes(current)) el.value = current;
             });
+            syncRekapStudentDropdown();
         }
 
         function refreshAllViews() {
@@ -3468,6 +4182,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             renderPembimbingTable();
             renderCapaianTable();
             renderRekapanTable();
+            if (rekapMode === 'siswa') {
+                renderRekapanSiswaView();
+            }
             renderSettingsView();
         }
 
