@@ -149,46 +149,46 @@
                 </div>
 
                 <!-- Baris 2: Navigasi Tab (Kiri) + Tanggal, TA & Cloud Sync (Kanan) -->
-                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between border-t border-slate-100 xl:gap-4">
+                <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between border-t border-slate-100 xl:gap-2">
                     <!-- Navigation Tabs (Desktop & Tablet) -->
-                    <nav class="hidden md:flex items-center gap-1 lg:gap-2 -mb-px overflow-x-auto order-last xl:order-first">
-                        <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab tab-active py-2.5 px-2.5 text-[13px] whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <nav class="hidden md:flex items-center gap-0.5 lg:gap-1 -mb-px overflow-x-auto order-last xl:order-first">
+                        <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab tab-active py-2.5 px-2 text-xs whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Dashboard</span>
                         </button>
-                        <button type="button" onclick="switchTab('master')" id="tab-master" class="nav-tab py-2.5 px-2.5 text-[13px] text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <button type="button" onclick="switchTab('master')" id="tab-master" class="nav-tab py-2.5 px-2 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Master Siswa</span>
                         </button>
-                        <button type="button" onclick="switchTab('pembimbing')" id="tab-pembimbing" class="nav-tab py-2.5 px-2.5 text-[13px] text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                        <button type="button" onclick="switchTab('pembimbing')" id="tab-pembimbing" class="nav-tab py-2.5 px-2 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Pembimbing</span>
                         </button>
-                        <button type="button" onclick="switchTab('capaian')" id="tab-capaian" class="nav-tab py-2.5 px-2.5 text-[13px] text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="table" class="w-4 h-4 shrink-0"></i>
+                        <button type="button" onclick="switchTab('capaian')" id="tab-capaian" class="nav-tab py-2.5 px-2 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="table" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Capaian Siswa</span>
                         </button>
-                        <button type="button" onclick="switchTab('rekapan')" id="tab-rekapan" class="nav-tab py-2.5 px-2.5 text-[13px] text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+                        <button type="button" onclick="switchTab('rekapan')" id="tab-rekapan" class="nav-tab py-2.5 px-2 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="clipboard-list" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Rekapan</span>
                         </button>
-                        <button type="button" onclick="switchTab('setting')" id="tab-setting" class="nav-tab py-2.5 px-2.5 text-[13px] text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                        <button type="button" onclick="switchTab('setting')" id="tab-setting" class="nav-tab py-2.5 px-2 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 rounded-t-lg">
+                            <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Setting</span>
                         </button>
                     </nav>
 
                     <!-- Controls Bar (Tanggal, TA, Online Sync Status) -->
-                    <div class="flex flex-wrap items-center justify-between md:justify-end gap-1.5 sm:gap-2 py-2 xl:py-1.5 md:border-b md:border-slate-100 xl:border-b-0 order-first xl:order-last shrink-0">
+                    <div class="flex flex-wrap items-center justify-between md:justify-end gap-1.5 py-2 xl:py-1.5 md:border-b md:border-slate-100 xl:border-b-0 order-first xl:order-last shrink-0">
                         <!-- Indikator Tanggal Berjalan -->
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-600 whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] font-medium text-slate-600 whitespace-nowrap">
                             <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
                             <span id="live-current-date">Memuat tanggal...</span>
                         </div>
 
                         <div class="flex items-center gap-1.5">
                             <!-- Pemilih Tahun Ajaran -->
-                            <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/90 whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200/90 whitespace-nowrap">
                                 <span class="text-[10px] font-bold text-emerald-800 uppercase">TA:</span>
                                 <select id="academic-year-select" onchange="handleAcademicYearChange()" aria-label="Pilih Tahun Ajaran" class="bg-transparent text-[11px] font-bold text-emerald-700 focus:outline-none cursor-pointer">
                                 </select>
@@ -196,7 +196,7 @@
                             </div>
 
                             <!-- Indikator Online Cloud Sync -->
-                            <button type="button" onclick="pullFromOnlineSpreadsheet()" id="header-cloud-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600 transition cursor-pointer whitespace-nowrap" title="Klik untuk sinkronisasi real-time dengan Google Spreadsheet">
+                            <button type="button" onclick="pullFromOnlineSpreadsheet()" id="header-cloud-btn" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600 transition cursor-pointer whitespace-nowrap" title="Klik untuk sinkronisasi real-time dengan Google Spreadsheet">
                                 <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                                 <span id="header-cloud-label" class="hidden sm:inline">Lokal</span>
                                 <i data-lucide="refresh-cw" class="w-3 h-3 text-slate-400"></i>
@@ -497,6 +497,7 @@
                             <option value="Jilid 4">Jilid 4</option>
                             <option value="Jilid 5">Jilid 5</option>
                             <option value="Al-Qur'an">Al-Qur'an</option>
+                            <option value="BELUM">Belum Ada Setoran</option>
                         </select>
 
                         <select id="filter-record" onchange="renderCapaianTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
@@ -2284,25 +2285,91 @@ function getOrCreateSheet(ss, name) {
             const mediaFilter = document.getElementById('filter-media')?.value || 'ALL';
             const recordFilter = document.getElementById('filter-record')?.value || 'ALL';
 
-            const merged = getMergedCapaian().filter(row => {
-                const surah = getSurahByNo(row.surahNo);
-                const matchSearch = row.nipd.toLowerCase().includes(search) ||
+            const scopedSiswa = getScopedMasterSiswa();
+            const scopedCapaian = getScopedCapaianData();
+            const capaianByNipd = new Map();
+            scopedCapaian.forEach(c => capaianByNipd.set(String(c.nipd), c));
+
+            // Gabungkan semua siswa dari Master Siswa dengan data setoran capaian terakhirnya
+            const combinedRows = scopedSiswa.map(s => ({
+                nipd: String(s.nipd),
+                name: s.name,
+                gender: s.gender,
+                className: s.className,
+                cap: capaianByNipd.get(String(s.nipd)) || null
+            }));
+
+            // Tambahkan record capaian yatim jika ada NIPD yang belum tercatat di Master Siswa
+            const knownNipds = new Set(scopedSiswa.map(s => String(s.nipd)));
+            scopedCapaian.forEach(c => {
+                if (!knownNipds.has(String(c.nipd))) {
+                    combinedRows.push({
+                        nipd: String(c.nipd),
+                        name: "(Siswa Tidak Ditemukan)",
+                        gender: "-",
+                        className: "-",
+                        cap: c
+                    });
+                }
+            });
+
+            const filtered = combinedRows.filter(row => {
+                const cap = row.cap;
+                const surah = cap ? getSurahByNo(cap.surahNo) : null;
+                const matchSearch = !search ||
+                    row.nipd.toLowerCase().includes(search) ||
                     row.name.toLowerCase().includes(search) ||
-                    (row.teacher || '').toLowerCase().includes(search) ||
-                    surah.name.toLowerCase().includes(search);
+                    row.className.toLowerCase().includes(search) ||
+                    (cap && (cap.teacher || '').toLowerCase().includes(search)) ||
+                    (surah && surah.name.toLowerCase().includes(search));
                 const matchClass = classFilter === 'ALL' || row.className === classFilter;
-                const matchMedia = mediaFilter === 'ALL' || row.media === mediaFilter;
-                const matchRecord = recordFilter === 'ALL' || row.recordColor === recordFilter;
+                const matchMedia = mediaFilter === 'ALL'
+                    ? true
+                    : (mediaFilter === 'BELUM' ? !cap : (cap && cap.media === mediaFilter));
+                const matchRecord = recordFilter === 'ALL' || (cap && cap.recordColor === recordFilter);
                 return matchSearch && matchClass && matchMedia && matchRecord;
             });
 
             const tbody = document.getElementById('capaian-table-body');
-            if (merged.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data capaian siswa pada TA ${activeAcademicYear}.</td></tr>`;
+            if (filtered.length === 0) {
+                const emptyMsg = combinedRows.length === 0
+                    ? `Belum ada data siswa di Master Siswa untuk TA ${activeAcademicYear}.`
+                    : `Tidak ada data siswa yang sesuai filter pencarian pada TA ${activeAcademicYear}.`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">${emptyMsg}</td></tr>`;
             } else {
-                tbody.innerHTML = merged.map(row => {
-                    const rec = RECORD_BADGES[row.recordColor] || RECORD_BADGES.hijau;
-                    const isQuran = row.media === "Al-Qur'an";
+                tbody.innerHTML = filtered.map(row => {
+                    const cap = row.cap;
+                    if (!cap) {
+                        const safeNipd = row.nipd.replace(/'/g, "\\'");
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-3 px-3 sm:px-4">
+                                    <div class="font-bold text-slate-900">${row.name}</div>
+                                    <div class="text-[11px] font-mono text-slate-400">NIPD: ${row.nipd}</div>
+                                </td>
+                                <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
+                                    <span class="font-semibold text-emerald-700">${row.className}</span>
+                                    <span class="text-xs text-slate-400 ml-1">(${row.gender})</span>
+                                </td>
+                                <td class="py-3 px-3 sm:px-4 text-xs text-slate-400">-</td>
+                                <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-500">Belum Ada</span>
+                                </td>
+                                <td class="py-3 px-3 sm:px-4 text-xs text-slate-400 italic">Belum ada setoran</td>
+                                <td class="py-3 px-3 sm:px-4 text-xs text-slate-400">-</td>
+                                <td class="py-3 px-3 sm:px-4 text-xs text-slate-400">-</td>
+                                <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
+                                    <button type="button" onclick="openSetoranModal(null, '${safeNipd}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer" title="Input Setoran Siswa Ini">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>Input</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    const rec = RECORD_BADGES[cap.recordColor] || RECORD_BADGES.hijau;
+                    const isQuran = cap.media === "Al-Qur'an";
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3 px-3 sm:px-4">
@@ -2313,25 +2380,25 @@ function getOrCreateSheet(ss, name) {
                                 <span class="font-semibold text-emerald-700">${row.className}</span>
                                 <span class="text-xs text-slate-400 ml-1">(${row.gender})</span>
                             </td>
-                            <td class="py-3 px-3 sm:px-4 text-xs text-slate-700 font-medium">${row.teacher || '-'}</td>
+                            <td class="py-3 px-3 sm:px-4 text-xs text-slate-700 font-medium">${cap.teacher || '-'}</td>
                             <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
                                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isQuran ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
-                                    ${row.media}
+                                    ${cap.media}
                                 </span>
                             </td>
-                            <td class="py-3 px-3 sm:px-4 font-medium text-slate-800 text-xs sm:text-sm">${formatCapaianText(row)}</td>
+                            <td class="py-3 px-3 sm:px-4 font-medium text-slate-800 text-xs sm:text-sm">${formatCapaianText(cap)}</td>
                             <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${rec.pill}">
                                     <span class="w-2 h-2 rounded-full ${rec.dot}"></span>
                                     ${rec.label}
                                 </span>
                             </td>
-                            <td class="py-3 px-3 sm:px-4 text-xs text-slate-500 whitespace-nowrap">${row.updatedAt || sysDate.shortDate}</td>
+                            <td class="py-3 px-3 sm:px-4 text-xs text-slate-500 whitespace-nowrap">${cap.updatedAt || sysDate.shortDate}</td>
                             <td class="py-3 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
-                                <button onclick="openSetoranModal(${row.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Setoran">
+                                <button onclick="openSetoranModal(${cap.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Setoran">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
-                                <button onclick="deleteCapaian(${row.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Data">
+                                <button onclick="deleteCapaian(${cap.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Data">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </td>
@@ -2339,8 +2406,9 @@ function getOrCreateSheet(ss, name) {
                     `;
                 }).join('');
             }
-            const totalScopedCapaian = getScopedCapaianData().length;
-            document.getElementById('table-info').textContent = `Menampilkan ${merged.length} dari ${totalScopedCapaian} data capaian (TA ${activeAcademicYear})`;
+            const withSetoranCount = filtered.filter(r => r.cap).length;
+            const belumSetoranCount = filtered.length - withSetoranCount;
+            document.getElementById('table-info').textContent = `Menampilkan ${filtered.length} siswa (${withSetoranCount} sudah setoran, ${belumSetoranCount} belum setoran • TA ${activeAcademicYear})`;
             lucide.createIcons();
         }
 
@@ -2440,7 +2508,7 @@ function getOrCreateSheet(ss, name) {
             document.getElementById('student-picker-dropdown').classList.add('hidden');
         }
 
-        function openSetoranModal(editId = null) {
+        function openSetoranModal(editId = null, prefillNipd = null) {
             const scopedSiswa = getScopedMasterSiswa();
             if (scopedSiswa.length === 0) {
                 if (isSuperUser()) {
@@ -2491,6 +2559,9 @@ function getOrCreateSheet(ss, name) {
                 document.getElementById('preview-class').textContent = "-";
                 document.getElementById('form-surah-select').value = 1;
                 handleSurahChange();
+                if (prefillNipd) {
+                    selectStudentForSetoran(prefillNipd);
+                }
             }
 
             toggleMediaFields();
