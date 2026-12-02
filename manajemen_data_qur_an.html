@@ -17,7 +17,7 @@
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; -webkit-tap-highlight-color: transparent; }
         h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .font-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; line-height: 1.95; }
+        .font-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; line-height: 1.8; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
@@ -112,8 +112,8 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 sm:bottom-5 sm:top-auto sm:right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm"></div>
 
-    <!-- ==================== HALAMAN LOGIN UTAMA (BERSIH & RESPONSIF) ==================== -->
-    <div id="login-screen" class="hidden min-h-screen flex-col justify-between bg-gradient-to-br from-emerald-50 via-teal-50/50 to-amber-50/40 p-4 sm:p-6 relative overflow-hidden">
+    <!-- ==================== HALAMAN LOGIN UTAMA (STATIS, CENTER & RESPONSIF) ==================== -->
+    <div id="login-screen" class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-gradient-to-br from-emerald-50 via-teal-50/50 to-amber-50/40 p-3 sm:p-6 relative">
         <!-- Ornamen Ambient Lembut -->
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
             <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl"></div>
@@ -121,33 +121,38 @@
             <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-amber-200/25 blur-3xl"></div>
         </div>
 
-        <div class="flex-1 flex items-center justify-center relative z-10">
-            <div class="modal-panel bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full shadow-2xl shadow-emerald-950/10 border border-emerald-100/90 overflow-hidden">
+        <div class="w-full max-w-[430px] flex flex-col items-center relative z-10">
+            <!-- Credit Aplikasi di Atas -->
+            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 tracking-wide text-center mb-2.5">
+                Application By Rendi Yosan, A.Md.
+            </p>
+
+            <div class="modal-panel bg-white/95 backdrop-blur-md rounded-3xl w-full shadow-2xl shadow-emerald-950/10 border border-emerald-100/90 overflow-hidden">
                 <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400"></div>
-                <div class="p-6 sm:p-8 space-y-5">
-                <div class="text-center space-y-2.5">
-                    <div class="animate-float-slow w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-50 mx-auto">
-                        <i data-lucide="book-open-check" class="w-8 h-8"></i>
+                <div class="p-5 sm:p-7 space-y-4">
+                <div class="text-center space-y-2">
+                    <div class="animate-float-slow w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-50 mx-auto">
+                        <i data-lucide="book-open-check" class="w-7 h-7"></i>
                     </div>
                     <div>
-                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-bold tracking-wider uppercase mb-1">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold tracking-wider uppercase mb-1">
                             SMK ASSALAAM
                         </span>
-                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
                             DATA CAPAIAN MAPEL AL QURAN
                         </h1>
-                        <p class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan akun Super User atau Guru Pembimbing</p>
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Silakan masuk menggunakan akun Super User atau Guru Pembimbing</p>
                     </div>
                 </div>
 
                 <!-- Sapaan Arab Elegan di atas Input Username -->
-                <div class="relative py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-amber-50/80 border border-emerald-200/70 shadow-xs text-center overflow-hidden">
+                <div class="relative py-2 px-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-amber-50/80 border border-emerald-200/70 shadow-xs text-center overflow-hidden">
                     <div class="flex items-center justify-center gap-2 mb-0.5">
                         <span class="h-px w-8 bg-gradient-to-r from-transparent to-emerald-400/75"></span>
                         <span class="w-1.5 h-1.5 rotate-45 bg-amber-400/90 rounded-[1px]"></span>
                         <span class="h-px w-8 bg-gradient-to-l from-transparent to-emerald-400/75"></span>
                     </div>
-                    <p dir="rtl" lang="ar" class="font-arabic text-base sm:text-[18px] font-bold text-emerald-900 select-none">
+                    <p dir="rtl" lang="ar" class="font-arabic text-[15px] sm:text-[17px] font-bold text-emerald-900 select-none">
                         أَهْلًا وَسَهْلًا بِكُمْ فِي تَطْبِيقِ تَقْيِيمِ الْقُرْآنِ الْكَرِيمِ
                     </p>
                     <div class="flex items-center justify-center gap-2 mt-0.5">
@@ -157,15 +162,15 @@
                     </div>
                 </div>
 
-                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
                     <!-- Input Username dengan Icon Mata -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                                 <i data-lucide="user" class="w-4 h-4"></i>
                             </span>
-                            <input type="text" required id="login-username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                            <input type="text" required id="login-username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username..." class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                             <button type="button" onclick="toggleInputVisibility('login-username', 'eye-username')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer" title="Lihat / Sembunyikan Username">
                                 <i id="eye-username" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -174,67 +179,41 @@
 
                     <!-- Input Password dengan Icon Mata -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                                 <i data-lucide="lock" class="w-4 h-4"></i>
                             </span>
-                            <input type="password" required id="login-password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan password..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                            <input type="password" required id="login-password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan password..." class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                             <button type="button" onclick="toggleInputVisibility('login-password', 'eye-password')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer" title="Lihat / Sembunyikan Password">
                                 <i id="eye-password" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] shadow-md shadow-emerald-600/20 transition cursor-pointer flex items-center justify-center gap-2">
+                    <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] shadow-md shadow-emerald-600/20 transition cursor-pointer flex items-center justify-center gap-2">
                         <i data-lucide="log-in" class="w-4 h-4"></i>
                         <span>Masuk ke Aplikasi</span>
                     </button>
                 </form>
 
-                <!-- Status Backend Online pada Halaman Login -->
-                <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 gap-2">
-                        <span id="login-backend-status" class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-                            <span>Mode Lokal (Belum Set URL Cloud)</span>
-                        </span>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="toggleLoginCloudBox()" class="text-slate-500 hover:text-slate-800 hover:underline font-semibold cursor-pointer">
-                                Atur Cloud
-                            </button>
-                            <button type="button" onclick="pullFromOnlineSpreadsheet(false)" class="text-emerald-600 hover:underline font-semibold cursor-pointer">
-                                Refresh Cloud
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="login-cloud-setup-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                        <label class="block text-[11px] font-semibold text-slate-700">URL Web App Google Apps Script (.../exec)</label>
-                        <div class="flex gap-1.5">
-                            <input type="url" id="login-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-500">
-                            <button type="button" onclick="saveCloudUrlFromLogin()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0">
-                                Hubungkan
-                            </button>
-                        </div>
-                        <p class="text-[10px] text-slate-500">Atau buka link yang dibagikan dari tombol <b>Salin Link Akses Guru</b> di menu Setting.</p>
-                    </div>
+                <!-- Refresh Cloud Ringkas -->
+                <div class="pt-2 border-t border-slate-100 text-center">
+                    <button type="button" onclick="pullFromOnlineSpreadsheet(false)" class="inline-flex items-center gap-1.5 text-[11px] text-emerald-600 hover:text-emerald-700 hover:underline font-semibold cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Refresh Cloud</span>
+                    </button>
                 </div>
                 </div>
             </div>
         </div>
-
-        <!-- Footer Bersih sesuai permintaan -->
-        <footer class="py-4 text-center relative z-10">
-            <p class="text-xs font-semibold text-slate-500 tracking-wide">Application By Rendi Yosan, A.Md.</p>
-        </footer>
     </div>
 
     <!-- ==================== APLIKASI UTAMA (TAMPIL SETELAH LOGIN) ==================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col pb-20 md:pb-0">
         <!-- Header -->
         <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 shadow-sm">
-            <div class="h-1 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400"></div>
+            <div class="h-1 w-full bg-gradient-to-r from-emerald-600 via-teal-50 to-amber-400"></div>
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                 <!-- Baris 1: Brand, Info Akun & Tombol Aksi Utama -->
                 <div class="flex items-center justify-between gap-3 py-3">
