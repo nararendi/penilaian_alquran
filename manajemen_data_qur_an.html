@@ -77,16 +77,30 @@
             }
             .card-elevate:hover { transform: none !important; }
         }
+        .print-only-inline { display: none; }
         @media print {
             body { background: #ffffff !important; color: #0f172a !important; }
             header, nav, #toast-container, .no-print { display: none !important; }
             #app-shell { padding-bottom: 0 !important; display: block !important; }
             main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
             .print-only-header { display: block !important; }
-            .print-card { border: none !important; box-shadow: none !important; }
-            .print-bg-emerald { background-color: #047857 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .print-bg-amber { background-color: #fde68a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            table { page-break-inside: auto; }
+            .print-only-inline { display: inline !important; }
+            .print-card { border: none !important; border-radius: 0 !important; box-shadow: none !important; background: #ffffff !important; }
+            .print-bg-emerald, .print-bg-amber { background-color: #ffffff !important; color: #0f172a !important; border-color: #64748b !important; }
+            .print-section-title { background: #ffffff !important; color: #0f172a !important; padding: 4px 0 8px 0 !important; font-size: 12px !important; }
+            #rekap-single-student-card p { color: #334155 !important; }
+            #rekap-single-student-card .p-4 { padding: 4px 0 0 0 !important; }
+            #rekap-single-summary > div { background-color: #ffffff !important; border: 1px solid #94a3b8 !important; border-radius: 4px !important; }
+            #rekap-single-summary span { color: #0f172a !important; }
+            #view-rekapan table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
+            #view-rekapan th, #view-rekapan td { border: 1px solid #64748b !important; color: #0f172a !important; }
+            #view-rekapan thead tr,
+            #view-rekapan thead th { background-color: #e5e7eb !important; color: #0f172a !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            #view-rekapan tbody tr,
+            #view-rekapan tbody td { background-color: #ffffff !important; color: #0f172a !important; }
+            #view-rekapan tbody span { background-color: transparent !important; border-color: transparent !important; color: #0f172a !important; padding-left: 0 !important; padding-right: 0 !important; }
+            #view-rekapan tbody span.rounded-full:empty { display: none !important; }
+            .print-table-footer { background: #ffffff !important; border: none !important; padding: 8px 0 0 0 !important; color: #334155 !important; }
             tr { page-break-inside: avoid; page-break-after: auto; }
             .view-enter, .stagger-grid > * { animation: none !important; }
         }
@@ -731,7 +745,7 @@
 
                 <!-- Konten Mode 1: Rekap Per Kelas -->
                 <div id="rekap-kelas-container" class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                    <div class="print-section-title print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
                         REKAPITULASI CAPAIAN AL-QUR'AN SMK ASSALAAM — <span id="rekap-banner-bulan">BULAN BERJALAN</span>
                     </div>
                     <div class="overflow-x-auto">
@@ -757,9 +771,12 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div class="print-table-footer px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
-                        <span>Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
+                        <span>
+                            <span class="no-print">Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
+                            <span class="print-only-inline">Baris cetak tebal = Subtotal per tingkat (Kelas X, XI, XII) &amp; Total Keseluruhan</span>
+                        </span>
                     </div>
                 </div>
 
@@ -767,7 +784,7 @@
                 <div id="rekap-siswa-container" class="hidden space-y-4">
                     <!-- Kartu Timeline Khusus Saat Memilih 1 Siswa -->
                     <div id="rekap-single-student-card" class="hidden print-card bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
-                        <div class="print-bg-emerald bg-emerald-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="print-section-title print-bg-emerald bg-emerald-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h3 id="rekap-single-name" class="text-sm sm:text-base font-bold">Nama Siswa</h3>
                                 <p id="rekap-single-meta" class="text-xs text-emerald-100">NIPD • Kelas • Rentang Waktu</p>
@@ -778,7 +795,7 @@
                         </div>
                         <div class="p-4 space-y-3">
                             <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <div class="print-card overflow-x-auto border border-slate-200 rounded-xl">
                                 <table class="w-full text-left border-collapse text-xs">
                                     <thead>
                                         <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
@@ -798,7 +815,7 @@
 
                     <!-- Tabel Rekap Perkembangan Semua Siswa -->
                     <div class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                        <div class="print-section-title print-bg-emerald bg-emerald-700 text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
                             REKAP PERKEMBANGAN CAPAIAN PER SISWA — <span id="rekap-siswa-banner-range">SEMUA WAKTU</span>
                         </div>
                         <div class="overflow-x-auto">
@@ -818,7 +835,7 @@
                                 <tbody id="rekap-siswa-tbody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
-                        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <div class="print-table-footer px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span id="rekap-siswa-info">Menampilkan 0 siswa</span>
                             <span>Setiap input setoran otomatis tercatat ke riwayat perkembangan siswa</span>
                         </div>
