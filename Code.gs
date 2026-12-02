@@ -243,13 +243,16 @@ function writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa) 
   var rows = [['No', 'Nama Pembimbing', 'Kelas Bimbingan', 'Jumlah Siswa Binaan']];
   masterPembimbing.forEach(function(p, idx) {
     var classes = Array.isArray(p.classes) ? p.classes : [];
-    var totalBinaan = masterSiswa.filter(function(s) {
-      return classes.indexOf(s.className) !== -1;
-    }).length;
+    var isFlexible = classes.length === 0;
+    var totalBinaan = isFlexible
+      ? masterSiswa.length
+      : masterSiswa.filter(function(s) {
+          return classes.indexOf(s.className) !== -1;
+        }).length;
     rows.push([
       idx + 1,
       p.name || '',
-      classes.join(', '),
+      isFlexible ? 'Semua Kelas (Fleksibel)' : classes.join(', '),
       totalBinaan
     ]);
   });
@@ -259,26 +262,8 @@ function writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa) 
 function writeReadableUsersSheet(ss, users, masterPembimbing) {
   var sheet = getOrCreateSheet(ss, 'DATA_USER', false);
   var rows = [['No', 'ID User', 'Nama Lengkap', 'Username', 'Password', 'Role', 'Kelas Bimbingan', 'Status']];
-  var pembimbingList = Array.isArray(masterPembimbing) ? masterPembimbing : [];
 
   users.forEach(function(u, idx) {
-    var isSuper = u.role === 'Super User';
-    var kelasLabel = 'Semua Kelas';
-    if (!isSuper) {
-      var linkedP = null;
-      for (var i = 0; i < pembimbingList.length; i++) {
-        var p = pembimbingList[i];
-        if ((u.pembimbingId && Number(p.id) === Number(u.pembimbingId)) ||
-            (p.name && u.fullName && String(p.name).toLowerCase() === String(u.fullName).toLowerCase())) {
-          linkedP = p;
-          break;
-        }
-      }
-      kelasLabel = (linkedP && Array.isArray(linkedP.classes) && linkedP.classes.length > 0)
-        ? linkedP.classes.join(', ')
-        : 'Belum ada kelas';
-    }
-
     rows.push([
       idx + 1,
       String(u.id || ''),
@@ -286,7 +271,7 @@ function writeReadableUsersSheet(ss, users, masterPembimbing) {
       String(u.username || ''),
       String(u.password || ''),
       u.role || 'Pembimbing',
-      kelasLabel,
+      'Semua Kelas',
       u.status || 'Aktif'
     ]);
   });
