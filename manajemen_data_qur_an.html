@@ -2624,7 +2624,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             const existingP = editId ? masterPembimbing.find(p => p.id === Number(editId)) : null;
             const linkedUser = findLinkedUserForPembimbing(existingP);
-            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linkedUser.id : null);
+            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linked.id : null);
 
             if (appSettings.users.some(u => u.username.toLowerCase() === username && (!linkedUser || u.id !== linkedUser.id))) {
                 showToast(`Username "@${username}" sudah dipakai user lain!`, "error");
