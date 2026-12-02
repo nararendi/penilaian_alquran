@@ -58,7 +58,7 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                                 <i data-lucide="user" class="w-4 h-4"></i>
                             </span>
-                            <input type="text" required id="login-username" autocomplete="username" placeholder="Masukkan username..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                            <input type="text" required id="login-username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                             <button type="button" onclick="toggleInputVisibility('login-username', 'eye-username')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer" title="Lihat / Sembunyikan Username">
                                 <i id="eye-username" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -72,7 +72,7 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
                                 <i data-lucide="lock" class="w-4 h-4"></i>
                             </span>
-                            <input type="password" required id="login-password" autocomplete="current-password" placeholder="Masukkan password..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                            <input type="password" required id="login-password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan password..." class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                             <button type="button" onclick="toggleInputVisibility('login-password', 'eye-password')" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer" title="Lihat / Sembunyikan Password">
                                 <i id="eye-password" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -86,14 +86,32 @@
                 </form>
 
                 <!-- Status Backend Online pada Halaman Login -->
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                    <span id="login-backend-status" class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-slate-300"></span>
-                        <span>Mode Lokal (Siap Online Sync)</span>
-                    </span>
-                    <button type="button" onclick="pullFromOnlineSpreadsheet(true)" class="text-emerald-600 hover:underline font-semibold cursor-pointer">
-                        Refresh Cloud
-                    </button>
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 gap-2">
+                        <span id="login-backend-status" class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                            <span>Mode Lokal (Belum Set URL Cloud)</span>
+                        </span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleLoginCloudBox()" class="text-slate-500 hover:text-slate-800 hover:underline font-semibold cursor-pointer">
+                                Atur Cloud
+                            </button>
+                            <button type="button" onclick="pullFromOnlineSpreadsheet(false)" class="text-emerald-600 hover:underline font-semibold cursor-pointer">
+                                Refresh Cloud
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="login-cloud-setup-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <label class="block text-[11px] font-semibold text-slate-700">URL Web App Google Apps Script (.../exec)</label>
+                        <div class="flex gap-1.5">
+                            <input type="url" id="login-webhook-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:border-emerald-500">
+                            <button type="button" onclick="saveCloudUrlFromLogin()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+                                Hubungkan
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Atau buka link yang dibagikan dari tombol <b>Salin Link Akses Guru</b> di menu Setting.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1273,7 +1291,7 @@
 
         function getCurrentUser() {
             if (!loggedInUserId) return null;
-            return appSettings.users.find(u => u.id === loggedInUserId && u.status === 'Aktif') || null;
+            return appSettings.users.find(u => Number(u.id) === Number(loggedInUserId) && String(u.status || 'Aktif').trim().toLowerCase() === 'aktif') || null;
         }
 
         const SUPER_ONLY_TABS = ['master', 'pembimbing', 'setting'];
@@ -1301,6 +1319,35 @@
             lucide.createIcons();
         }
 
+        function toggleLoginCloudBox(forceShow = null) {
+            const box = document.getElementById('login-cloud-setup-box');
+            const input = document.getElementById('login-webhook-input');
+            if (!box) return;
+            const shouldShow = forceShow !== null ? forceShow : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !shouldShow);
+            if (shouldShow && input) {
+                input.value = appSettings.sync.webhookUrl || '';
+                input.focus();
+            }
+        }
+
+        async function saveCloudUrlFromLogin() {
+            const input = document.getElementById('login-webhook-input');
+            const url = (input?.value || '').trim();
+            if (!url || !url.startsWith('https://')) {
+                showToast("Masukkan URL Web App Apps Script (https://.../exec) yang valid!", "error");
+                return;
+            }
+            appSettings.sync.webhookUrl = url;
+            appSettings.sync.autoSync = true;
+            saveGlobalSettings(false);
+            updateBackendConnectionIndicators();
+            const ok = await pullFromOnlineSpreadsheet(false);
+            if (ok) {
+                toggleLoginCloudBox(false);
+            }
+        }
+
         async function handleLoginSubmit(e) {
             e.preventDefault();
             const uname = document.getElementById('login-username').value.trim().toLowerCase();
@@ -1308,12 +1355,13 @@
             const submitBtn = e.target.querySelector('button[type="submit"]');
             const origHtml = submitBtn ? submitBtn.innerHTML : '';
 
+            let cloudPullOk = true;
             if (appSettings.sync.webhookUrl) {
                 if (submitBtn) {
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = '<span>Menghubungkan ke Cloud...</span>';
                 }
-                await pullFromOnlineSpreadsheet(true);
+                cloudPullOk = await pullFromOnlineSpreadsheet(true);
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = origHtml;
@@ -1321,12 +1369,22 @@
                 }
             }
 
-            const matched = appSettings.users.find(u => u.username.toLowerCase() === uname && String(u.password) === pwd);
+            const matched = appSettings.users.find(u =>
+                String(u.username || '').trim().toLowerCase() === uname &&
+                String(u.password ?? '').trim() === pwd
+            );
             if (!matched) {
-                showToast("Username atau password tidak sesuai!", "error");
+                if (!appSettings.sync.webhookUrl) {
+                    toggleLoginCloudBox(true);
+                    showToast("HP ini belum terhubung ke Cloud! Buka lewat 'Link Akses Guru' atau tempel URL /exec di bawah.", "error");
+                } else if (!cloudPullOk) {
+                    showToast("Gagal menarik data user dari Cloud. Pastikan Apps Script sudah di-deploy 'Anyone'.", "error");
+                } else {
+                    showToast("Username atau password tidak sesuai!", "error");
+                }
                 return;
             }
-            if (matched.status !== 'Aktif') {
+            if (String(matched.status || 'Aktif').trim().toLowerCase() !== 'aktif') {
                 showToast("Akun Anda sedang dinonaktifkan oleh Super User.", "error");
                 return;
             }
@@ -1446,6 +1504,7 @@
         }
 
         let isSyncInFlight = false;
+        let activePullPromise = null;
         let realtimeSyncTimer = null;
 
         function hasOpenModal() {
@@ -1538,43 +1597,54 @@
         async function pullFromOnlineSpreadsheet(silent = false) {
             if (!appSettings.sync.webhookUrl) {
                 if (!silent) showToast("URL Web App Google Spreadsheet belum diatur di menu Setting.", "error");
-                return;
+                return false;
             }
-            if (isSyncInFlight) return;
+            if (activePullPromise) return activePullPromise;
 
             isSyncInFlight = true;
-            try {
-                const url = `${appSettings.sync.webhookUrl}?action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}&_t=${Date.now()}`;
-                const res = await fetch(url);
-                const data = await res.json();
+            activePullPromise = (async () => {
+                try {
+                    const sep = appSettings.sync.webhookUrl.includes('?') ? '&' : '?';
+                    const url = `${appSettings.sync.webhookUrl}${sep}action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}&_t=${Date.now()}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
 
-                if (data && data.status === 'ok') {
-                    if (Array.isArray(data.masterSiswa)) masterSiswa = data.masterSiswa;
-                    if (Array.isArray(data.masterPembimbing)) masterPembimbing = data.masterPembimbing;
-                    if (Array.isArray(data.capaianData)) capaianData = data.capaianData;
-                    if (Array.isArray(data.users) && data.users.length > 0) {
-                        appSettings.users = data.users;
-                        saveGlobalSettings(false);
-                    }
-                    saveCurrentTAData(false);
-                    const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-                    appSettings.sync.lastSync = `Tarik data online: ${sysDate.shortDate} pukul ${nowTime} WIB`;
-                    saveGlobalSettings(false);
-
-                    if (loggedInUserId) {
-                        if (!getCurrentUser()) {
-                            handleLogout();
-                            return;
+                    if (data && data.status === 'ok') {
+                        if (Array.isArray(data.masterSiswa)) masterSiswa = data.masterSiswa;
+                        if (Array.isArray(data.masterPembimbing)) masterPembimbing = data.masterPembimbing;
+                        if (Array.isArray(data.capaianData)) capaianData = data.capaianData;
+                        if (Array.isArray(data.users) && data.users.length > 0) {
+                            appSettings.users = data.users;
+                            saveGlobalSettings(false);
                         }
-                        refreshAllViews();
+                        saveCurrentTAData(false);
+                        const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                        appSettings.sync.lastSync = `Tarik data online: ${sysDate.shortDate} pukul ${nowTime} WIB`;
+                        saveGlobalSettings(false);
+                        updateBackendConnectionIndicators();
+
+                        if (loggedInUserId) {
+                            if (!getCurrentUser()) {
+                                handleLogout();
+                                return true;
+                            }
+                            refreshAllViews();
+                        }
+                        if (!silent) showToast(`Data real-time TA ${activeAcademicYear} berhasil diperbarui dari Cloud!`);
+                        return true;
                     }
-                    if (!silent) showToast(`Data real-time TA ${activeAcademicYear} berhasil diperbarui dari Cloud!`);
+                    if (!silent) showToast("Respon Cloud tidak valid.", "error");
+                    return false;
+                } catch (err) {
+                    if (!silent) showToast("Tidak dapat menarik data dari Spreadsheet. Pastikan Web App di-deploy 'Anyone'.", "error");
+                    return false;
+                } finally {
+                    isSyncInFlight = false;
+                    activePullPromise = null;
                 }
-            } catch (err) {
-                if (!silent) showToast("Tidak dapat menarik data dari Spreadsheet. Pastikan Web App di-deploy 'Anyone'.", "error");
-            } finally {
-                isSyncInFlight = false;
-            }
+            })();
+
+            return activePullPromise;
         }
 
         function copyTextToClipboard(text, successMsg) {
@@ -1986,7 +2056,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             document.getElementById('kpi-total-students').textContent = totalMaster;
             document.getElementById('kpi-total-classes').textContent = `di ${uniqueClasses.length} Kelas`;
-            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • 0 P`.replace('0 P', `${femaleCount} P`);
+            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • ${femaleCount} P`;
 
             document.getElementById('kpi-quran-count').textContent = quranCount;
             const quranPct = totalMaster > 0 ? Math.round((quranCount / totalMaster) * 100) : 0;
