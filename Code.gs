@@ -78,14 +78,58 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     var ss = getTargetSpreadsheet(body.sheetId || body.sheetUrl || '');
     var taKey = normalizeTA(body.academicYear || '2026/2027');
+    var action = body.action || 'SYNC_PUSH';
 
-    var masterSiswa = Array.isArray(body.masterSiswa) ? body.masterSiswa : [];
-    var masterPembimbing = Array.isArray(body.masterPembimbing) ? body.masterPembimbing : [];
-    var capaianData = Array.isArray(body.capaianData) ? body.capaianData : [];
-    var users = Array.isArray(body.users) ? body.users : [];
+    var storeSheet = getOrCreateSheet(ss, 'DB_JSON_' + taKey, true);
+    var existing = readChunkedJson(storeSheet) || {
+      masterSiswa: [],
+      masterPembimbing: [],
+      capaianData: [],
+      users: []
+    };
+
+    if (action === 'UPSERT_CAPAIAN' && body.item) {
+      var capList = Array.isArray(existing.capaianData) ? existing.capaianData : [];
+      var item = body.item;
+      var updated = false;
+      for (var i = 0; i < capList.length; i++) {
+        if (String(capList[i].nipd) === String(item.nipd) || Number(capList[i].id) === Number(item.id)) {
+          item.id = capList[i].id || item.id;
+          capList[i] = item;
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        capList.push(item);
+      }
+      existing.capaianData = capList;
+      existing.syncedAt = body.syncedAt || existing.syncedAt || '';
+      writeChunkedJson(storeSheet, existing);
+      writeReadableCapaianSheet(ss, taKey, existing.capaianData, existing.masterSiswa || []);
+      return jsonResponse({ status: 'ok', action: action, count: capList.length });
+    }
+
+    if (action === 'DELETE_CAPAIAN' && body.id !== undefined) {
+      var remaining = (Array.isArray(existing.capaianData) ? existing.capaianData : []).filter(function(c) {
+        return Number(c.id) !== Number(body.id);
+      });
+      existing.capaianData = remaining;
+      existing.syncedAt = body.syncedAt || existing.syncedAt || '';
+      writeChunkedJson(storeSheet, existing);
+      writeReadableCapaianSheet(ss, taKey, existing.capaianData, existing.masterSiswa || []);
+      return jsonResponse({ status: 'ok', action: action, count: remaining.length });
+    }
+
+    var syncScope = body.syncScope || 'full';
+    var masterSiswa = Array.isArray(body.masterSiswa) ? body.masterSiswa : (existing.masterSiswa || []);
+    var masterPembimbing = Array.isArray(body.masterPembimbing) ? body.masterPembimbing : (existing.masterPembimbing || []);
+    var capaianData = (syncScope === 'users_pembimbing' || syncScope === 'master') && Array.isArray(existing.capaianData) && existing.capaianData.length > 0
+      ? existing.capaianData
+      : (Array.isArray(body.capaianData) ? body.capaianData : []);
+    var users = Array.isArray(body.users) ? body.users : (existing.users || []);
 
     // 1. Simpan state JSON per Tahun Ajaran (dipecah per chunk agar aman > 50rb karakter)
-    var storeSheet = getOrCreateSheet(ss, 'DB_JSON_' + taKey, true);
     writeChunkedJson(storeSheet, {
       masterSiswa: masterSiswa,
       masterPembimbing: masterPembimbing,
