@@ -637,9 +637,13 @@
                                     <i data-lucide="cloud-download" class="w-4 h-4"></i>
                                     <span>Tarik Data Online</span>
                                 </button>
-                                <button type="button" onclick="pushToOnlineSpreadsheet()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+                                <button type="button" onclick="pushToOnlineSpreadsheet(false, 'full')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
                                     <i data-lucide="cloud-upload" class="w-4 h-4"></i>
                                     <span>Kirim ke Cloud</span>
+                                </button>
+                                <button type="button" onclick="copyTeacherAccessLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition cursor-pointer" title="Salin link agar semua guru pembimbing otomatis terhubung ke Spreadsheet ini">
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    <span>Salin Link Akses Guru</span>
                                 </button>
                             </div>
                             <p id="last-sync-info" class="text-[11px] text-slate-400">Status koneksi: Belum terhubung ke endpoint Google Apps Script</p>
@@ -1166,7 +1170,10 @@
             return getEmptyTAStore();
         }
 
-        function saveCurrentTAData(triggerCloudPush = true) {
+        // Opsional: isi URL Web App Apps Script (.../exec) di sini jika ingin semua perangkat otomatis terhubung tanpa parameter ?cloud=
+        const DEFAULT_CLOUD_WEBHOOK_URL = '';
+
+        function saveCurrentTAData(triggerCloudPush = true, syncScope = 'full') {
             const storageKey = `smk_assalaam_clean_quran_${activeAcademicYear.replace('/', '_')}`;
             localStorage.setItem(storageKey, JSON.stringify({
                 masterSiswa,
@@ -1174,31 +1181,56 @@
                 capaianData
             }));
             if (triggerCloudPush && appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
-                pushToOnlineSpreadsheet(true);
+                pushToOnlineSpreadsheet(true, syncScope);
             }
         }
 
         const SETTINGS_STORAGE_KEY = 'smk_assalaam_clean_settings';
         function loadGlobalSettings() {
+            let settings = null;
             const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    if (parsed && parsed.users && parsed.users.length > 0) return parsed;
+                    if (parsed && parsed.users && parsed.users.length > 0) settings = parsed;
                 } catch (e) {}
             }
-            // Bersih tanpa user dummy guru; hanya 1 Super User awal untuk setup
-            return {
-                sync: {
-                    sheetId: '',
-                    webhookUrl: '',
-                    autoSync: true,
-                    lastSync: ''
-                },
-                users: [
-                    { id: 1, fullName: 'Super User SMK Assalaam', username: 'admin', password: '123', role: 'Super User', pembimbingId: null, status: 'Aktif' }
-                ]
-            };
+            if (!settings) {
+                // Bersih tanpa user dummy guru; hanya 1 Super User awal untuk setup
+                settings = {
+                    sync: {
+                        sheetId: '',
+                        webhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
+                        autoSync: true,
+                        lastSync: ''
+                    },
+                    users: [
+                        { id: 1, fullName: 'Super User SMK Assalaam', username: 'admin', password: '123', role: 'Super User', pembimbingId: null, status: 'Aktif' }
+                    ]
+                };
+            }
+            if (!settings.sync) settings.sync = { sheetId: '', webhookUrl: '', autoSync: true, lastSync: '' };
+            if (!settings.sync.webhookUrl && DEFAULT_CLOUD_WEBHOOK_URL) {
+                settings.sync.webhookUrl = DEFAULT_CLOUD_WEBHOOK_URL;
+            }
+
+            // Dukungan auto-konfigurasi dari link akses guru (?cloud=https://script.google.com/...)
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const cloudParam = (urlParams.get('cloud') || urlParams.get('api') || '').trim();
+                if (cloudParam && cloudParam.startsWith('https://script.google.com/')) {
+                    settings.sync.webhookUrl = cloudParam;
+                    settings.sync.autoSync = true;
+                    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+                    urlParams.delete('cloud');
+                    urlParams.delete('api');
+                    const cleanQs = urlParams.toString();
+                    const cleanUrl = window.location.pathname + (cleanQs ? '?' + cleanQs : '') + window.location.hash;
+                    window.history.replaceState({}, '', cleanUrl);
+                }
+            } catch (e) {}
+
+            return settings;
         }
 
         let appSettings = loadGlobalSettings();
@@ -1265,13 +1297,29 @@
             document.getElementById('app-shell').classList.remove('hidden');
             applyRoleUIState();
             refreshAllViews();
+            startRealtimeSyncLoop();
             lucide.createIcons();
         }
 
-        function handleLoginSubmit(e) {
+        async function handleLoginSubmit(e) {
             e.preventDefault();
             const uname = document.getElementById('login-username').value.trim().toLowerCase();
             const pwd = document.getElementById('login-password').value.trim();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const origHtml = submitBtn ? submitBtn.innerHTML : '';
+
+            if (appSettings.sync.webhookUrl) {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span>Menghubungkan ke Cloud...</span>';
+                }
+                await pullFromOnlineSpreadsheet(true);
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origHtml;
+                    lucide.createIcons();
+                }
+            }
 
             const matched = appSettings.users.find(u => u.username.toLowerCase() === uname && String(u.password) === pwd);
             if (!matched) {
@@ -1293,6 +1341,7 @@
         }
 
         function handleLogout() {
+            stopRealtimeSyncLoop();
             loggedInUserId = null;
             sessionStorage.removeItem(SESSION_USER_KEY);
             showLoginScreen();
@@ -1396,7 +1445,64 @@
             }
         }
 
-        async function pushToOnlineSpreadsheet(silent = false) {
+        let isSyncInFlight = false;
+        let realtimeSyncTimer = null;
+
+        function hasOpenModal() {
+            return ['setoran-modal', 'master-modal', 'pembimbing-modal', 'user-modal'].some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+        }
+
+        function startRealtimeSyncLoop() {
+            stopRealtimeSyncLoop();
+            realtimeSyncTimer = setInterval(() => {
+                if (loggedInUserId && appSettings.sync.autoSync && appSettings.sync.webhookUrl &&
+                    document.visibilityState === 'visible' && !isSyncInFlight && !hasOpenModal()) {
+                    pullFromOnlineSpreadsheet(true);
+                }
+            }, 15000);
+        }
+
+        function stopRealtimeSyncLoop() {
+            if (realtimeSyncTimer) {
+                clearInterval(realtimeSyncTimer);
+                realtimeSyncTimer = null;
+            }
+        }
+
+        async function postToCloudEndpoint(payload) {
+            await fetch(appSettings.sync.webhookUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        async function pushCapaianChangeToCloud(action, extraPayload = {}) {
+            if (!appSettings.sync.webhookUrl) return;
+            isSyncInFlight = true;
+            try {
+                await postToCloudEndpoint({
+                    action,
+                    academicYear: activeAcademicYear,
+                    syncedAt: sysDate.formattedDate,
+                    sheetId: appSettings.sync.sheetId || '',
+                    ...extraPayload
+                });
+                const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                appSettings.sync.lastSync = `${sysDate.shortDate} pukul ${nowTime} WIB (TA ${activeAcademicYear})`;
+                saveGlobalSettings(false);
+            } catch (err) {
+                showToast("Gagal mengirim perubahan setoran ke Cloud.", "error");
+            } finally {
+                isSyncInFlight = false;
+            }
+        }
+
+        async function pushToOnlineSpreadsheet(silent = false, syncScope = 'full') {
             if (!appSettings.sync.webhookUrl) {
                 if (!silent) showToast("Masukkan URL Web App Google Apps Script di menu Setting terlebih dahulu.", "error");
                 return;
@@ -1404,21 +1510,19 @@
 
             const payload = {
                 action: "SYNC_PUSH",
+                syncScope,
                 academicYear: activeAcademicYear,
                 syncedAt: sysDate.formattedDate,
+                sheetId: appSettings.sync.sheetId || '',
                 masterSiswa,
                 masterPembimbing,
                 capaianData,
                 users: appSettings.users
             };
 
+            isSyncInFlight = true;
             try {
-                await fetch(appSettings.sync.webhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                await postToCloudEndpoint(payload);
                 const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 appSettings.sync.lastSync = `${sysDate.shortDate} pukul ${nowTime} WIB (TA ${activeAcademicYear})`;
                 saveGlobalSettings(false);
@@ -1426,6 +1530,8 @@
                 if (!silent) showToast(`Data TA ${activeAcademicYear} berhasil dikirim ke Google Spreadsheet!`);
             } catch (err) {
                 if (!silent) showToast("Gagal mengirim data ke Google Spreadsheet.", "error");
+            } finally {
+                isSyncInFlight = false;
             }
         }
 
@@ -1434,9 +1540,11 @@
                 if (!silent) showToast("URL Web App Google Spreadsheet belum diatur di menu Setting.", "error");
                 return;
             }
+            if (isSyncInFlight) return;
 
+            isSyncInFlight = true;
             try {
-                const url = `${appSettings.sync.webhookUrl}?action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}`;
+                const url = `${appSettings.sync.webhookUrl}?action=SYNC_PULL&ta=${encodeURIComponent(activeAcademicYear)}&_t=${Date.now()}`;
                 const res = await fetch(url);
                 const data = await res.json();
 
@@ -1453,73 +1561,241 @@
                     appSettings.sync.lastSync = `Tarik data online: ${sysDate.shortDate} pukul ${nowTime} WIB`;
                     saveGlobalSettings(false);
 
-                    if (loggedInUserId) refreshAllViews();
+                    if (loggedInUserId) {
+                        if (!getCurrentUser()) {
+                            handleLogout();
+                            return;
+                        }
+                        refreshAllViews();
+                    }
                     if (!silent) showToast(`Data real-time TA ${activeAcademicYear} berhasil diperbarui dari Cloud!`);
                 }
             } catch (err) {
                 if (!silent) showToast("Tidak dapat menarik data dari Spreadsheet. Pastikan Web App di-deploy 'Anyone'.", "error");
+            } finally {
+                isSyncInFlight = false;
             }
         }
 
-        function copyAppsScriptCode() {
-            const scriptCode = `// GOOGLE APPS SCRIPT BACKEND - DATA CAPAIAN MAPEL AL QURAN SMK ASSALAAM
-function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var ta = (e && e.parameter && e.parameter.ta) ? e.parameter.ta.replace('/', '_') : '2026_2027';
-  var storeSheet = getOrCreateSheet(ss, 'DB_JSON_' + ta);
-  var raw = storeSheet.getRange('A1').getValue();
-  var payload = raw ? JSON.parse(raw) : { masterSiswa: [], masterPembimbing: [], capaianData: [], users: [] };
-  payload.status = 'ok';
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
-}
+        function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
+                }).catch(() => {
+                    fallbackCopyText(text, successMsg);
+                });
+            } else {
+                fallbackCopyText(text, successMsg);
+            }
+        }
 
-function doPost(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var body = JSON.parse(e.postData.contents);
-  var ta = (body.academicYear || '2026/2027').replace('/', '_');
-
-  // 1. Simpan state JSON lengkap untuk sinkronisasi real-time aplikasi web
-  var storeSheet = getOrCreateSheet(ss, 'DB_JSON_' + ta);
-  storeSheet.getRange('A1').setValue(JSON.stringify({
-    masterSiswa: body.masterSiswa || [],
-    masterPembimbing: body.masterPembimbing || [],
-    capaianData: body.capaianData || [],
-    users: body.users || []
-  }));
-
-  // 2. Tulis juga ke Sheet Tabel yang mudah dibaca manusia di Spreadsheet
-  var capSheet = getOrCreateSheet(ss, 'CAPAIAN_' + ta);
-  capSheet.clear();
-  capSheet.appendRow(['NIPD', 'Nama Siswa', 'L/P', 'Kelas', 'Pembimbing', 'Media', 'Halaman/Surah', 'Ayat', 'Warna Record', 'Tgl Update']);
-  var siswaMap = {};
-  (body.masterSiswa || []).forEach(function(s) { siswaMap[s.nipd] = s; });
-  (body.capaianData || []).forEach(function(c) {
-    var st = siswaMap[c.nipd] || {};
-    capSheet.appendRow([
-      c.nipd, st.name || '', st.gender || '', st.className || '',
-      c.teacher || '', c.media || '',
-      c.media === "Al-Qur'an" ? ('Surah No. ' + c.surahNo) : ('Hal. ' + c.jilidPage),
-      c.media === "Al-Qur'an" ? c.ayat : '-',
-      c.recordColor || '', c.updatedAt || ''
-    ]);
-  });
-
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getOrCreateSheet(ss, name) {
-  var sheet = ss.getSheetByName(name);
-  if (!sheet) sheet = ss.insertSheet(name);
-  return sheet;
-}`;
-
+        function fallbackCopyText(text, successMsg) {
             const ta = document.createElement('textarea');
-            ta.value = scriptCode;
+            ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast("Kode Google Apps Script berhasil disalin ke clipboard!");
+            showToast(successMsg);
+        }
+
+        function copyTeacherAccessLink() {
+            const webhookUrl = (document.getElementById('setting-webhook-url')?.value || appSettings.sync.webhookUrl || '').trim();
+            if (!webhookUrl) {
+                showToast("Isi dan simpan URL Web App Google Apps Script terlebih dahulu!", "error");
+                return;
+            }
+            const shareUrl = `${window.location.origin}${window.location.pathname}?cloud=${encodeURIComponent(webhookUrl)}`;
+            copyTextToClipboard(shareUrl, "Link akses guru berhasil disalin! Bagikan ke pembimbing agar otomatis terhubung online.");
+        }
+
+        function copyAppsScriptCode() {
+            const scriptCode = `var JSON_CHUNK_SIZE = 40000;
+var SURAH_NAMES = [
+  "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am",
+  "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim",
+  "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya'",
+  "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml",
+  "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'",
+  "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat",
+  "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad",
+  "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar",
+  "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hasyr", "Al-Mumtahanah",
+  "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim",
+  "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil",
+  "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at",
+  "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj",
+  "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail",
+  "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah",
+  "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr", "Al-Humazah",
+  "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr",
+  "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"
+];
+
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) ? e.parameter : {};
+    var ss = getTargetSpreadsheet(params.sheetId || params.sheetUrl || '');
+    var taKey = normalizeTA(params.ta || '2026/2027');
+    var taSheet = ss.getSheetByName('DB_JSON_' + taKey);
+    var taData = taSheet ? readChunkedJson(taSheet) : null;
+    if (!taData) taData = { masterSiswa: [], masterPembimbing: [], capaianData: [], users: [] };
+    var usersSheet = ss.getSheetByName('DB_USERS');
+    var globalUsers = usersSheet ? readChunkedJson(usersSheet) : null;
+    var users = (Array.isArray(globalUsers) && globalUsers.length > 0) ? globalUsers : (taData.users || []);
+    return jsonResponse({
+      status: 'ok',
+      academicYear: taKey.replace('_', '/'),
+      masterSiswa: taData.masterSiswa || [],
+      masterPembimbing: taData.masterPembimbing || [],
+      capaianData: taData.capaianData || [],
+      users: users
+    });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: String(err) });
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (!e || !e.postData || !e.postData.contents) return jsonResponse({ status: 'error', message: 'Payload kosong' });
+    var body = JSON.parse(e.postData.contents);
+    var ss = getTargetSpreadsheet(body.sheetId || body.sheetUrl || '');
+    var taKey = normalizeTA(body.academicYear || '2026/2027');
+    var action = body.action || 'SYNC_PUSH';
+    var storeSheet = getOrCreateSheet(ss, 'DB_JSON_' + taKey, true);
+    var existing = readChunkedJson(storeSheet) || { masterSiswa: [], masterPembimbing: [], capaianData: [], users: [] };
+
+    if (action === 'UPSERT_CAPAIAN' && body.item) {
+      var capList = Array.isArray(existing.capaianData) ? existing.capaianData : [];
+      var item = body.item;
+      var updated = false;
+      for (var i = 0; i < capList.length; i++) {
+        if (String(capList[i].nipd) === String(item.nipd) || Number(capList[i].id) === Number(item.id)) {
+          item.id = capList[i].id || item.id;
+          capList[i] = item;
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) capList.push(item);
+      existing.capaianData = capList;
+      existing.syncedAt = body.syncedAt || existing.syncedAt || '';
+      writeChunkedJson(storeSheet, existing);
+      writeReadableCapaianSheet(ss, taKey, existing.capaianData, existing.masterSiswa || []);
+      return jsonResponse({ status: 'ok', action: action, count: capList.length });
+    }
+
+    if (action === 'DELETE_CAPAIAN' && body.id !== undefined) {
+      var remaining = (Array.isArray(existing.capaianData) ? existing.capaianData : []).filter(function(c) {
+        return Number(c.id) !== Number(body.id);
+      });
+      existing.capaianData = remaining;
+      existing.syncedAt = body.syncedAt || existing.syncedAt || '';
+      writeChunkedJson(storeSheet, existing);
+      writeReadableCapaianSheet(ss, taKey, existing.capaianData, existing.masterSiswa || []);
+      return jsonResponse({ status: 'ok', action: action, count: remaining.length });
+    }
+
+    var syncScope = body.syncScope || 'full';
+    var masterSiswa = Array.isArray(body.masterSiswa) ? body.masterSiswa : (existing.masterSiswa || []);
+    var masterPembimbing = Array.isArray(body.masterPembimbing) ? body.masterPembimbing : (existing.masterPembimbing || []);
+    var capaianData = (syncScope === 'users_pembimbing' || syncScope === 'master') && Array.isArray(existing.capaianData) && existing.capaianData.length > 0
+      ? existing.capaianData
+      : (Array.isArray(body.capaianData) ? body.capaianData : []);
+    var users = Array.isArray(body.users) ? body.users : (existing.users || []);
+
+    writeChunkedJson(storeSheet, { masterSiswa: masterSiswa, masterPembimbing: masterPembimbing, capaianData: capaianData, users: users, syncedAt: body.syncedAt || '' });
+    if (users.length > 0) writeChunkedJson(getOrCreateSheet(ss, 'DB_USERS', true), users);
+    writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa);
+    writeReadableSiswaSheet(ss, taKey, masterSiswa);
+    writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa);
+    writeReadableUsersSheet(ss, users);
+    return jsonResponse({ status: 'ok' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getTargetSpreadsheet(idOrUrl) {
+  if (idOrUrl && String(idOrUrl).trim() !== '') {
+    var val = String(idOrUrl).trim();
+    return val.indexOf('http') === 0 ? SpreadsheetApp.openByUrl(val) : SpreadsheetApp.openById(val);
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+function normalizeTA(ta) { return String(ta || '2026/2027').trim().replace(/\\//g, '_'); }
+function getOrCreateSheet(ss, name, shouldHide) {
+  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (shouldHide && !sheet.isSheetHidden()) { try { sheet.hideSheet(); } catch (e) {} }
+  return sheet;
+}
+function writeChunkedJson(sheet, dataObj) {
+  var jsonStr = JSON.stringify(dataObj);
+  var chunks = [];
+  for (var i = 0; i < jsonStr.length; i += JSON_CHUNK_SIZE) chunks.push([jsonStr.slice(i, i + JSON_CHUNK_SIZE)]);
+  if (chunks.length === 0) chunks.push(['{}']);
+  sheet.clearContents();
+  sheet.getRange(1, 1, chunks.length, 1).setValues(chunks);
+}
+function readChunkedJson(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 1) return null;
+  var combined = sheet.getRange(1, 1, lastRow, 1).getValues().map(function(r) { return r[0] ? String(r[0]) : ''; }).join('');
+  try { return combined ? JSON.parse(combined) : null; } catch (e) { return null; }
+}
+function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
+  var sheet = getOrCreateSheet(ss, 'CAPAIAN_' + taKey, false);
+  var siswaMap = {};
+  masterSiswa.forEach(function(s) { siswaMap[String(s.nipd)] = s; });
+  var rows = [['NIPD', 'Nama Siswa', 'L/P', 'Kelas', 'Pembimbing', 'Media', 'Capaian (Halaman / Surah)', 'Ayat', 'Target (Juz)', 'Aktual (Juz)', 'Warna Record', 'Tgl Update']];
+  capaianData.forEach(function(c) {
+    var st = siswaMap[String(c.nipd)] || {};
+    var isQuran = c.media === "Al-Qur'an";
+    var surahName = SURAH_NAMES[Number(c.surahNo || 1) - 1] || ('Surah No. ' + (c.surahNo || 1));
+    var label = isQuran ? ((c.surahNo || 1) + '. ' + surahName) : ('Hal. ' + (c.jilidPage || 1) + (c.jilidNote ? ' (' + c.jilidNote + ')' : ''));
+    rows.push([String(c.nipd || ''), st.name || '', st.gender || '', st.className || '', c.teacher || '', c.media || '', label, isQuran ? Number(c.ayat || 1) : '-', isQuran ? Number(c.target || 0) : '-', isQuran ? Number(c.actual || 0) : '-', c.recordColor || '', c.updatedAt || '']);
+  });
+  writeFormattedTable(sheet, rows, [1]);
+}
+function writeReadableSiswaSheet(ss, taKey, masterSiswa) {
+  var sheet = getOrCreateSheet(ss, 'MASTER_SISWA_' + taKey, false);
+  var rows = [['No', 'NIPD', 'Nama Siswa', 'L/P', 'Kelas']];
+  masterSiswa.forEach(function(s, i) { rows.push([i + 1, String(s.nipd || ''), s.name || '', s.gender || '', s.className || '']); });
+  writeFormattedTable(sheet, rows, [2]);
+}
+function writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa) {
+  var sheet = getOrCreateSheet(ss, 'PEMBIMBING_' + taKey, false);
+  var rows = [['No', 'Nama Pembimbing', 'Kelas Bimbingan', 'Jumlah Siswa Binaan']];
+  masterPembimbing.forEach(function(p, i) {
+    var classes = Array.isArray(p.classes) ? p.classes : [];
+    var flex = classes.length === 0;
+    var tot = flex ? masterSiswa.length : masterSiswa.filter(function(s) { return classes.indexOf(s.className) !== -1; }).length;
+    rows.push([i + 1, p.name || '', flex ? 'Semua Kelas (Fleksibel)' : classes.join(', '), tot]);
+  });
+  writeFormattedTable(sheet, rows, []);
+}
+function writeReadableUsersSheet(ss, users) {
+  var sheet = getOrCreateSheet(ss, 'DATA_USER', false);
+  var rows = [['No', 'ID User', 'Nama Lengkap', 'Username', 'Password', 'Role', 'Kelas Bimbingan', 'Status']];
+  users.forEach(function(u, i) { rows.push([i + 1, String(u.id || ''), u.fullName || '', String(u.username || ''), String(u.password || ''), u.role || 'Pembimbing', 'Semua Kelas', u.status || 'Aktif']); });
+  writeFormattedTable(sheet, rows, [2, 4, 5]);
+}
+function writeFormattedTable(sheet, rows, textCols) {
+  sheet.clear();
+  if (!rows || rows.length === 0) return;
+  if (Array.isArray(textCols) && rows.length > 1) textCols.forEach(function(c) { sheet.getRange(2, c, rows.length - 1, 1).setNumberFormat('@'); });
+  sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  sheet.getRange(1, 1, 1, rows[0].length).setFontWeight('bold').setBackground('#059669').setFontColor('#ffffff');
+  sheet.setFrozenRows(1);
+}
+function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }`;
+
+            copyTextToClipboard(scriptCode, "Kode Google Apps Script (Code.gs) berhasil disalin ke clipboard!");
         }
 
         // ==========================================
@@ -1710,7 +1986,7 @@ function getOrCreateSheet(ss, name) {
 
             document.getElementById('kpi-total-students').textContent = totalMaster;
             document.getElementById('kpi-total-classes').textContent = `di ${uniqueClasses.length} Kelas`;
-            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • ${femaleCount} P`;
+            document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • 0 P`.replace('0 P', `${femaleCount} P`);
 
             document.getElementById('kpi-quran-count').textContent = quranCount;
             const quranPct = totalMaster > 0 ? Math.round((quranCount / totalMaster) * 100) : 0;
@@ -1913,7 +2189,7 @@ function getOrCreateSheet(ss, name) {
                 showToast("Siswa baru ditambahkan ke Data Master");
             }
 
-            saveCurrentTAData();
+            saveCurrentTAData(true, 'master');
             closeMasterModal();
             refreshAllViews();
         }
@@ -1921,7 +2197,7 @@ function getOrCreateSheet(ss, name) {
         function deleteMasterSiswa(nipd) {
             masterSiswa = masterSiswa.filter(s => s.nipd !== nipd);
             capaianData = capaianData.filter(c => c.nipd !== nipd);
-            saveCurrentTAData();
+            saveCurrentTAData(true, 'master');
             refreshAllViews();
             showToast("Siswa dihapus dari Data Master");
         }
@@ -1968,7 +2244,7 @@ function getOrCreateSheet(ss, name) {
                         }
                     });
 
-                    saveCurrentTAData();
+                    saveCurrentTAData(true, 'master');
                     refreshAllViews();
                     showToast(`Berhasil mengimpor ${addedCount} siswa ke TA ${activeAcademicYear}`);
                 } catch (err) {
@@ -2195,7 +2471,7 @@ function getOrCreateSheet(ss, name) {
 
             const existingP = editId ? masterPembimbing.find(p => p.id === Number(editId)) : null;
             const linkedUser = findLinkedUserForPembimbing(existingP);
-            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linkedUser.id : null);
+            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linked.id : null);
 
             if (appSettings.users.some(u => u.username.toLowerCase() === username && (!linkedUser || u.id !== linkedUser.id))) {
                 showToast(`Username "@${username}" sudah dipakai user lain!`, "error");
@@ -2246,7 +2522,7 @@ function getOrCreateSheet(ss, name) {
             }
 
             saveGlobalSettings(false);
-            saveCurrentTAData(true);
+            saveCurrentTAData(true, 'users_pembimbing');
             closePembimbingModal();
             refreshAllViews();
 
@@ -2271,7 +2547,7 @@ function getOrCreateSheet(ss, name) {
                 appSettings.users = appSettings.users.filter(u => u.id !== linkedUser.id);
                 saveGlobalSettings(false);
             }
-            saveCurrentTAData(true);
+            saveCurrentTAData(true, 'users_pembimbing');
             refreshAllViews();
             showToast("Data pembimbing dan akun user terkait dihapus");
         }
@@ -2617,14 +2893,20 @@ function getOrCreateSheet(ss, name) {
                 }
             }
 
-            saveCurrentTAData();
+            saveCurrentTAData(false);
+            if (appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
+                pushCapaianChangeToCloud('UPSERT_CAPAIAN', { item: payload });
+            }
             closeSetoranModal();
             refreshAllViews();
         }
 
         function deleteCapaian(id) {
             capaianData = capaianData.filter(c => c.id !== id);
-            saveCurrentTAData();
+            saveCurrentTAData(false);
+            if (appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
+                pushCapaianChangeToCloud('DELETE_CAPAIAN', { id });
+            }
             refreshAllViews();
             showToast("Data capaian dihapus");
         }
@@ -2782,10 +3064,15 @@ function getOrCreateSheet(ss, name) {
         function renderSettingsView() {
             updateBackendConnectionIndicators();
             const sheetIdEl = document.getElementById('setting-sheet-id');
+            const webhookEl = document.getElementById('setting-webhook-url');
             if (!sheetIdEl) return;
 
-            sheetIdEl.value = appSettings.sync.sheetId || '';
-            document.getElementById('setting-webhook-url').value = appSettings.sync.webhookUrl || '';
+            if (document.activeElement !== sheetIdEl) {
+                sheetIdEl.value = appSettings.sync.sheetId || '';
+            }
+            if (webhookEl && document.activeElement !== webhookEl) {
+                webhookEl.value = appSettings.sync.webhookUrl || '';
+            }
             document.getElementById('setting-auto-sync').checked = Boolean(appSettings.sync.autoSync);
 
             document.getElementById('last-sync-info').textContent = appSettings.sync.lastSync
@@ -2951,7 +3238,7 @@ function getOrCreateSheet(ss, name) {
             }
 
             saveGlobalSettings(false);
-            saveCurrentTAData(true);
+            saveCurrentTAData(true, 'users_pembimbing');
             closeUserModal();
             refreshAllViews();
 
@@ -2980,7 +3267,7 @@ function getOrCreateSheet(ss, name) {
                 masterPembimbing = masterPembimbing.filter(p => p.id !== Number(target.pembimbingId));
             }
             saveGlobalSettings(false);
-            saveCurrentTAData(true);
+            saveCurrentTAData(true, 'users_pembimbing');
             refreshAllViews();
             showToast("User dan data pembimbing terkait berhasil dihapus");
         }
@@ -3040,9 +3327,18 @@ function getOrCreateSheet(ss, name) {
             }
         });
 
-        window.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && loggedInUserId && appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
+                pullFromOnlineSpreadsheet(true);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
             initCalendarAndTA();
             initSurahDropdown();
+            if (appSettings.sync.webhookUrl) {
+                await pullFromOnlineSpreadsheet(true);
+            }
             if (getCurrentUser()) {
                 showAppShell();
             } else {
