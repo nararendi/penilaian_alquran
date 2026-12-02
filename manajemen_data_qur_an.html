@@ -248,10 +248,10 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-amber-900">Data Tahun Ajaran <span id="empty-ta-label"></span> Belum Terisi</h3>
-                            <p class="text-xs text-amber-700 mt-0.5">Silakan impor Data Master Siswa baru, atau hubungkan URL Backend Google Spreadsheet di menu Setting untuk menarik data online.</p>
+                            <p id="empty-ta-desc" class="text-xs text-amber-700 mt-0.5">Silakan impor Data Master Siswa baru, atau hubungkan URL Backend Google Spreadsheet di menu Setting untuk menarik data online.</p>
                         </div>
                     </div>
-                    <div class="flex flex-wrap gap-2 shrink-0">
+                    <div id="empty-ta-actions" class="flex flex-wrap gap-2 shrink-0">
                         <button onclick="switchTab('master')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
                             Isi Master Siswa
                         </button>
@@ -1205,9 +1205,11 @@
             return appSettings.users.find(u => u.id === loggedInUserId && u.status === 'Aktif') || null;
         }
 
+        const SUPER_ONLY_TABS = ['master', 'pembimbing', 'setting'];
+
         function isSuperUser() {
             const user = getCurrentUser();
-            return !user || user.role === 'Super User';
+            return Boolean(user && user.role === 'Super User');
         }
 
         function showLoginScreen() {
@@ -1301,8 +1303,8 @@
                 document.getElementById('header-scope-subtitle').textContent = `Fokus Kelas Bimbingan: ${clsLabel}`;
             }
 
-            // Sembunyikan menu Pembimbing & Setting jika bukan Super User (Desktop & Mobile)
-            ['pembimbing', 'setting'].forEach(menuKey => {
+            // Sembunyikan menu Master Siswa, Pembimbing & Setting jika bukan Super User (Desktop & Mobile)
+            SUPER_ONLY_TABS.forEach(menuKey => {
                 const deskTab = document.getElementById(`tab-${menuKey}`);
                 const mobTab = document.getElementById(`mob-tab-${menuKey}`);
                 if (superMode) {
@@ -1314,7 +1316,16 @@
                 }
             });
 
-            if (!superMode && (activeTab === 'pembimbing' || activeTab === 'setting')) {
+            const emptyActions = document.getElementById('empty-ta-actions');
+            const emptyDesc = document.getElementById('empty-ta-desc');
+            if (emptyActions) emptyActions.classList.toggle('hidden', !superMode);
+            if (emptyDesc) {
+                emptyDesc.textContent = superMode
+                    ? 'Silakan impor Data Master Siswa baru, atau hubungkan URL Backend Google Spreadsheet di menu Setting untuk menarik data online.'
+                    : 'Data siswa pada kelas bimbingan Anda belum tersedia. Silakan hubungi Super User untuk mengisi Data Master Siswa.';
+            }
+
+            if (!superMode && SUPER_ONLY_TABS.includes(activeTab)) {
                 switchTab('dashboard');
             }
         }
@@ -1583,7 +1594,7 @@ function getOrCreateSheet(ss, name) {
         }
 
         function switchTab(tabName) {
-            if (!isSuperUser() && (tabName === 'pembimbing' || tabName === 'setting')) {
+            if (!isSuperUser() && SUPER_ONLY_TABS.includes(tabName)) {
                 tabName = 'dashboard';
             }
             activeTab = tabName;
@@ -2228,8 +2239,12 @@ function getOrCreateSheet(ss, name) {
         function openSetoranModal(editId = null) {
             const scopedSiswa = getScopedMasterSiswa();
             if (scopedSiswa.length === 0) {
-                showToast(`Belum ada data siswa pada kelas akses Anda di TA ${activeAcademicYear}!`, "error");
-                switchTab('master');
+                if (isSuperUser()) {
+                    showToast(`Belum ada data siswa pada kelas akses Anda di TA ${activeAcademicYear}!`, "error");
+                    switchTab('master');
+                } else {
+                    showToast(`Belum ada data siswa pada kelas bimbingan Anda di TA ${activeAcademicYear}. Hubungi Super User.`, "error");
+                }
                 return;
             }
 
