@@ -104,6 +104,7 @@ function doPost(e) {
     writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa);
     writeReadableSiswaSheet(ss, taKey, masterSiswa);
     writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa);
+    writeReadableUsersSheet(ss, users, masterPembimbing);
 
     return jsonResponse({
       status: 'ok',
@@ -219,7 +220,7 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
     ]);
   });
 
-  writeFormattedTable(sheet, rows);
+  writeFormattedTable(sheet, rows, [1]);
 }
 
 function writeReadableSiswaSheet(ss, taKey, masterSiswa) {
@@ -234,7 +235,7 @@ function writeReadableSiswaSheet(ss, taKey, masterSiswa) {
       s.className || ''
     ]);
   });
-  writeFormattedTable(sheet, rows);
+  writeFormattedTable(sheet, rows, [2]);
 }
 
 function writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa) {
@@ -252,15 +253,58 @@ function writeReadablePembimbingSheet(ss, taKey, masterPembimbing, masterSiswa) 
       totalBinaan
     ]);
   });
-  writeFormattedTable(sheet, rows);
+  writeFormattedTable(sheet, rows, []);
 }
 
-function writeFormattedTable(sheet, rows) {
+function writeReadableUsersSheet(ss, users, masterPembimbing) {
+  var sheet = getOrCreateSheet(ss, 'DATA_USER', false);
+  var rows = [['No', 'ID User', 'Nama Lengkap', 'Username', 'Password', 'Role', 'Kelas Bimbingan', 'Status']];
+  var pembimbingList = Array.isArray(masterPembimbing) ? masterPembimbing : [];
+
+  users.forEach(function(u, idx) {
+    var isSuper = u.role === 'Super User';
+    var kelasLabel = 'Semua Kelas';
+    if (!isSuper) {
+      var linkedP = null;
+      for (var i = 0; i < pembimbingList.length; i++) {
+        var p = pembimbingList[i];
+        if ((u.pembimbingId && Number(p.id) === Number(u.pembimbingId)) ||
+            (p.name && u.fullName && String(p.name).toLowerCase() === String(u.fullName).toLowerCase())) {
+          linkedP = p;
+          break;
+        }
+      }
+      kelasLabel = (linkedP && Array.isArray(linkedP.classes) && linkedP.classes.length > 0)
+        ? linkedP.classes.join(', ')
+        : 'Belum ada kelas';
+    }
+
+    rows.push([
+      idx + 1,
+      String(u.id || ''),
+      u.fullName || '',
+      String(u.username || ''),
+      String(u.password || ''),
+      u.role || 'Pembimbing',
+      kelasLabel,
+      u.status || 'Aktif'
+    ]);
+  });
+
+  writeFormattedTable(sheet, rows, [2, 4, 5]);
+}
+
+function writeFormattedTable(sheet, rows, textCols) {
   sheet.clear();
   if (!rows || rows.length === 0) return;
 
   var numRows = rows.length;
   var numCols = rows[0].length;
+  if (Array.isArray(textCols) && numRows > 1) {
+    textCols.forEach(function(colIdx) {
+      sheet.getRange(2, colIdx, numRows - 1, 1).setNumberFormat('@');
+    });
+  }
   sheet.getRange(1, 1, numRows, numCols).setValues(rows);
 
   var headerRange = sheet.getRange(1, 1, 1, numCols);
