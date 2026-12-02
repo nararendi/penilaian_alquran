@@ -439,7 +439,7 @@
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-slate-900">Data Master Pembimbing (<span class="active-ta-text"></span>)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Kelola daftar guru pembimbing. Pembimbing dapat membimbing semua kelas secara fleksibel (opsional menandai kelas tertentu).</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Kelola daftar guru pembimbing sekaligus akun login mereka. Setiap pembimbing otomatis menjadi user, dan hanya ada 1 Super User aktif.</p>
                     </div>
                     <button onclick="openPembimbingModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition cursor-pointer self-start sm:self-auto">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -463,8 +463,8 @@
                             <thead>
                                 <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     <th class="py-3 px-3 sm:px-4 w-12">No</th>
-                                    <th class="py-3 px-3 sm:px-4">Nama Pembimbing</th>
-                                    <th class="py-3 px-3 sm:px-4">Kelas yang Dibimbing</th>
+                                    <th class="py-3 px-3 sm:px-4">Nama Pembimbing & Akun</th>
+                                    <th class="py-3 px-3 sm:px-4">Akses Kelas</th>
                                     <th class="py-3 px-3 sm:px-4 text-center">Siswa Binaan</th>
                                     <th class="py-3 px-3 sm:px-4 text-right">Aksi</th>
                                 </tr>
@@ -695,7 +695,7 @@
                         </div>
 
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[11px] text-slate-400">Default Super User: <b>admin</b> / <b>admin123</b></span>
+                            <span class="text-[11px] text-slate-400">Default awal: <b>admin</b> / <b>123</b> • Maksimal 1 Super User aktif</span>
                             <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition cursor-pointer">
                                 <i data-lucide="download" class="w-3 h-3"></i>
                                 <span>Backup JSON</span>
@@ -923,7 +923,44 @@
                 <input type="hidden" id="pembimbing-edit-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pembimbing *</label>
-                    <input type="text" required id="pembimbing-name" placeholder="Contoh: Ust. Ahmad Fauzi, S.Pd.I" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    <input type="text" required id="pembimbing-name" oninput="autoSuggestPembimbingUsername()" placeholder="Contoh: Ust. Ahmad Fauzi, S.Pd.I" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- Akun Login Otomatis untuk Pembimbing -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800">Akun Login Otomatis</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Auto User</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Username Login *</label>
+                            <input type="text" required id="pembimbing-username" oninput="this.dataset.manual='1'" placeholder="ahmad.fauzi" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Password Login *</label>
+                            <input type="text" required id="pembimbing-password" value="123" placeholder="123" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Role / Hak Akses</label>
+                            <select id="pembimbing-role" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                <option value="Pembimbing">Pembimbing (Semua Kelas)</option>
+                                <option value="Super User">Super User / Super Admin (Hanya 1)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Status Akun</label>
+                            <select id="pembimbing-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
+                                <option value="Aktif">Aktif</option>
+                                <option value="Nonaktif">Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Semua pembimbing otomatis terdaftar sebagai user. Hanya <b>1 akun</b> yang menjadi Super User; memilih <b>Super User</b> akan otomatis memindahkan status Super User dari akun sebelumnya.
+                    </p>
                 </div>
 
                 <div>
@@ -1942,14 +1979,91 @@ function getOrCreateSheet(ss, name) {
         }
 
         // ==========================================
-        // 10. DATA MASTER PEMBIMBING (MULTI-KELAS)
+        // 10. DATA MASTER PEMBIMBING & AUTO SYNC USER
         // ==========================================
+        function normalizeUsernameSeed(name) {
+            return String(name || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '.')
+                .replace(/^\.+|\.+$/g, '') || 'pembimbing';
+        }
+
+        function generateUniqueUsername(fullName, excludeUserId = null) {
+            const base = normalizeUsernameSeed(fullName);
+            let candidate = base;
+            let counter = 2;
+            while (appSettings.users.some(u => u.id !== excludeUserId && u.username.toLowerCase() === candidate)) {
+                candidate = `${base}${counter++}`;
+            }
+            return candidate;
+        }
+
+        function findLinkedUserForPembimbing(p) {
+            if (!p) return null;
+            return appSettings.users.find(u =>
+                (u.pembimbingId && Number(u.pembimbingId) === Number(p.id)) ||
+                (u.fullName && p.name && u.fullName.toLowerCase() === p.name.toLowerCase())
+            ) || null;
+        }
+
+        function enforceSingleSuperUser(targetUserId) {
+            let previousSuperName = null;
+            let transferredFromLoggedIn = false;
+            appSettings.users.forEach(u => {
+                if (u.id === targetUserId) {
+                    u.role = 'Super User';
+                    u.status = 'Aktif';
+                } else if (u.role === 'Super User') {
+                    previousSuperName = u.fullName;
+                    if (u.id === loggedInUserId) transferredFromLoggedIn = true;
+                    u.role = 'Pembimbing';
+                }
+            });
+            return { previousSuperName, transferredFromLoggedIn };
+        }
+
+        function ensurePembimbingUsersSynced() {
+            let changed = false;
+            masterPembimbing.forEach(p => {
+                let linked = findLinkedUserForPembimbing(p);
+                if (!linked) {
+                    const hasSuper = appSettings.users.some(u => u.role === 'Super User');
+                    appSettings.users.push({
+                        id: Date.now() + Math.floor(Math.random() * 10000),
+                        fullName: p.name,
+                        username: generateUniqueUsername(p.name),
+                        password: '123',
+                        role: hasSuper ? 'Pembimbing' : 'Super User',
+                        pembimbingId: p.id,
+                        status: 'Aktif'
+                    });
+                    changed = true;
+                } else if (!linked.pembimbingId) {
+                    linked.pembimbingId = p.id;
+                    changed = true;
+                }
+            });
+            if (changed) saveGlobalSettings(false);
+        }
+
+        function autoSuggestPembimbingUsername() {
+            const unameEl = document.getElementById('pembimbing-username');
+            const nameVal = document.getElementById('pembimbing-name').value;
+            if (!unameEl || unameEl.dataset.manual === '1') return;
+            const editId = document.getElementById('pembimbing-edit-id').value;
+            const existingP = editId ? masterPembimbing.find(p => p.id === Number(editId)) : null;
+            const linked = findLinkedUserForPembimbing(existingP);
+            unameEl.value = nameVal.trim() ? generateUniqueUsername(nameVal, linked ? linked.id : null) : '';
+        }
+
         function renderPembimbingTable() {
             const search = (document.getElementById('pembimbing-search')?.value || '').toLowerCase();
             const filtered = masterPembimbing.filter(p => {
+                const linked = findLinkedUserForPembimbing(p);
                 const matchName = p.name.toLowerCase().includes(search);
                 const matchClass = (p.classes || []).some(c => c.toLowerCase().includes(search));
-                return matchName || matchClass;
+                const matchUser = linked ? linked.username.toLowerCase().includes(search) : false;
+                return matchName || matchClass || matchUser;
             });
 
             document.getElementById('pembimbing-total-badge').textContent = masterPembimbing.length;
@@ -1968,14 +2082,29 @@ function getOrCreateSheet(ss, name) {
                         ? `<span class="inline-block px-2 py-0.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">Semua Kelas (Fleksibel)</span>`
                         : classes.map(c => `<span class="inline-block px-2 py-0.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mr-1 mb-1">${c}</span>`).join('');
 
+                    const linked = findLinkedUserForPembimbing(p);
+                    const isSuper = linked && linked.role === 'Super User';
+                    const roleBadge = linked
+                        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${isSuper ? 'bg-purple-100 text-purple-800' : 'bg-blue-50 text-blue-700'}">${isSuper ? 'Super User' : 'Pembimbing'}</span>`
+                        : '';
+                    const statusBadge = (linked && linked.status !== 'Aktif')
+                        ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-600">Nonaktif</span>`
+                        : '';
+                    const accountMeta = linked
+                        ? `<div class="mt-1 flex flex-wrap items-center gap-1.5">${roleBadge}${statusBadge}<span class="text-[11px] font-mono text-slate-400">@${linked.username} • pass: ${linked.password}</span></div>`
+                        : '';
+
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3 px-3 sm:px-4 text-slate-500">${idx + 1}</td>
-                            <td class="py-3 px-3 sm:px-4 font-bold text-slate-900">${p.name}</td>
+                            <td class="py-3 px-3 sm:px-4">
+                                <div class="font-bold text-slate-900">${p.name}</div>
+                                ${accountMeta}
+                            </td>
                             <td class="py-3 px-3 sm:px-4">${badges}</td>
                             <td class="py-3 px-3 sm:px-4 text-center font-semibold text-slate-700">${totalBinaan} Siswa</td>
                             <td class="py-3 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
-                                <button onclick="openPembimbingModal(${p.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Pembimbing">
+                                <button onclick="openPembimbingModal(${p.id})" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Edit Pembimbing & Akun">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
                                 <button onclick="deletePembimbing(${p.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Pembimbing">
@@ -1992,6 +2121,10 @@ function getOrCreateSheet(ss, name) {
         function openPembimbingModal(editId = null) {
             const modal = document.getElementById('pembimbing-modal');
             const title = document.getElementById('pembimbing-modal-title');
+            const unameEl = document.getElementById('pembimbing-username');
+            const pwdEl = document.getElementById('pembimbing-password');
+            const roleEl = document.getElementById('pembimbing-role');
+            const statusEl = document.getElementById('pembimbing-status');
             const allKnownClasses = [...new Set([
                 ...masterSiswa.map(s => s.className),
                 ...masterPembimbing.flatMap(p => p.classes || [])
@@ -2001,20 +2134,31 @@ function getOrCreateSheet(ss, name) {
             if (editId) {
                 const p = masterPembimbing.find(item => item.id === editId);
                 if (!p) return;
-                title.textContent = "Edit Data Pembimbing";
+                const linked = findLinkedUserForPembimbing(p);
+                title.textContent = "Edit Data & Akun Pembimbing";
                 document.getElementById('pembimbing-edit-id').value = p.id;
                 document.getElementById('pembimbing-name').value = p.name;
+                unameEl.value = linked ? linked.username : generateUniqueUsername(p.name);
+                unameEl.dataset.manual = linked ? '1' : '';
+                pwdEl.value = linked ? (linked.password || '123') : '123';
+                roleEl.value = (linked && linked.role === 'Super User') ? 'Super User' : 'Pembimbing';
+                statusEl.value = linked ? (linked.status || 'Aktif') : 'Aktif';
                 selectedClasses = p.classes || [];
             } else {
-                title.textContent = "Tambah Data Pembimbing";
+                title.textContent = "Tambah Data Pembimbing (+ User Login)";
                 document.getElementById('pembimbing-edit-id').value = "";
                 document.getElementById('pembimbing-name').value = "";
+                unameEl.value = "";
+                unameEl.dataset.manual = "";
+                pwdEl.value = "123";
+                roleEl.value = "Pembimbing";
+                statusEl.value = "Aktif";
             }
             document.getElementById('pembimbing-extra-classes').value = "";
 
             const checklistEl = document.getElementById('pembimbing-class-checklist');
             if (allKnownClasses.length === 0) {
-                checklistEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic">Belum ada daftar kelas. Isi kolom kelas tambahan di bawah.</p>`;
+                checklistEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic">Belum ada daftar kelas. Kosongkan saja jika bebas membimbing semua kelas.</p>`;
             } else {
                 checklistEl.innerHTML = allKnownClasses.map(c => `
                     <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs font-medium">
@@ -2038,30 +2182,97 @@ function getOrCreateSheet(ss, name) {
             e.preventDefault();
             const editId = document.getElementById('pembimbing-edit-id').value;
             const name = document.getElementById('pembimbing-name').value.trim();
+            const usernameInput = document.getElementById('pembimbing-username').value.trim().toLowerCase();
+            const password = document.getElementById('pembimbing-password').value.trim() || '123';
+            const role = document.getElementById('pembimbing-role').value;
+            const status = document.getElementById('pembimbing-status').value;
+
             const checked = Array.from(document.querySelectorAll('input[name="pembimbingClasses"]:checked')).map(cb => cb.value);
             const extraRaw = document.getElementById('pembimbing-extra-classes').value;
             const extras = extraRaw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
             const classes = [...new Set([...checked, ...extras])];
 
-            if (editId) {
-                const idx = masterPembimbing.findIndex(p => p.id === Number(editId));
-                if (idx !== -1) masterPembimbing[idx] = { id: Number(editId), name, classes };
-                showToast("Data pembimbing berhasil diperbarui");
-            } else {
-                masterPembimbing.push({ id: Date.now(), name, classes });
-                showToast("Pembimbing baru ditambahkan");
+            const existingP = editId ? masterPembimbing.find(p => p.id === Number(editId)) : null;
+            const linkedUser = findLinkedUserForPembimbing(existingP);
+            const username = usernameInput || generateUniqueUsername(name, linkedUser ? linkedUser.id : null);
+
+            if (appSettings.users.some(u => u.username.toLowerCase() === username && (!linkedUser || u.id !== linkedUser.id))) {
+                showToast(`Username "@${username}" sudah dipakai user lain!`, "error");
+                return;
             }
 
-            saveCurrentTAData();
+            if (linkedUser && linkedUser.role === 'Super User' && role !== 'Super User') {
+                const otherSuper = appSettings.users.some(u => u.id !== linkedUser.id && u.role === 'Super User');
+                if (!otherSuper) {
+                    showToast("Harus ada 1 Super User aktif! Ubah pembimbing/user lain menjadi Super User terlebih dahulu.", "error");
+                    return;
+                }
+            }
+
+            const pId = existingP ? existingP.id : Date.now();
+            if (existingP) {
+                const idx = masterPembimbing.findIndex(p => p.id === pId);
+                if (idx !== -1) masterPembimbing[idx] = { id: pId, name, classes };
+            } else {
+                masterPembimbing.push({ id: pId, name, classes });
+            }
+
+            let targetUserId;
+            if (linkedUser) {
+                linkedUser.fullName = name;
+                linkedUser.username = username;
+                linkedUser.password = password;
+                linkedUser.role = role;
+                linkedUser.pembimbingId = pId;
+                linkedUser.status = status;
+                targetUserId = linkedUser.id;
+            } else {
+                targetUserId = Date.now() + 1;
+                appSettings.users.push({
+                    id: targetUserId,
+                    fullName: name,
+                    username,
+                    password,
+                    role,
+                    pembimbingId: pId,
+                    status
+                });
+            }
+
+            let transferInfo = { previousSuperName: null, transferredFromLoggedIn: false };
+            if (role === 'Super User') {
+                transferInfo = enforceSingleSuperUser(targetUserId);
+            }
+
+            saveGlobalSettings(false);
+            saveCurrentTAData(true);
             closePembimbingModal();
             refreshAllViews();
+
+            if (transferInfo.transferredFromLoggedIn) {
+                showToast(`Super User dipindahkan ke ${name} (@${username}). Login ulang dengan akun tersebut untuk akses menu admin.`);
+            } else if (transferInfo.previousSuperName) {
+                showToast(`Pembimbing & akun @${username} disimpan. Hak Super User dipindahkan ke ${name}.`);
+            } else {
+                showToast(existingP ? `Pembimbing & akun @${username} diperbarui` : `Pembimbing & akun @${username} berhasil dibuat`);
+            }
         }
 
         function deletePembimbing(id) {
-            masterPembimbing = masterPembimbing.filter(p => p.id !== id);
-            saveCurrentTAData();
+            const p = masterPembimbing.find(item => item.id === id);
+            const linkedUser = findLinkedUserForPembimbing(p);
+            if (linkedUser && (linkedUser.role === 'Super User' || linkedUser.id === loggedInUserId)) {
+                showToast("Tidak dapat menghapus pembimbing yang menjadi Super User / akun aktif!", "error");
+                return;
+            }
+            masterPembimbing = masterPembimbing.filter(item => item.id !== id);
+            if (linkedUser) {
+                appSettings.users = appSettings.users.filter(u => u.id !== linkedUser.id);
+                saveGlobalSettings(false);
+            }
+            saveCurrentTAData(true);
             refreshAllViews();
-            showToast("Data pembimbing dihapus");
+            showToast("Data pembimbing dan akun user terkait dihapus");
         }
 
         // ==========================================
@@ -2623,33 +2834,84 @@ function getOrCreateSheet(ss, name) {
             const username = document.getElementById('user-username').value.trim().toLowerCase();
             const password = document.getElementById('user-password').value.trim() || '123';
             const role = document.getElementById('user-role').value;
-            const pembimbingId = role === 'Super User' ? null : (Number(document.getElementById('user-pembimbing-select').value) || null);
+            const existingUser = editId ? appSettings.users.find(u => u.id === Number(editId)) : null;
+            let pembimbingId = Number(document.getElementById('user-pembimbing-select').value) || (existingUser ? existingUser.pembimbingId : null) || null;
             const status = document.getElementById('user-status').value;
 
-            if (editId) {
-                const idx = appSettings.users.findIndex(u => u.id === Number(editId));
-                if (idx !== -1) appSettings.users[idx] = { id: Number(editId), fullName, username, password, role, pembimbingId, status };
-                showToast("Data user berhasil diperbarui");
-            } else {
-                appSettings.users.push({ id: Date.now(), fullName, username, password, role, pembimbingId, status });
-                showToast("User baru berhasil ditambahkan");
+            if (appSettings.users.some(u => u.username.toLowerCase() === username && (!existingUser || u.id !== existingUser.id))) {
+                showToast(`Username "@${username}" sudah digunakan!`, "error");
+                return;
             }
 
-            saveGlobalSettings(true);
+            if (existingUser && existingUser.role === 'Super User' && role !== 'Super User') {
+                const otherSuper = appSettings.users.some(u => u.id !== existingUser.id && u.role === 'Super User');
+                if (!otherSuper) {
+                    showToast("Harus ada 1 Super User aktif! Ubah user lain menjadi Super User terlebih dahulu.", "error");
+                    return;
+                }
+            }
+
+            // Sinkronkan juga ke Data Master Pembimbing jika belum ada
+            if (!pembimbingId && (role === 'Pembimbing' || !existingUser)) {
+                const matchedP = masterPembimbing.find(p => p.name.toLowerCase() === fullName.toLowerCase());
+                if (matchedP) {
+                    pembimbingId = matchedP.id;
+                } else {
+                    pembimbingId = Date.now() + 2;
+                    masterPembimbing.push({ id: pembimbingId, name: fullName, classes: [] });
+                }
+            } else if (pembimbingId) {
+                const pIdx = masterPembimbing.findIndex(p => p.id === Number(pembimbingId));
+                if (pIdx !== -1) masterPembimbing[pIdx].name = fullName;
+            }
+
+            let targetUserId;
+            if (existingUser) {
+                targetUserId = existingUser.id;
+                Object.assign(existingUser, { fullName, username, password, role, pembimbingId, status });
+            } else {
+                targetUserId = Date.now();
+                appSettings.users.push({ id: targetUserId, fullName, username, password, role, pembimbingId, status });
+            }
+
+            let transferInfo = { previousSuperName: null, transferredFromLoggedIn: false };
+            if (role === 'Super User') {
+                transferInfo = enforceSingleSuperUser(targetUserId);
+            }
+
+            saveGlobalSettings(false);
+            saveCurrentTAData(true);
             closeUserModal();
-            applyRoleUIState();
             refreshAllViews();
+
+            if (transferInfo.transferredFromLoggedIn) {
+                showToast(`Hak Super User dipindahkan ke ${fullName}. Login ulang untuk akses menu admin.`);
+            } else if (transferInfo.previousSuperName) {
+                showToast(`User disimpan. Hak Super User dipindahkan ke ${fullName}.`);
+            } else {
+                showToast(existingUser ? "Data user berhasil diperbarui" : "User baru berhasil ditambahkan");
+            }
         }
 
         function deleteAppUser(id) {
+            const target = appSettings.users.find(u => u.id === id);
+            if (!target) return;
+            if (target.role === 'Super User' || target.id === loggedInUserId) {
+                showToast("Tidak dapat menghapus akun Super User / akun yang sedang login!", "error");
+                return;
+            }
             if (appSettings.users.length <= 1) {
                 showToast("Minimal harus menyisakan satu akun user aktif!", "error");
                 return;
             }
             appSettings.users = appSettings.users.filter(u => u.id !== id);
-            saveGlobalSettings(true);
-            renderSettingsView();
-            showToast("User berhasil dihapus");
+            if (target.pembimbingId) {
+                masterPembimbing = masterPembimbing.filter(p => p.id !== Number(target.pembimbingId));
+            }
+            saveGlobalSettings(false);
+            saveCurrentTAData(true);
+            refreshAllViews();
+            showToast("User dan data pembimbing terkait berhasil dihapus");
         }
 
         function exportBackupJSON() {
@@ -2687,6 +2949,7 @@ function getOrCreateSheet(ss, name) {
         }
 
         function refreshAllViews() {
+            ensurePembimbingUsersSynced();
             applyRoleUIState();
             syncClassFilterDropdowns();
             renderDashboard();
