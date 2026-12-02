@@ -32,7 +32,7 @@
     <div id="toast-container" class="fixed top-4 right-4 sm:bottom-5 sm:top-auto sm:right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm"></div>
 
     <!-- ==================== HALAMAN LOGIN UTAMA (BERSIH & RESPONSIF) ==================== -->
-    <div id="login-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-50 via-emerald-50/40 to-slate-100 p-4 sm:p-6">
+    <div id="login-screen" class="hidden min-h-screen flex-col justify-between bg-gradient-to-br from-slate-50 via-emerald-50/40 to-slate-100 p-4 sm:p-6">
         <div class="flex-1 flex items-center justify-center">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-200/80 space-y-6">
                 <div class="text-center space-y-2.5">
@@ -1091,7 +1091,8 @@
         }
 
         const sysDate = getSystemDateInfo();
-        let activeAcademicYear = sysDate.currentAcademicYear;
+        const SESSION_ACTIVE_TA_KEY = 'smk_assalaam_session_active_ta';
+        let activeAcademicYear = sessionStorage.getItem(SESSION_ACTIVE_TA_KEY) || sysDate.currentAcademicYear;
 
         // ==========================================
         // 2. DATABASE 114 SURAH AL-QUR'AN LENGKAP
@@ -1273,7 +1274,76 @@
         // 4. LOGIN SCREEN & TOGGLE ICON MATA
         // ==========================================
         const SESSION_USER_KEY = 'smk_assalaam_session_user_id';
+        const SESSION_ACTIVE_TAB_KEY = 'smk_assalaam_session_active_tab';
+        const SESSION_TAB_GUARD_KEY = 'smk_assalaam_session_tab_guard';
+        const INSTANCE_NONCE = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        let currentTabGuardId = sessionStorage.getItem(SESSION_TAB_GUARD_KEY);
+        if (!currentTabGuardId) {
+            currentTabGuardId = `tab_${INSTANCE_NONCE}`;
+            sessionStorage.setItem(SESSION_TAB_GUARD_KEY, currentTabGuardId);
+        }
+        let tabGuardChannel = null;
         let loggedInUserId = sessionStorage.getItem(SESSION_USER_KEY) ? Number(sessionStorage.getItem(SESSION_USER_KEY)) : null;
+
+        function clearTabSessionStorage() {
+            loggedInUserId = null;
+            activeTab = 'dashboard';
+            sessionStorage.removeItem(SESSION_USER_KEY);
+            sessionStorage.removeItem(SESSION_ACTIVE_TAB_KEY);
+            sessionStorage.removeItem(SESSION_ACTIVE_TA_KEY);
+        }
+
+        function initTabGuardListener() {
+            if (typeof BroadcastChannel === 'undefined' || tabGuardChannel) return;
+            try {
+                tabGuardChannel = new BroadcastChannel('smk_assalaam_tab_guard');
+                tabGuardChannel.onmessage = (event) => {
+                    const msg = event?.data;
+                    if (!msg) return;
+                    if (msg.type === 'PING_TAB_ID' && msg.nonce !== INSTANCE_NONCE && msg.tabId === currentTabGuardId && loggedInUserId) {
+                        tabGuardChannel.postMessage({
+                            type: 'TAB_ID_IN_USE',
+                            tabId: currentTabGuardId,
+                            targetNonce: msg.nonce
+                        });
+                    }
+                };
+            } catch (e) {}
+        }
+
+        function verifyNotDuplicatedTab() {
+            initTabGuardListener();
+            if (!loggedInUserId || typeof BroadcastChannel === 'undefined' || !tabGuardChannel) {
+                return Promise.resolve(true);
+            }
+            return new Promise((resolve) => {
+                let settled = false;
+                const onMsg = (event) => {
+                    const msg = event?.data;
+                    if (msg && msg.type === 'TAB_ID_IN_USE' && msg.tabId === currentTabGuardId && msg.targetNonce === INSTANCE_NONCE) {
+                        if (settled) return;
+                        settled = true;
+                        tabGuardChannel.removeEventListener('message', onMsg);
+                        clearTabSessionStorage();
+                        currentTabGuardId = `tab_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                        sessionStorage.setItem(SESSION_TAB_GUARD_KEY, currentTabGuardId);
+                        resolve(false);
+                    }
+                };
+                tabGuardChannel.addEventListener('message', onMsg);
+                tabGuardChannel.postMessage({
+                    type: 'PING_TAB_ID',
+                    tabId: currentTabGuardId,
+                    nonce: INSTANCE_NONCE
+                });
+                setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    tabGuardChannel.removeEventListener('message', onMsg);
+                    resolve(true);
+                }, 60);
+            });
+        }
 
         function toggleInputVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
@@ -1311,11 +1381,14 @@
         }
 
         function showAppShell() {
+            initTabGuardListener();
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('flex');
             document.getElementById('app-shell').classList.remove('hidden');
-            applyRoleUIState();
+            const savedTab = sessionStorage.getItem(SESSION_ACTIVE_TAB_KEY);
+            if (savedTab) activeTab = savedTab;
             refreshAllViews();
+            switchTab(activeTab);
             startRealtimeSyncLoop();
             lucide.createIcons();
         }
@@ -1391,7 +1464,10 @@
             }
 
             loggedInUserId = matched.id;
+            activeTab = 'dashboard';
             sessionStorage.setItem(SESSION_USER_KEY, String(matched.id));
+            sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, 'dashboard');
+            sessionStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
             document.getElementById('login-username').value = '';
             document.getElementById('login-password').value = '';
 
@@ -1401,8 +1477,7 @@
 
         function handleLogout() {
             stopRealtimeSyncLoop();
-            loggedInUserId = null;
-            sessionStorage.removeItem(SESSION_USER_KEY);
+            clearTabSessionStorage();
             showLoginScreen();
             showToast("Anda telah keluar dari aplikasi", "info");
         }
@@ -1925,6 +2000,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
         function handleAcademicYearChange() {
             activeAcademicYear = document.getElementById('academic-year-select').value;
+            if (loggedInUserId) {
+                sessionStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
+            }
             const loaded = loadDataForTA(activeAcademicYear);
             masterSiswa = loaded.masterSiswa;
             masterPembimbing = loaded.masterPembimbing;
@@ -1979,6 +2057,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 tabName = 'dashboard';
             }
             activeTab = tabName;
+            if (loggedInUserId) {
+                sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, tabName);
+            }
             const views = ['dashboard', 'master', 'pembimbing', 'capaian', 'rekapan', 'setting'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
@@ -3405,16 +3486,28 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
         });
 
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted && !sessionStorage.getItem(SESSION_USER_KEY)) {
+                loggedInUserId = null;
+                showLoginScreen();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', async () => {
             initCalendarAndTA();
             initSurahDropdown();
-            if (appSettings.sync.webhookUrl) {
-                await pullFromOnlineSpreadsheet(true);
-            }
-            if (getCurrentUser()) {
+            const isTabOwner = await verifyNotDuplicatedTab();
+            if (isTabOwner && getCurrentUser()) {
+                // Langsung tampilkan aplikasi saat refresh tanpa menunggu fetch Cloud agar tidak sempat berkedip ke halaman login
                 showAppShell();
+                if (appSettings.sync.webhookUrl) {
+                    pullFromOnlineSpreadsheet(true);
+                }
             } else {
                 showLoginScreen();
+                if (appSettings.sync.webhookUrl) {
+                    pullFromOnlineSpreadsheet(true);
+                }
             }
             lucide.createIcons();
         });
