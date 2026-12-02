@@ -229,7 +229,7 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
   var sheet = getOrCreateSheet(ss, 'CAPAIAN_' + taKey, false);
   var headers = [
     'NIPD', 'Nama Siswa', 'L/P', 'Kelas', 'Pembimbing',
-    'Media', 'Capaian (Halaman / Surah)', 'Ayat',
+    'Media', 'Capaian (Halaman / Surah)', 'Ayat', 'Hafalan (Juz 30)',
     'Target (Juz)', 'Aktual (Juz)', 'Warna Record', 'Tgl Update'
   ];
 
@@ -247,6 +247,10 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
     var capaianLabel = isQuran
       ? ((c.surahNo || 1) + '. ' + surahName)
       : ('Hal. ' + (c.jilidPage || 1) + (c.jilidNote ? ' (' + c.jilidNote + ')' : ''));
+    var hafNo = Number(c.hafalanSurahNo || 0);
+    var hafLabel = hafNo >= 78
+      ? (hafNo + '. ' + (SURAH_NAMES[hafNo - 1] || ('Surah ' + hafNo)) + ' : Ayat ' + Number(c.hafalanAyat || 1))
+      : '-';
 
     rows.push([
       String(c.nipd || ''),
@@ -257,6 +261,7 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
       c.media || '',
       capaianLabel,
       isQuran ? Number(c.ayat || 1) : '-',
+      hafLabel,
       isQuran ? Number(c.target || 0) : '-',
       isQuran ? Number(c.actual || 0) : '-',
       c.recordColor || '',
