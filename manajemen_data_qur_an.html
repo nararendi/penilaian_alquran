@@ -15,15 +15,68 @@
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; -webkit-tap-highlight-color: transparent; }
         h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .nav-tab { border-bottom: 2px solid transparent; }
+        .nav-tab { border-bottom: 2px solid transparent; transition: color 0.18s ease, border-color 0.2s ease, background-color 0.18s ease; }
         .tab-active { border-bottom-color: #059669; color: #059669; font-weight: 600; }
-        .mobile-nav-active { color: #059669; background-color: #ecfdf5; font-weight: 700; }
+        .mobile-nav-active { color: #059669; background-color: #ecfdf5; font-weight: 700; transform: translateY(-1px); }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes modalPopIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes backdropFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateX(20px) scale(0.96); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes liveDotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .view-enter { animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .modal-backdrop { animation: backdropFadeIn 0.2s ease-out both; }
+        .modal-panel { animation: modalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .toast-item { animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .animate-float-slow { animation: floatSlow 4.2s ease-in-out infinite; }
+        .live-dot-pulse { animation: liveDotPulse 2s ease-out infinite; }
+
+        .stagger-grid > * { animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .stagger-grid > *:nth-child(1) { animation-delay: 0ms; }
+        .stagger-grid > *:nth-child(2) { animation-delay: 45ms; }
+        .stagger-grid > *:nth-child(3) { animation-delay: 90ms; }
+        .stagger-grid > *:nth-child(4) { animation-delay: 135ms; }
+        .stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
+        .stagger-grid > *:nth-child(6) { animation-delay: 225ms; }
+
+        .card-elevate { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease; }
+        .card-elevate:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(5, 150, 105, 0.16), 0 4px 10px -6px rgba(15, 23, 42, 0.08); border-color: rgba(16, 185, 129, 0.35); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .card-elevate:hover { transform: none !important; }
+        }
         @media print {
             body { background: #ffffff !important; color: #0f172a !important; }
             header, nav, #toast-container, .no-print { display: none !important; }
@@ -35,6 +88,7 @@
             .print-bg-amber { background-color: #fde68a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             table { page-break-inside: auto; }
             tr { page-break-inside: avoid; page-break-after: auto; }
+            .view-enter, .stagger-grid > * { animation: none !important; }
         }
     </style>
 </head>
@@ -44,15 +98,24 @@
     <div id="toast-container" class="fixed top-4 right-4 sm:bottom-5 sm:top-auto sm:right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm"></div>
 
     <!-- ==================== HALAMAN LOGIN UTAMA (BERSIH & RESPONSIF) ==================== -->
-    <div id="login-screen" class="hidden min-h-screen flex-col justify-between bg-gradient-to-br from-slate-50 via-emerald-50/40 to-slate-100 p-4 sm:p-6">
-        <div class="flex-1 flex items-center justify-center">
-            <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-200/80 space-y-6">
+    <div id="login-screen" class="hidden min-h-screen flex-col justify-between bg-gradient-to-br from-emerald-50 via-teal-50/50 to-amber-50/40 p-4 sm:p-6 relative overflow-hidden">
+        <!-- Ornamen Ambient Lembut -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl"></div>
+            <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-teal-300/20 blur-3xl"></div>
+            <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-amber-200/25 blur-3xl"></div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center relative z-10">
+            <div class="modal-panel bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full shadow-2xl shadow-emerald-950/10 border border-emerald-100/90 overflow-hidden">
+                <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400"></div>
+                <div class="p-6 sm:p-8 space-y-6">
                 <div class="text-center space-y-2.5">
-                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/25 mx-auto">
+                    <div class="animate-float-slow w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-50 mx-auto">
                         <i data-lucide="book-open-check" class="w-8 h-8"></i>
                     </div>
                     <div>
-                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold tracking-wider uppercase mb-1">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-bold tracking-wider uppercase mb-1">
                             SMK ASSALAAM
                         </span>
                         <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
@@ -125,11 +188,12 @@
                         <p class="text-[10px] text-slate-500">Atau buka link yang dibagikan dari tombol <b>Salin Link Akses Guru</b> di menu Setting.</p>
                     </div>
                 </div>
+                </div>
             </div>
         </div>
 
         <!-- Footer Bersih sesuai permintaan -->
-        <footer class="py-4 text-center">
+        <footer class="py-4 text-center relative z-10">
             <p class="text-xs font-semibold text-slate-500 tracking-wide">Application By Rendi Yosan, A.Md.</p>
         </footer>
     </div>
@@ -137,7 +201,8 @@
     <!-- ==================== APLIKASI UTAMA (TAMPIL SETELAH LOGIN) ==================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col pb-20 md:pb-0">
         <!-- Header -->
-        <header class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 shadow-sm">
+            <div class="h-1 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400"></div>
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                 <!-- Baris 1: Brand, Info Akun & Tombol Aksi Utama -->
                 <div class="flex items-center justify-between gap-3 py-3">
@@ -289,11 +354,11 @@
                 </div>
 
                 <!-- KPI Cards -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="stagger-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="card-elevate bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Master Siswa</span>
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 text-blue-600 flex items-center justify-center shadow-xs">
                                 <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
@@ -306,26 +371,26 @@
                         </p>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="card-elevate bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Tahap Al-Qur'an</span>
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-600 flex items-center justify-center shadow-xs">
                                 <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-baseline gap-1.5">
                             <h3 id="kpi-quran-count" class="text-2xl sm:text-3xl font-bold text-slate-900">0</h3>
-                            <span class="text-[10px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Lulus Jilid 5</span>
+                            <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">Lulus Jilid 5</span>
                         </div>
                         <div class="w-full bg-slate-100 h-2 rounded-full mt-2.5 overflow-hidden">
-                            <div id="kpi-quran-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            <div id="kpi-quran-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="card-elevate bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Tahap Jilid 1–5</span>
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-50 to-orange-100 text-amber-600 flex items-center justify-center shadow-xs">
                                 <i data-lucide="layers" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
@@ -338,16 +403,16 @@
                         </p>
                     </div>
 
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="card-elevate bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">Ketuntasan</span>
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-purple-50 to-fuchsia-100 text-purple-600 flex items-center justify-center shadow-xs">
                                 <i data-lucide="award" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-baseline gap-1.5">
                             <h3 id="kpi-completion-rate" class="text-2xl sm:text-3xl font-bold text-slate-900">0%</h3>
-                            <span id="kpi-tuntas-count" class="text-[10px] font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">0 Lancar</span>
+                            <span id="kpi-tuntas-count" class="text-[10px] font-medium text-purple-700 bg-purple-50 border border-purple-200/60 px-2 py-0.5 rounded-full">0 Lancar</span>
                         </div>
                         <p class="text-[11px] sm:text-xs text-slate-500 mt-1.5">
                             <span id="kpi-pembimbing-count" class="text-purple-600 font-semibold">0 Pembimbing</span> aktif
@@ -356,7 +421,7 @@
                 </div>
 
                 <!-- Distribusi Tahap Media (Jilid 1 - 5 & Al-Qur'an) -->
-                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="card-elevate bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-slate-900">Sebaran Tahap Media Pembelajaran (Jilid 1–5 & Al-Qur'an)</h2>
@@ -366,14 +431,14 @@
                             Jilid 1 → 2 → 3 → 4 → 5 → Al-Qur'an
                         </span>
                     </div>
-                    <div id="media-stage-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                    <div id="media-stage-cards" class="stagger-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
                         <!-- Diisi via JS -->
                     </div>
                 </div>
 
                 <!-- Charts Row -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-                    <div class="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="lg:col-span-2 card-elevate bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
                         <div class="mb-4">
                             <h2 class="text-sm sm:text-base font-bold text-slate-900">Sebaran Siswa Jilid 1–5 vs Al-Qur'an per Kelas</h2>
                             <p class="text-xs text-slate-500">Perbandingan jumlah siswa di tahap Jilid dengan yang sudah masuk Al-Qur'an</p>
@@ -884,8 +949,8 @@
     </div>
 
     <!-- ==================== MODAL 1: INPUT / EDIT SETORAN CAPAIAN ==================== -->
-    <div id="setoran-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-100 max-h-[92vh] overflow-y-auto">
+    <div id="setoran-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+        <div class="modal-panel bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">Input Setoran Capaian Siswa</h3>
@@ -1051,8 +1116,8 @@
     </div>
 
     <!-- ==================== MODAL 2: TAMBAH / EDIT MASTER SISWA ==================== -->
-    <div id="master-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-100">
+    <div id="master-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+        <div class="modal-panel bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="master-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah Data Master Siswa</h3>
                 <button onclick="closeMasterModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
@@ -1091,8 +1156,8 @@
     </div>
 
     <!-- ==================== MODAL 3: TAMBAH / EDIT MASTER PEMBIMBING (MULTI-KELAS) ==================== -->
-    <div id="pembimbing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+    <div id="pembimbing-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+        <div class="modal-panel bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="pembimbing-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah Data Pembimbing</h3>
                 <button onclick="closePembimbingModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
@@ -1164,8 +1229,8 @@
     </div>
 
     <!-- ==================== MODAL 4: TAMBAH / EDIT USER SETTING ==================== -->
-    <div id="user-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-100">
+    <div id="user-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
+        <div class="modal-panel bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="user-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah User Pembimbing / Super User</h3>
                 <button onclick="closeUserModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
@@ -1752,9 +1817,9 @@
 
             if (isConnected) {
                 if (loginStatus) {
-                    loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700 font-semibold">Online Cloud Sync Aktif</span>`;
+                    loginStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 live-dot-pulse"></span><span class="text-emerald-700 font-semibold">Online Cloud Sync Aktif</span>`;
                 }
-                if (headerDot) headerDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                if (headerDot) headerDot.className = "w-2 h-2 rounded-full bg-emerald-500 live-dot-pulse";
                 if (headerLabel) headerLabel.textContent = "Online Cloud";
                 if (settingBadge) {
                     settingBadge.textContent = "Terhubung Online";
@@ -2237,13 +2302,39 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const bgColor = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
-            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300`;
-            toast.innerHTML = `<span>${message}</span>`;
+            const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+            toast.className = `toast-item ${bgColor} text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
             container.appendChild(toast);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
             setTimeout(() => {
                 toast.style.opacity = '0';
+                toast.style.transform = 'translateX(12px)';
                 setTimeout(() => toast.remove(), 300);
             }, 3200);
+        }
+
+        function animateCountUp(el, targetValue, suffix = '') {
+            if (!el) return;
+            const target = Number(targetValue) || 0;
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const prevVal = Number(el.dataset.lastCount ?? NaN);
+            if (reduceMotion || target === 0 || prevVal === target) {
+                el.textContent = `${target}${suffix}`;
+                el.dataset.lastCount = String(target);
+                return;
+            }
+            el.dataset.lastCount = String(target);
+            const duration = 420;
+            const start = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(target * eased);
+                el.textContent = `${current}${suffix}`;
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
         }
 
         function switchTab(tabName) {
@@ -2261,7 +2352,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const mobTab = document.getElementById(`mob-tab-${v}`);
 
                 if (v === tabName) {
-                    if (viewEl) viewEl.classList.remove('hidden');
+                    if (viewEl) {
+                        viewEl.classList.remove('hidden', 'view-enter');
+                        void viewEl.offsetWidth;
+                        viewEl.classList.add('view-enter');
+                    }
                     if (deskTab) {
                         deskTab.classList.add('tab-active');
                         deskTab.classList.remove('text-slate-500');
@@ -2334,19 +2429,19 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const jilid5Count = merged.filter(m => m.media === "Jilid 5").length;
             const tuntasCount = merged.filter(m => m.recordColor === 'hijau' || (m.media === "Al-Qur'an" && m.actual >= m.target)).length;
 
-            document.getElementById('kpi-total-students').textContent = totalMaster;
+            animateCountUp(document.getElementById('kpi-total-students'), totalMaster);
             document.getElementById('kpi-total-classes').textContent = `di ${uniqueClasses.length} Kelas`;
             document.getElementById('kpi-gender-breakdown').textContent = `${maleCount} L • 0 P`.replace('0 P', `${femaleCount} P`);
 
-            document.getElementById('kpi-quran-count').textContent = quranCount;
+            animateCountUp(document.getElementById('kpi-quran-count'), quranCount);
             const quranPct = totalMaster > 0 ? Math.round((quranCount / totalMaster) * 100) : 0;
             document.getElementById('kpi-quran-bar').style.width = `${quranPct}%`;
 
-            document.getElementById('kpi-jilid-count').textContent = jilidCount;
+            animateCountUp(document.getElementById('kpi-jilid-count'), jilidCount);
             document.getElementById('kpi-jilid5-ready').textContent = `${jilid5Count} siswa`;
 
             const completionPct = merged.length > 0 ? Math.round((tuntasCount / merged.length) * 100) : 0;
-            document.getElementById('kpi-completion-rate').textContent = `${completionPct}%`;
+            animateCountUp(document.getElementById('kpi-completion-rate'), completionPct, '%');
             document.getElementById('kpi-tuntas-count').textContent = `${tuntasCount} Lancar`;
             document.getElementById('kpi-pembimbing-count').textContent = `${masterPembimbing.length} Pembimbing`;
 
@@ -2356,7 +2451,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const count = merged.filter(m => m.media === stage).length;
                 const isQuran = stage === "Al-Qur'an";
                 return `
-                    <div class="p-3.5 rounded-xl border ${isQuran ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/80'} flex flex-col justify-between">
+                    <div class="card-elevate p-3.5 rounded-xl border ${isQuran ? 'bg-gradient-to-br from-emerald-50 to-teal-50/70 border-emerald-200' : 'bg-gradient-to-br from-slate-50 to-white border-slate-200/80'} flex flex-col justify-between">
                         <span class="text-xs font-bold ${isQuran ? 'text-emerald-800' : 'text-slate-600'}">${stage}</span>
                         <div class="mt-2 flex items-baseline justify-between">
                             <span class="text-2xl font-extrabold ${isQuran ? 'text-emerald-700' : 'text-slate-900'}">${count}</span>
