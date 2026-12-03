@@ -108,19 +108,34 @@
             color: #104982;
         }
 
-        /* Input / Select ringkas yang seragam */
+        /* Input / Select ringkas yang seragam dengan animasi fokus halus */
         .app-input {
             background-color: #ffffff;
             border: 1px solid #d5dfe9;
             border-radius: 0.625rem;
             color: #0f172a;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .app-input:focus {
             outline: none;
             border-color: #104982;
             box-shadow: 0 0 0 3px rgba(16, 73, 130, 0.14);
+            transform: translateY(-1px);
+        }
+
+        /* Animasi tombol & elemen interaktif */
+        button:not(:disabled),
+        label[for="import-master-input"] {
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        button:not(:disabled):hover {
+            transform: translateY(-1px);
+        }
+
+        button:not(:disabled):active {
+            transform: scale(0.97);
         }
 
         /* Kartu KPI putih bersih dengan aksen cobalt blue ala EDUCATION2025 */
@@ -211,7 +226,11 @@
         }
 
         .view-enter {
-            animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .app-shell-enter {
+            animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         .modal-backdrop {
@@ -503,20 +522,6 @@
                 <!-- Tagline -->
                 <text x="180" y="201" text-anchor="middle" font-family="'Plus Jakarta Sans','Inter',Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="0.4" fill="var(--logo-navy, #1e3186)">INDUSTRIES EDUCATION BASED</text>
             </symbol>
-            <symbol id="yanbua-logo" viewBox="0 0 220 175">
-                <!-- Kaligrafi Arab Yanbu'a (Hijau + Outline Kuning Tanpa Background) -->
-                <text x="110" y="95" text-anchor="middle" direction="rtl"
-                    font-family="'Amiri','Traditional Arabic','Scheherazade New',serif"
-                    font-weight="700" font-size="76"
-                    fill="#008e3f" stroke="#f4ea00" stroke-width="5.5" stroke-linejoin="round"
-                    style="paint-order: stroke fill;">يَنْبُوْعًا</text>
-                <!-- Wordmark YANBU'A (Hijau + Outline Putih Tanpa Background) -->
-                <text x="110" y="152" text-anchor="middle"
-                    font-family="Georgia,'Times New Roman',serif"
-                    font-weight="900" font-size="38" letter-spacing="1.5"
-                    fill="#008e3f" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"
-                    style="paint-order: stroke fill;">YANBU&apos;A</text>
-            </symbol>
         </defs>
     </svg>
 
@@ -543,16 +548,14 @@
                 <div class="md:col-span-6 px-5 pt-4 pb-2 md:p-9 flex flex-col justify-between text-white">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <div class="animate-float-slow inline-flex items-center">
+                            <div class="inline-flex items-center">
                                 <svg class="h-10 sm:h-12 w-auto" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
                                     <use href="#smk-assalaam-logo"></use>
                                 </svg>
                             </div>
                             <span class="h-8 sm:h-10 w-px bg-white/25 shrink-0"></span>
-                            <div class="animate-float-slow inline-flex items-center" style="animation-delay: 0.4s;">
-                                <svg class="h-11 sm:h-13 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]" viewBox="0 0 220 175" role="img" aria-label="Logo Yanbu'a">
-                                    <use href="#yanbua-logo"></use>
-                                </svg>
+                            <div class="inline-flex items-center">
+                                <img src="data:image/png;base64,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" alt="Logo Yanbu'a" class="h-10 sm:h-12 w-auto object-contain select-none">
                             </div>
                         </div>
                         <p class="text-[10px] sm:text-[11px] font-semibold text-blue-100/85 tracking-wide text-right">
@@ -2465,7 +2468,10 @@
             initTabGuardListener();
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('flex');
-            document.getElementById('app-shell').classList.remove('hidden');
+            const appShellEl = document.getElementById('app-shell');
+            appShellEl.classList.remove('hidden', 'app-shell-enter');
+            void appShellEl.offsetWidth;
+            appShellEl.classList.add('app-shell-enter');
             const savedTab = sessionStorage.getItem(SESSION_ACTIVE_TAB_KEY);
             if (savedTab) activeTab = savedTab;
             ensurePembimbingUsersSynced();
