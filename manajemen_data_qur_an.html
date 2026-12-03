@@ -974,6 +974,52 @@
                         <div id="record-legend" class="mt-4 grid grid-cols-2 gap-2 text-xs"></div>
                     </div>
                 </div>
+
+                <!-- Indeks Ketercapaian Semua Kelas -->
+                <div class="card-elevate app-surface-card overflow-hidden">
+                    <div
+                        class="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#e2e8f0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Indeks Ketercapaian Target Semua Kelas (<span class="active-ta-text"></span>)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Standar minimal: <b>Kelas X ≥ Jilid 3</b> • <b>Kelas XI &amp; XII ≥ Jilid 5 / Al-Qur'an</b>
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="dashboard-index-overall-badge"
+                                class="text-xs font-bold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1.5 rounded-full">
+                                Indeks Total: 0%
+                            </span>
+                            <button type="button" onclick="exportDashboardIndexExcel()"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-sm transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Unduh Indeks (.xlsx)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-2.5 px-3 sm:px-4 w-12">No</th>
+                                    <th class="py-2.5 px-3 sm:px-4">Kelas</th>
+                                    <th class="py-2.5 px-3 sm:px-4">Target Minimal</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-center">Jml Siswa</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-center">Memenuhi Target</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-center">Belum Memenuhi</th>
+                                    <th class="py-2.5 px-3 sm:px-4 min-w-[200px]">Indeks Ketercapaian</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-index-tbody" class="divide-y divide-[#e6ecf2]">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="dashboard-index-level-summary"
+                        class="px-4 py-3 bg-[#f3f6fa] border-t border-[#e2e8f0] grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    </div>
+                </div>
             </section>
 
             <!-- ==================== TAB 2: DATA MASTER SISWA ==================== -->
@@ -3338,6 +3384,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }).join('');
 
             renderCharts(uniqueClasses, merged);
+            renderDashboardClassIndex();
         }
 
         function renderCharts(classes, merged) {
@@ -3403,6 +3450,222 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span>Merah: <b>${counts.merah}</b></span></div>
                 `;
             }
+        }
+
+        function formatIndexPct(val) {
+            const num = Number(val) || 0;
+            return num % 1 === 0 ? `${num.toFixed(0)}%` : `${num.toFixed(1)}%`;
+        }
+
+        function computeDashboardClassIndexData() {
+            const scopedSiswa = getScopedMasterSiswa();
+            const scopedCapaian = getScopedCapaianData();
+            const capByNipd = new Map();
+            scopedCapaian.forEach(c => capByNipd.set(String(c.nipd), c));
+
+            const order = { 'X': 1, 'XI': 2, 'XII': 3, 'LAINNYA': 4 };
+            const classes = [...new Set(scopedSiswa.map(s => s.className))].sort((a, b) => {
+                const la = order[getLevelFromClassName(a)] || 4;
+                const lb = order[getLevelFromClassName(b)] || 4;
+                if (la !== lb) return la - lb;
+                return a.localeCompare(b);
+            });
+
+            const rows = [];
+            const levelMap = {
+                X: { level: 'X', targetLabel: 'Minimal Jilid 3', classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 },
+                XI: { level: 'XI', targetLabel: "Minimal Jilid 5 / Al-Qur'an", classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 },
+                XII: { level: 'XII', targetLabel: "Minimal Jilid 5 / Al-Qur'an", classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 }
+            };
+
+            let totalSiswaAll = 0;
+            let totalSetoranAll = 0;
+            let totalTercapaiAll = 0;
+
+            classes.forEach((cls, idx) => {
+                const level = getLevelFromClassName(cls);
+                const minRank = level === 'X' ? 3 : 5;
+                const targetLabel = level === 'X' ? 'Minimal Jilid 3' : "Minimal Jilid 5 / Al-Qur'an";
+                const students = scopedSiswa.filter(s => s.className === cls);
+                const totalSiswa = students.length;
+                let sudahSetoran = 0;
+                let tercapai = 0;
+
+                students.forEach(s => {
+                    const cap = capByNipd.get(String(s.nipd));
+                    if (cap) {
+                        sudahSetoran++;
+                        if (getStageRank(cap.media) >= minRank) {
+                            tercapai++;
+                        }
+                    }
+                });
+
+                const belumTercapai = Math.max(0, totalSiswa - tercapai);
+                const pct = totalSiswa > 0 ? Math.round((tercapai / totalSiswa) * 1000) / 10 : 0;
+
+                rows.push({
+                    no: idx + 1,
+                    level,
+                    className: cls,
+                    targetLabel,
+                    totalSiswa,
+                    sudahSetoran,
+                    tercapai,
+                    belumTercapai,
+                    pct
+                });
+
+                if (levelMap[level]) {
+                    levelMap[level].classCount++;
+                    levelMap[level].totalSiswa += totalSiswa;
+                    levelMap[level].sudahSetoran += sudahSetoran;
+                    levelMap[level].tercapai += tercapai;
+                }
+
+                totalSiswaAll += totalSiswa;
+                totalSetoranAll += sudahSetoran;
+                totalTercapaiAll += tercapai;
+            });
+
+            const levelSummaries = ['X', 'XI', 'XII'].map(lvl => {
+                const st = levelMap[lvl];
+                const pct = st.totalSiswa > 0 ? Math.round((st.tercapai / st.totalSiswa) * 1000) / 10 : 0;
+                return {
+                    ...st,
+                    belumTercapai: Math.max(0, st.totalSiswa - st.tercapai),
+                    pct
+                };
+            });
+
+            const overallPct = totalSiswaAll > 0 ? Math.round((totalTercapaiAll / totalSiswaAll) * 1000) / 10 : 0;
+            return {
+                rows,
+                levelSummaries,
+                overall: {
+                    totalSiswa: totalSiswaAll,
+                    sudahSetoran: totalSetoranAll,
+                    tercapai: totalTercapaiAll,
+                    belumTercapai: Math.max(0, totalSiswaAll - totalTercapaiAll),
+                    pct: overallPct
+                }
+            };
+        }
+
+        function renderDashboardClassIndex() {
+            const tbody = document.getElementById('dashboard-index-tbody');
+            const badgeEl = document.getElementById('dashboard-index-overall-badge');
+            const summaryEl = document.getElementById('dashboard-index-level-summary');
+            if (!tbody) return;
+
+            const { rows, levelSummaries, overall } = computeDashboardClassIndexData();
+            if (badgeEl) {
+                badgeEl.textContent = `Indeks Total: ${formatIndexPct(overall.pct)} (${overall.tercapai}/${overall.totalSiswa} Siswa)`;
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data kelas pada Master Siswa TA ${activeAcademicYear}.</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(r => {
+                    const barColor = r.pct >= 75 ? 'bg-emerald-500' : r.pct >= 50 ? 'bg-amber-400' : 'bg-[#104982]';
+                    const pctTextColor = r.pct >= 75 ? 'text-emerald-700' : r.pct >= 50 ? 'text-amber-700' : 'text-[#104982]';
+                    const targetBadgeCls = r.level === 'X'
+                        ? 'bg-[#e8f1fb] text-[#104982] border-[#cfe0f5]'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    return `
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
+                            <td class="py-2.5 px-3 sm:px-4 text-slate-500">${r.no}</td>
+                            <td class="py-2.5 px-3 sm:px-4 font-bold text-slate-900 whitespace-nowrap">${r.className}</td>
+                            <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${targetBadgeCls}">${r.targetLabel}</span>
+                            </td>
+                            <td class="py-2.5 px-3 sm:px-4 text-center font-semibold text-slate-800">${r.totalSiswa}</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-center font-bold text-emerald-700">${r.tercapai}</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-center font-semibold text-slate-500">${r.belumTercapai}</td>
+                            <td class="py-2.5 px-3 sm:px-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="flex-1 h-2 bg-[#e8f1fb] rounded-full overflow-hidden min-w-[90px]">
+                                        <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${Math.min(100, r.pct)}%"></div>
+                                    </div>
+                                    <span class="font-extrabold ${pctTextColor} w-12 text-right tabular-nums">${formatIndexPct(r.pct)}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (summaryEl) {
+                summaryEl.innerHTML = levelSummaries.map(st => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0]">
+                        <div>
+                            <span class="font-bold text-slate-800">Kelas ${st.level}</span>
+                            <span class="block text-[10px] text-slate-500">${st.targetLabel} • ${st.tercapai}/${st.totalSiswa} siswa</span>
+                        </div>
+                        <span class="text-sm font-extrabold text-[#104982] tabular-nums">${formatIndexPct(st.pct)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function exportDashboardIndexExcel() {
+            const { rows, levelSummaries, overall } = computeDashboardClassIndexData();
+            if (rows.length === 0) {
+                showToast("Belum ada data kelas untuk diunduh!", "error");
+                return;
+            }
+
+            const detailRows = rows.map(r => ({
+                "NO": r.no,
+                "TINGKAT": `Kelas ${r.level}`,
+                "KELAS": r.className,
+                "TARGET MINIMAL": r.targetLabel,
+                "JUMLAH SISWA": r.totalSiswa,
+                "SUDAH SETORAN": r.sudahSetoran,
+                "MEMENUHI TARGET": r.tercapai,
+                "BELUM MEMENUHI": r.belumTercapai,
+                "INDEKS KETERCAPAIAN (%)": r.pct
+            }));
+
+            detailRows.push({
+                "NO": "",
+                "TINGKAT": "TOTAL",
+                "KELAS": "SEMUA KELAS",
+                "TARGET MINIMAL": "X ≥ Jilid 3 | XI & XII ≥ Jilid 5 / Al-Qur'an",
+                "JUMLAH SISWA": overall.totalSiswa,
+                "SUDAH SETORAN": overall.sudahSetoran,
+                "MEMENUHI TARGET": overall.tercapai,
+                "BELUM MEMENUHI": overall.belumTercapai,
+                "INDEKS KETERCAPAIAN (%)": overall.pct
+            });
+
+            const summaryRows = levelSummaries.map(st => ({
+                "TINGKAT": `Kelas ${st.level}`,
+                "TARGET MINIMAL": st.targetLabel,
+                "JUMLAH KELAS": st.classCount,
+                "TOTAL SISWA": st.totalSiswa,
+                "SUDAH SETORAN": st.sudahSetoran,
+                "MEMENUHI TARGET": st.tercapai,
+                "BELUM MEMENUHI": st.belumTercapai,
+                "INDEKS KETERCAPAIAN (%)": st.pct
+            }));
+
+            summaryRows.push({
+                "TINGKAT": "TOTAL KESELURUHAN",
+                "TARGET MINIMAL": "Sesuai Tingkat Kelas",
+                "JUMLAH KELAS": rows.length,
+                "TOTAL SISWA": overall.totalSiswa,
+                "SUDAH SETORAN": overall.sudahSetoran,
+                "MEMENUHI TARGET": overall.tercapai,
+                "BELUM MEMENUHI": overall.belumTercapai,
+                "INDEKS KETERCAPAIAN (%)": overall.pct
+            });
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Indeks_Per_Kelas");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Ringkasan_Tingkat");
+            XLSX.writeFile(wb, `Indeks_Ketercapaian_AlQuran_SMK_Assalaam_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
+            showToast("File Excel Indeks Ketercapaian Semua Kelas berhasil diunduh");
         }
 
         // ==========================================
