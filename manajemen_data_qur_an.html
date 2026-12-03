@@ -503,6 +503,20 @@
                 <!-- Tagline -->
                 <text x="180" y="201" text-anchor="middle" font-family="'Plus Jakarta Sans','Inter',Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="0.4" fill="var(--logo-navy, #1e3186)">INDUSTRIES EDUCATION BASED</text>
             </symbol>
+            <symbol id="yanbua-logo" viewBox="0 0 220 175">
+                <!-- Kaligrafi Arab Yanbu'a (Hijau + Outline Kuning Tanpa Background) -->
+                <text x="110" y="95" text-anchor="middle" direction="rtl"
+                    font-family="'Amiri','Traditional Arabic','Scheherazade New',serif"
+                    font-weight="700" font-size="76"
+                    fill="#008e3f" stroke="#f4ea00" stroke-width="5.5" stroke-linejoin="round"
+                    style="paint-order: stroke fill;">يَنْبُوْعًا</text>
+                <!-- Wordmark YANBU'A (Hijau + Outline Putih Tanpa Background) -->
+                <text x="110" y="152" text-anchor="middle"
+                    font-family="Georgia,'Times New Roman',serif"
+                    font-weight="900" font-size="38" letter-spacing="1.5"
+                    fill="#008e3f" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"
+                    style="paint-order: stroke fill;">YANBU&apos;A</text>
+            </symbol>
         </defs>
     </svg>
 
@@ -528,10 +542,18 @@
                 <!-- Panel Kiri: Welcome & Identitas Aplikasi -->
                 <div class="md:col-span-6 px-5 pt-4 pb-2 md:p-9 flex flex-col justify-between text-white">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="animate-float-slow inline-flex items-center">
-                            <svg class="h-10 sm:h-12 w-auto" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
-                                <use href="#smk-assalaam-logo"></use>
-                            </svg>
+                        <div class="flex items-center gap-3">
+                            <div class="animate-float-slow inline-flex items-center">
+                                <svg class="h-10 sm:h-12 w-auto" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
+                                    <use href="#smk-assalaam-logo"></use>
+                                </svg>
+                            </div>
+                            <span class="h-8 sm:h-10 w-px bg-white/25 shrink-0"></span>
+                            <div class="animate-float-slow inline-flex items-center" style="animation-delay: 0.4s;">
+                                <svg class="h-11 sm:h-13 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]" viewBox="0 0 220 175" role="img" aria-label="Logo Yanbu'a">
+                                    <use href="#yanbua-logo"></use>
+                                </svg>
+                            </div>
                         </div>
                         <p class="text-[10px] sm:text-[11px] font-semibold text-blue-100/85 tracking-wide text-right">
                             Application By Rendi Yosan, A.Md.
