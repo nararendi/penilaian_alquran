@@ -1144,9 +1144,9 @@
                     <div
                         class="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#e2e8f0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Indeks Ketercapaian Target Al-Qur'an Semua Kelas (<span class="active-ta-text"></span>)</h2>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Indeks Ketercapaian Target Semua Kelas (<span class="active-ta-text"></span>)</h2>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Target akhir semua kelas: <b>Al-Qur'an (100%)</b> • Batas minimal tingkat: <b>Kelas X ≥ Jilid 3</b> • <b>Kelas XI &amp; XII ≥ Jilid 5</b>
+                                Kriteria ketercapaian: <b>Kelas X ≥ Jilid 3</b> • <b>Kelas XI &amp; XII = Al-Qur'an</b> (Jilid 1–5 belum tercapai)
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -1168,10 +1168,10 @@
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-3 sm:px-4 w-12">No</th>
                                     <th class="py-2.5 px-3 sm:px-4">Kelas</th>
-                                    <th class="py-2.5 px-3 sm:px-4">Batas Min. Tingkat</th>
+                                    <th class="py-2.5 px-3 sm:px-4">Target Ketercapaian</th>
                                     <th class="py-2.5 px-3 sm:px-4 text-center">Jml Siswa</th>
-                                    <th class="py-2.5 px-3 sm:px-4 text-center">Tercapai (Al-Qur'an)</th>
-                                    <th class="py-2.5 px-3 sm:px-4 text-center">Memenuhi Min. Tingkat</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-center">Tercapai</th>
+                                    <th class="py-2.5 px-3 sm:px-4 text-center">Tidak Tercapai</th>
                                     <th class="py-2.5 px-3 sm:px-4 min-w-[200px]">Indeks Ketercapaian</th>
                                 </tr>
                             </thead>
@@ -3723,52 +3723,47 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             const rows = [];
             const levelMap = {
-                X: { level: 'X', minLabel: 'Min. Jilid 3', classCount: 0, totalSiswa: 0, sudahSetoran: 0, memenuhiMinimal: 0, tercapaiQuran: 0, progressSum: 0 },
-                XI: { level: 'XI', minLabel: 'Min. Jilid 5', classCount: 0, totalSiswa: 0, sudahSetoran: 0, memenuhiMinimal: 0, tercapaiQuran: 0, progressSum: 0 },
-                XII: { level: 'XII', minLabel: 'Min. Jilid 5', classCount: 0, totalSiswa: 0, sudahSetoran: 0, memenuhiMinimal: 0, tercapaiQuran: 0, progressSum: 0 }
+                X: { level: 'X', targetLabel: 'Minimal Jilid 3', classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 },
+                XI: { level: 'XI', targetLabel: "Al-Qur'an", classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 },
+                XII: { level: 'XII', targetLabel: "Al-Qur'an", classCount: 0, totalSiswa: 0, sudahSetoran: 0, tercapai: 0 }
             };
 
             let totalSiswaAll = 0;
             let totalSetoranAll = 0;
-            let totalMinimalAll = 0;
-            let totalQuranAll = 0;
-            let totalProgressSumAll = 0;
+            let totalTercapaiAll = 0;
 
             classes.forEach((cls, idx) => {
                 const level = getLevelFromClassName(cls);
-                const minRank = level === 'X' ? 3 : 5;
-                const minLabel = level === 'X' ? 'Min. Jilid 3' : 'Min. Jilid 5';
+                // Kelas X: minimal Jilid 3 (rank >= 3); Kelas XI & XII: Al-Qur'an (rank >= 6)
+                const minRank = level === 'X' ? 3 : 6;
+                const targetLabel = level === 'X' ? 'Minimal Jilid 3' : "Al-Qur'an";
                 const students = scopedSiswa.filter(s => s.className === cls);
                 const totalSiswa = students.length;
                 let sudahSetoran = 0;
-                let memenuhiMinimal = 0;
-                let tercapaiQuran = 0;
-                let progressSum = 0;
+                let tercapai = 0;
 
                 students.forEach(s => {
                     const cap = capByNipd.get(String(s.nipd));
                     if (cap) {
                         sudahSetoran++;
-                        const rank = getStageRank(cap.media); // 1..5 untuk Jilid 1..5, 6 untuk Al-Qur'an
-                        progressSum += rank / 6;
-                        if (rank >= minRank) memenuhiMinimal++;
-                        if (rank >= 6) tercapaiQuran++;
+                        if (getStageRank(cap.media) >= minRank) {
+                            tercapai++;
+                        }
                     }
                 });
 
-                const belumQuran = Math.max(0, totalSiswa - tercapaiQuran);
-                const pct = totalSiswa > 0 ? Math.round((progressSum / totalSiswa) * 1000) / 10 : 0;
+                const tidakTercapai = Math.max(0, totalSiswa - tercapai);
+                const pct = totalSiswa > 0 ? Math.round((tercapai / totalSiswa) * 1000) / 10 : 0;
 
                 rows.push({
                     no: idx + 1,
                     level,
                     className: cls,
-                    minLabel,
+                    targetLabel,
                     totalSiswa,
                     sudahSetoran,
-                    memenuhiMinimal,
-                    tercapaiQuran,
-                    belumQuran,
+                    tercapai,
+                    tidakTercapai,
                     pct
                 });
 
@@ -3776,38 +3771,33 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     levelMap[level].classCount++;
                     levelMap[level].totalSiswa += totalSiswa;
                     levelMap[level].sudahSetoran += sudahSetoran;
-                    levelMap[level].memenuhiMinimal += memenuhiMinimal;
-                    levelMap[level].tercapaiQuran += tercapaiQuran;
-                    levelMap[level].progressSum += progressSum;
+                    levelMap[level].tercapai += tercapai;
                 }
 
                 totalSiswaAll += totalSiswa;
                 totalSetoranAll += sudahSetoran;
-                totalMinimalAll += memenuhiMinimal;
-                totalQuranAll += tercapaiQuran;
-                totalProgressSumAll += progressSum;
+                totalTercapaiAll += tercapai;
             });
 
             const levelSummaries = ['X', 'XI', 'XII'].map(lvl => {
                 const st = levelMap[lvl];
-                const pct = st.totalSiswa > 0 ? Math.round((st.progressSum / st.totalSiswa) * 1000) / 10 : 0;
+                const pct = st.totalSiswa > 0 ? Math.round((st.tercapai / st.totalSiswa) * 1000) / 10 : 0;
                 return {
                     ...st,
-                    belumQuran: Math.max(0, st.totalSiswa - st.tercapaiQuran),
+                    tidakTercapai: Math.max(0, st.totalSiswa - st.tercapai),
                     pct
                 };
             });
 
-            const overallPct = totalSiswaAll > 0 ? Math.round((totalProgressSumAll / totalSiswaAll) * 1000) / 10 : 0;
+            const overallPct = totalSiswaAll > 0 ? Math.round((totalTercapaiAll / totalSiswaAll) * 1000) / 10 : 0;
             return {
                 rows,
                 levelSummaries,
                 overall: {
                     totalSiswa: totalSiswaAll,
                     sudahSetoran: totalSetoranAll,
-                    memenuhiMinimal: totalMinimalAll,
-                    tercapaiQuran: totalQuranAll,
-                    belumQuran: Math.max(0, totalSiswaAll - totalQuranAll),
+                    tercapai: totalTercapaiAll,
+                    tidakTercapai: Math.max(0, totalSiswaAll - totalTercapaiAll),
                     pct: overallPct
                 }
             };
@@ -3821,28 +3811,28 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             const { rows, levelSummaries, overall } = computeDashboardClassIndexData();
             if (badgeEl) {
-                badgeEl.textContent = `Indeks Total: ${formatIndexPct(overall.pct)} (${overall.tercapaiQuran}/${overall.totalSiswa} Al-Qur'an)`;
+                badgeEl.textContent = `Indeks Total: ${formatIndexPct(overall.pct)} (${overall.tercapai} Tercapai / ${overall.tidakTercapai} Tidak Tercapai)`;
             }
 
             if (rows.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data kelas pada Master Siswa TA ${activeAcademicYear}.</td></tr>`;
             } else {
                 tbody.innerHTML = rows.map(r => {
-                    const barColor = r.pct >= 80 ? 'bg-emerald-500' : r.pct >= 50 ? 'bg-amber-400' : 'bg-[#104982]';
-                    const pctTextColor = r.pct >= 80 ? 'text-emerald-700' : r.pct >= 50 ? 'text-amber-700' : 'text-[#104982]';
-                    const minBadgeCls = r.level === 'X'
+                    const barColor = r.pct >= 75 ? 'bg-emerald-500' : r.pct >= 50 ? 'bg-amber-400' : 'bg-[#104982]';
+                    const pctTextColor = r.pct >= 75 ? 'text-emerald-700' : r.pct >= 50 ? 'text-amber-700' : 'text-[#104982]';
+                    const badgeCls = r.level === 'X'
                         ? 'bg-[#e8f1fb] text-[#104982] border-[#cfe0f5]'
-                        : 'bg-amber-50 text-amber-800 border-amber-200';
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
                     return `
                         <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                             <td class="py-2.5 px-3 sm:px-4 text-slate-500">${r.no}</td>
                             <td class="py-2.5 px-3 sm:px-4 font-bold text-slate-900 whitespace-nowrap">${r.className}</td>
                             <td class="py-2.5 px-3 sm:px-4 whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${minBadgeCls}">${r.minLabel}</span>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${r.targetLabel}</span>
                             </td>
                             <td class="py-2.5 px-3 sm:px-4 text-center font-semibold text-slate-800">${r.totalSiswa}</td>
-                            <td class="py-2.5 px-3 sm:px-4 text-center font-bold text-emerald-700">${r.tercapaiQuran}</td>
-                            <td class="py-2.5 px-3 sm:px-4 text-center font-semibold text-[#104982]">${r.memenuhiMinimal}</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-center font-bold text-emerald-700">${r.tercapai}</td>
+                            <td class="py-2.5 px-3 sm:px-4 text-center font-bold text-rose-600">${r.tidakTercapai}</td>
                             <td class="py-2.5 px-3 sm:px-4">
                                 <div class="flex items-center gap-2.5">
                                     <div class="flex-1 h-2 bg-[#e8f1fb] rounded-full overflow-hidden min-w-[90px]">
@@ -3860,8 +3850,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 summaryEl.innerHTML = levelSummaries.map(st => `
                     <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0]">
                         <div>
-                            <span class="font-bold text-slate-800">Kelas ${st.level}</span>
-                            <span class="block text-[10px] text-slate-500">${st.tercapaiQuran}/${st.totalSiswa} Al-Qur'an • ${st.minLabel}: ${st.memenuhiMinimal} siswa</span>
+                            <span class="font-bold text-slate-800">Kelas ${st.level} (${st.targetLabel})</span>
+                            <span class="block text-[10px] text-slate-500">Tercapai: <b class="text-emerald-700">${st.tercapai}</b> • Tidak Tercapai: <b class="text-rose-600">${st.tidakTercapai}</b> dari ${st.totalSiswa} siswa</span>
                         </div>
                         <span class="text-sm font-extrabold text-[#104982] tabular-nums">${formatIndexPct(st.pct)}</span>
                     </div>
@@ -3880,12 +3870,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 "NO": r.no,
                 "TINGKAT": `Kelas ${r.level}`,
                 "KELAS": r.className,
-                "TARGET AKHIR": "Al-Qur'an (100%)",
-                "BATAS MINIMAL TINGKAT": r.minLabel,
+                "TARGET KETERCAPAIAN": r.targetLabel,
                 "JUMLAH SISWA": r.totalSiswa,
-                "MEMENUHI MIN. TINGKAT": r.memenuhiMinimal,
-                "TERCAPAI (AL-QUR'AN)": r.tercapaiQuran,
-                "BELUM AL-QUR'AN": r.belumQuran,
+                "TERCAPAI": r.tercapai,
+                "TIDAK TERCAPAI": r.tidakTercapai,
                 "INDEKS KETERCAPAIAN (%)": r.pct
             }));
 
@@ -3893,36 +3881,30 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 "NO": "",
                 "TINGKAT": "TOTAL",
                 "KELAS": "SEMUA KELAS",
-                "TARGET AKHIR": "Al-Qur'an (100%)",
-                "BATAS MINIMAL TINGKAT": "X ≥ Jilid 3 | XI & XII ≥ Jilid 5",
+                "TARGET KETERCAPAIAN": "Kelas X ≥ Jilid 3 | Kelas XI & XII = Al-Qur'an",
                 "JUMLAH SISWA": overall.totalSiswa,
-                "MEMENUHI MIN. TINGKAT": overall.memenuhiMinimal,
-                "TERCAPAI (AL-QUR'AN)": overall.tercapaiQuran,
-                "BELUM AL-QUR'AN": overall.belumQuran,
+                "TERCAPAI": overall.tercapai,
+                "TIDAK TERCAPAI": overall.tidakTercapai,
                 "INDEKS KETERCAPAIAN (%)": overall.pct
             });
 
             const summaryRows = levelSummaries.map(st => ({
                 "TINGKAT": `Kelas ${st.level}`,
-                "TARGET AKHIR": "Al-Qur'an (100%)",
-                "BATAS MINIMAL TINGKAT": st.minLabel,
+                "TARGET KETERCAPAIAN": st.targetLabel,
                 "JUMLAH KELAS": st.classCount,
                 "TOTAL SISWA": st.totalSiswa,
-                "MEMENUHI MIN. TINGKAT": st.memenuhiMinimal,
-                "TERCAPAI (AL-QUR'AN)": st.tercapaiQuran,
-                "BELUM AL-QUR'AN": st.belumQuran,
+                "TERCAPAI": st.tercapai,
+                "TIDAK TERCAPAI": st.tidakTercapai,
                 "INDEKS KETERCAPAIAN (%)": st.pct
             }));
 
             summaryRows.push({
                 "TINGKAT": "TOTAL KESELURUHAN",
-                "TARGET AKHIR": "Al-Qur'an (100%)",
-                "BATAS MINIMAL TINGKAT": "Sesuai Tingkat Kelas",
+                "TARGET KETERCAPAIAN": "Sesuai Tingkat Kelas",
                 "JUMLAH KELAS": rows.length,
                 "TOTAL SISWA": overall.totalSiswa,
-                "MEMENUHI MIN. TINGKAT": overall.memenuhiMinimal,
-                "TERCAPAI (AL-QUR'AN)": overall.tercapaiQuran,
-                "BELUM AL-QUR'AN": overall.belumQuran,
+                "TERCAPAI": overall.tercapai,
+                "TIDAK TERCAPAI": overall.tidakTercapai,
                 "INDEKS KETERCAPAIAN (%)": overall.pct
             });
 
