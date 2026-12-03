@@ -1329,22 +1329,14 @@
                         <h2 class="text-base sm:text-lg font-bold text-slate-900">Data Capaian Siswa (<span
                                 class="active-ta-text"></span>)</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Isi progres Jilid 1–5 / Al-Qur'an &amp; Hafalan Juz 30
-                            langsung pada baris siswa atau impor massal lewat Excel.</p>
+                            langsung pada baris siswa, atau filter lalu unduh datanya ke Excel.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="downloadCapaianTemplate()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-[#d5dfe9] transition cursor-pointer">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#104982]"></i>
-                            <span>Template (.xlsx)</span>
+                        <button type="button" onclick="exportFilteredCapaianExcel()"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Download Data (.xlsx)</span>
                         </button>
-
-                        <label for="import-capaian-input"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer">
-                            <i data-lucide="upload" class="w-4 h-4"></i>
-                            <span>Impor Capaian</span>
-                        </label>
-                        <input type="file" id="import-capaian-input" accept=".xlsx, .xls, .csv" class="hidden"
-                            onchange="handleImportCapaian(event)">
                     </div>
                 </div>
 
@@ -4919,7 +4911,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
         }
 
-        function renderCapaianTable() {
+        function getFilteredCapaianRows() {
             const search = (document.getElementById('search-input')?.value || '').toLowerCase();
             const classFilter = document.getElementById('filter-class')?.value || 'ALL';
             const mediaFilter = document.getElementById('filter-media')?.value || 'ALL';
@@ -4971,6 +4963,51 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const matchRecord = recordFilter === 'ALL' || (cap && cap.recordColor === recordFilter);
                 return matchSearch && matchClass && matchMedia && matchRecord;
             });
+
+            return { combinedRows, filtered, classFilter, mediaFilter, recordFilter };
+        }
+
+        function exportFilteredCapaianExcel() {
+            const { filtered, classFilter, mediaFilter, recordFilter } = getFilteredCapaianRows();
+            if (filtered.length === 0) {
+                showToast("Tidak ada data capaian siswa sesuai filter untuk diunduh!", "error");
+                return;
+            }
+
+            const exportRows = filtered.map((row, idx) => {
+                const cap = row.cap;
+                const nilai = computeCapaianNilai(cap);
+                const recLabel = cap ? (RECORD_BADGES[cap.recordColor] || RECORD_BADGES.hijau).label : '-';
+                return {
+                    "NO": idx + 1,
+                    "NIPD": row.nipd,
+                    "NAMA SISWA": row.name,
+                    "KELAS": row.className,
+                    "TGL UPDATE": cap ? (cap.updatedAt || '-') : '-',
+                    "MEDIA": cap ? (cap.media || '-') : 'Belum Setoran',
+                    "CAPAIAN": cap ? formatCapaianText(cap) : '-',
+                    "HAFALAN (JUZ 30)": cap ? formatHafalanText(cap) : '-',
+                    "NILAI": nilai !== null ? nilai : '-',
+                    "WARNA RECORD": recLabel,
+                    "PEMBIMBING": cap ? (cap.teacher || '-') : '-',
+                    "CATATAN GURU": getTeacherNoteForStudent(row.nipd) || '-'
+                };
+            });
+
+            const parts = ['Data_Capaian_Siswa'];
+            if (classFilter !== 'ALL') parts.push(classFilter.replace(/[^a-zA-Z0-9]+/g, '_'));
+            if (mediaFilter !== 'ALL') parts.push(mediaFilter.replace(/[^a-zA-Z0-9]+/g, '_'));
+            if (recordFilter !== 'ALL') parts.push(recordFilter);
+            parts.push(`TA_${activeAcademicYear.replace('/', '-')}`);
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows), "Data_Capaian");
+            XLSX.writeFile(wb, `${parts.join('_')}.xlsx`);
+            showToast(`Berhasil mengunduh ${filtered.length} data capaian siswa`);
+        }
+
+        function renderCapaianTable() {
+            const { combinedRows, filtered } = getFilteredCapaianRows();
 
             const pg = paginateRows(filtered, 'capaian');
             const tbody = document.getElementById('capaian-table-body');
