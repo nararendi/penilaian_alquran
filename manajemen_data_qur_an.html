@@ -1247,17 +1247,28 @@
             <!-- ==================== TAB 4: DATA CAPAIAN SISWA ==================== -->
             <section id="view-capaian" class="hidden space-y-4">
                 <div
-                    class="app-surface-card px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    class="app-surface-card px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-slate-900">Data Capaian Siswa (<span
                                 class="active-ta-text"></span>)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Isi progres Jilid 1–5 / Al-Qur'an & Hafalan Juz 30
-                            langsung pada baris siswa lalu klik Simpan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Isi progres Jilid 1–5 / Al-Qur'an &amp; Hafalan Juz 30
+                            langsung pada baris siswa atau impor massal lewat Excel.</p>
                     </div>
-                    <span
-                        class="text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1 rounded-full self-start sm:self-auto">
-                        Input Langsung Per Baris
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="downloadCapaianTemplate()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-[#d5dfe9] transition cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#104982]"></i>
+                            <span>Template (.xlsx)</span>
+                        </button>
+
+                        <label for="import-capaian-input"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Impor Capaian</span>
+                        </label>
+                        <input type="file" id="import-capaian-input" accept=".xlsx, .xls, .csv" class="hidden"
+                            onchange="handleImportCapaian(event)">
+                    </div>
                 </div>
 
                 <div class="app-surface-card overflow-hidden">
@@ -4622,6 +4633,356 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const belumSetoranCount = filtered.length - withSetoranCount;
             document.getElementById('table-info').textContent = `Total ${filtered.length} siswa (${withSetoranCount} sudah setoran, ${belumSetoranCount} belum setoran • TA ${activeAcademicYear})`;
             renderPaginationBar('capaian-pagination-bar', 'capaian', pg);
+        }
+
+        function normalizeMatchText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/['"`’\-_.]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function findSmartStudentMatch(rawNipd, rawName, rawClass, scopedSiswa) {
+            const nipdClean = String(rawNipd || '').trim();
+            if (nipdClean) {
+                const byNipd = scopedSiswa.find(s => String(s.nipd).trim() === nipdClean);
+                if (byNipd) return byNipd;
+            }
+
+            const normName = normalizeMatchText(rawName);
+            const normClass = String(rawClass || '').trim().toUpperCase();
+            if (!normName) return null;
+
+            // 1. Cocokkan nama persis + kelas (tahan urutan baris acak di Excel)
+            if (normClass) {
+                const exactWithClass = scopedSiswa.find(s =>
+                    normalizeMatchText(s.name) === normName &&
+                    String(s.className || '').trim().toUpperCase() === normClass
+                );
+                if (exactWithClass) return exactWithClass;
+            }
+
+            // 2. Cocokkan nama persis di seluruh siswa
+            const exactMatches = scopedSiswa.filter(s => normalizeMatchText(s.name) === normName);
+            if (exactMatches.length === 1) return exactMatches[0];
+            if (exactMatches.length > 1 && normClass) {
+                const byCls = exactMatches.find(s => String(s.className || '').trim().toUpperCase().includes(normClass));
+                if (byCls) return byCls;
+            }
+
+            // 3. Cocokkan berbasis token kata nama (misal nama pendek/panjang) jika unik & tidak ambigu
+            const tokens = normName.split(' ').filter(t => t.length >= 2);
+            if (tokens.length >= 2) {
+                const pool = normClass
+                    ? scopedSiswa.filter(s => String(s.className || '').trim().toUpperCase() === normClass)
+                    : scopedSiswa;
+                const tokenMatches = pool.filter(s => {
+                    const sTokens = normalizeMatchText(s.name).split(' ');
+                    return tokens.every(t => sTokens.includes(t)) || sTokens.every(t => tokens.includes(t));
+                });
+                if (tokenMatches.length === 1) return tokenMatches[0];
+            }
+            return null;
+        }
+
+        function parseSmartMedia(raw) {
+            const txt = normalizeMatchText(raw);
+            if (!txt) return null;
+            if (txt.includes('quran') || txt.includes('qur') || txt === 'alquran') return "Al-Qur'an";
+            const m = txt.match(/([1-5])/);
+            if (m) return `Jilid ${m[1]}`;
+            return null;
+        }
+
+        function parseSmartSurahNo(raw, minNo = 1, maxNo = 114) {
+            const str = String(raw ?? '').trim();
+            if (!str || str === '-' || normalizeMatchText(str).startsWith('belum')) return 0;
+            const numMatch = str.match(/^(\d{1,3})\b/);
+            if (numMatch) {
+                const no = Number(numMatch[1]);
+                if (no >= minNo && no <= maxNo) return no;
+            }
+            const cleanName = normalizeMatchText(str.replace(/\([^)]*\)/g, '').replace(/^\d+\s*/, ''));
+            if (!cleanName) return 0;
+            const found = QURAN_SURAHS.find(s => {
+                if (s.no < minNo || s.no > maxNo) return false;
+                const sn = normalizeMatchText(s.name);
+                return sn === cleanName || sn.includes(cleanName) || cleanName.includes(sn);
+            });
+            return found ? found.no : 0;
+        }
+
+        function parseSmartRecordColor(raw) {
+            const txt = normalizeMatchText(raw);
+            if (!txt) return 'hijau';
+            if (txt.includes('biru') || txt.includes('muroja')) return 'biru';
+            if (txt.includes('kuning') || txt.includes('tajwid') || txt.includes('perbaik')) return 'kuning';
+            if (txt.includes('merah') || txt.includes('ulang')) return 'merah';
+            return 'hijau';
+        }
+
+        function getNormalizedRowMap(row) {
+            const map = {};
+            Object.keys(row || {}).forEach(k => {
+                const nk = normalizeMatchText(String(k).replace(/[()/]/g, ' '));
+                map[nk] = row[k];
+            });
+            return map;
+        }
+
+        function pickRowField(normMap, candidates) {
+            for (const key of candidates) {
+                const val = normMap[key];
+                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                    return val;
+                }
+            }
+            return '';
+        }
+
+        function downloadCapaianTemplate() {
+            const scopedSiswa = getScopedMasterSiswa();
+            const classFilter = document.getElementById('filter-class')?.value || 'ALL';
+            const targetSiswa = classFilter === 'ALL'
+                ? scopedSiswa
+                : scopedSiswa.filter(s => s.className === classFilter);
+
+            const capByNipd = new Map();
+            getScopedCapaianData().forEach(c => capByNipd.set(String(c.nipd), c));
+
+            let templateRows = [];
+            if (targetSiswa.length > 0) {
+                templateRows = targetSiswa.map(s => {
+                    const cap = capByNipd.get(String(s.nipd));
+                    const media = cap ? (cap.media || 'Jilid 1') : 'Jilid 1';
+                    const isQuran = media === "Al-Qur'an";
+                    const surahObj = cap ? getSurahByNo(cap.surahNo || 1) : null;
+                    const hafNo = cap && Number(cap.hafalanSurahNo) >= 78 ? Number(cap.hafalanSurahNo) : 0;
+                    const hafObj = hafNo ? getSurahByNo(hafNo) : null;
+                    const recLabel = (RECORD_BADGES[cap?.recordColor || 'hijau'] || RECORD_BADGES.hijau).label;
+
+                    return {
+                        "NIPD": s.nipd,
+                        "Nama Siswa": s.name,
+                        "Kelas": s.className,
+                        "Media": media,
+                        "Halaman / Surah": isQuran ? `${surahObj.no}. ${surahObj.name}` : (cap ? (Number(cap.jilidPage) || 1) : 1),
+                        "Ayat / Keterangan": isQuran ? (cap ? (Number(cap.ayat) || 1) : 1) : (cap ? (cap.jilidNote || '') : ''),
+                        "Target (Juz)": isQuran ? (cap?.target ?? 1) : '',
+                        "Realisasi (Juz)": isQuran ? (cap?.actual ?? 0.5) : '',
+                        "Hafalan (Juz 30)": hafObj ? `${hafObj.no}. ${hafObj.name}` : '',
+                        "Ayat Hafalan": hafObj ? (Number(cap.hafalanAyat) || 1) : '',
+                        "Warna Record": recLabel
+                    };
+                });
+            } else {
+                templateRows = [
+                    {
+                        "NIPD": "262710001",
+                        "Nama Siswa": "Contoh Siswa Jilid",
+                        "Kelas": "X TKR 1",
+                        "Media": "Jilid 3",
+                        "Halaman / Surah": 15,
+                        "Ayat / Keterangan": "Lancar makhraj",
+                        "Target (Juz)": "",
+                        "Realisasi (Juz)": "",
+                        "Hafalan (Juz 30)": "78. An-Naba'",
+                        "Ayat Hafalan": 20,
+                        "Warna Record": "Hijau (Lancar / Lanjut)"
+                    },
+                    {
+                        "NIPD": "262710002",
+                        "Nama Siswa": "Contoh Siswa Al-Qur'an",
+                        "Kelas": "XI RPL 1",
+                        "Media": "Al-Qur'an",
+                        "Halaman / Surah": "2. Al-Baqarah",
+                        "Ayat / Keterangan": 98,
+                        "Target (Juz)": 1,
+                        "Realisasi (Juz)": 0.5,
+                        "Hafalan (Juz 30)": "81. At-Takwir",
+                        "Ayat Hafalan": 29,
+                        "Warna Record": "Hijau (Lancar / Lanjut)"
+                    }
+                ];
+            }
+
+            const guideRows = [
+                { "Kolom": "NIPD / Nama Siswa / Kelas", "Keterangan": "Nama siswa dicocokkan otomatis dengan Master Siswa meskipun urutan baris di Excel diacak atau NIPD kosong." },
+                { "Kolom": "Media", "Keterangan": "Isi: Jilid 1, Jilid 2, Jilid 3, Jilid 4, Jilid 5, atau Al-Qur'an." },
+                { "Kolom": "Halaman / Surah", "Keterangan": "Untuk Jilid 1-5 isi angka halaman (1-46). Untuk Al-Qur'an isi nomor/nama surah (misal: 2 atau Al-Baqarah)." },
+                { "Kolom": "Ayat / Keterangan", "Keterangan": "Untuk Jilid 1-5 isi catatan/keterangan. Untuk Al-Qur'an isi angka ayat terakhir." },
+                { "Kolom": "Hafalan (Juz 30) & Ayat Hafalan", "Keterangan": "Opsional. Isi nomor (78-114) atau nama surah Juz 30 (misal: An-Naba') dan ayat terakhir." },
+                { "Kolom": "Warna Record", "Keterangan": "Isi: Hijau, Biru, Kuning, atau Merah." }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(templateRows), "Template_Capaian");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(guideRows), "Panduan_Pengisian");
+            const suffix = classFilter === 'ALL' ? 'Semua_Kelas' : classFilter.replace(/\s+/g, '_');
+            XLSX.writeFile(wb, `Template_Capaian_Siswa_${suffix}_${activeAcademicYear.replace('/', '-')}.xlsx`);
+            showToast("Template Excel Capaian Siswa berhasil diunduh");
+        }
+
+        function handleImportCapaian(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const scopedSiswa = getScopedMasterSiswa();
+            if (scopedSiswa.length === 0) {
+                showToast(`Master Siswa TA ${activeAcademicYear} masih kosong! Impor Master Siswa terlebih dahulu.`, "error");
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+
+                    const dateISO = getSystemDateInfo().todayISO;
+                    const dateLabel = formatShortIndoDate(dateISO);
+                    let importedCount = 0;
+                    let unchangedCount = 0;
+                    let skippedNames = [];
+
+                    rows.forEach((rawRow, rowIdx) => {
+                        const norm = getNormalizedRowMap(rawRow);
+                        const rawNipd = pickRowField(norm, ['nipd', 'nis', 'no induk']);
+                        const rawName = pickRowField(norm, ['nama siswa', 'nama', 'siswa', 'nama lengkap']);
+                        const rawClass = pickRowField(norm, ['kelas', 'class']);
+                        const rawMedia = pickRowField(norm, ['media', 'media pembelajaran']);
+
+                        if (!rawNipd && !rawName) return;
+
+                        const student = findSmartStudentMatch(rawNipd, rawName, rawClass, scopedSiswa);
+                        if (!student) {
+                            skippedNames.push(String(rawName || rawNipd || `Baris ${rowIdx + 2}`));
+                            return;
+                        }
+
+                        const existingIdx = capaianData.findIndex(c => String(c.nipd) === String(student.nipd));
+                        const existingCap = existingIdx !== -1 ? capaianData[existingIdx] : null;
+
+                        const parsedMedia = parseSmartMedia(rawMedia) || (existingCap ? existingCap.media : 'Jilid 1');
+                        const isQuran = parsedMedia === "Al-Qur'an";
+
+                        const rawCapMain = pickRowField(norm, ['halaman surah', 'halaman / surah', 'halaman', 'hal', 'surah', 'isian capaian']);
+                        const rawCapSub = pickRowField(norm, ['ayat keterangan', 'ayat / keterangan', 'keterangan', 'ket', 'keterangan jilid', 'ayat']);
+                        const rawTarget = pickRowField(norm, ['target juz', 'target (juz)', 'target']);
+                        const rawActual = pickRowField(norm, ['realisasi juz', 'realisasi (juz)', 'realisasi', 'real', 'aktual']);
+                        const rawHafSurah = pickRowField(norm, ['hafalan juz 30', 'hafalan (juz 30)', 'hafalan surah juz 30', 'hafalan surah', 'hafalan']);
+                        const rawHafAyat = pickRowField(norm, ['ayat hafalan', 'hafalan ayat']);
+                        const rawRecord = pickRowField(norm, ['warna record', 'record', 'status record']);
+
+                        let jilidPage = existingCap ? (Number(existingCap.jilidPage) || 1) : 1;
+                        let jilidNote = existingCap ? (existingCap.jilidNote || '') : '';
+                        let surahNo = existingCap ? (Number(existingCap.surahNo) || 1) : 1;
+                        let ayat = existingCap ? (Number(existingCap.ayat) || 1) : 1;
+                        let target = existingCap ? (parseFloat(existingCap.target) || 1) : 1;
+                        let actual = existingCap ? (parseFloat(existingCap.actual) || 0.5) : 0.5;
+
+                        if (isQuran) {
+                            const sNo = parseSmartSurahNo(rawCapMain, 1, 114);
+                            if (sNo >= 1) surahNo = sNo;
+                            const maxA = getSurahByNo(surahNo).ayat;
+                            const ayatMatch = String(rawCapSub || '').match(/\d+/);
+                            if (ayatMatch) ayat = Math.min(maxA, Math.max(1, Number(ayatMatch[0])));
+                            if (rawTarget !== '') target = parseFloat(rawTarget) || 1;
+                            if (rawActual !== '') actual = parseFloat(rawActual) || 0;
+                        } else {
+                            const pageMatch = String(rawCapMain || '').match(/\d+/);
+                            if (pageMatch) jilidPage = Math.min(46, Math.max(1, Number(pageMatch[0])));
+                            if (rawCapSub !== '') jilidNote = String(rawCapSub).trim();
+                        }
+
+                        const hafalanSurahNo = rawHafSurah !== ''
+                            ? parseSmartSurahNo(rawHafSurah, 78, 114)
+                            : (existingCap ? (Number(existingCap.hafalanSurahNo) || 0) : 0);
+                        let hafalanAyat = 0;
+                        if (hafalanSurahNo >= 78) {
+                            const maxHafA = getSurahByNo(hafalanSurahNo).ayat;
+                            const hAyatMatch = String(rawHafAyat || '').match(/\d+/);
+                            hafalanAyat = hAyatMatch
+                                ? Math.min(maxHafA, Math.max(1, Number(hAyatMatch[0])))
+                                : (existingCap && Number(existingCap.hafalanSurahNo) === hafalanSurahNo ? (Number(existingCap.hafalanAyat) || 1) : 1);
+                        }
+
+                        const recordColor = rawRecord !== ''
+                            ? parseSmartRecordColor(rawRecord)
+                            : (existingCap ? (existingCap.recordColor || 'hijau') : 'hijau');
+
+                        const nowTs = Date.now() + rowIdx;
+                        const entry = {
+                            logId: nowTs,
+                            dateISO,
+                            dateLabel,
+                            timestamp: nowTs,
+                            teacher: resolveDefaultTeacherForStudent(student.nipd),
+                            media: parsedMedia,
+                            jilidPage,
+                            jilidNote,
+                            surahNo,
+                            ayat,
+                            target,
+                            actual,
+                            hafalanSurahNo,
+                            hafalanAyat,
+                            recordColor
+                        };
+
+                        if (existingCap) {
+                            const prevHist = getNormalizedHistory(existingCap);
+                            const latestPrev = prevHist[prevHist.length - 1];
+                            if (isSameSetoranEntry(latestPrev, entry)) {
+                                unchangedCount++;
+                                return;
+                            }
+                            capaianData[existingIdx] = buildCapaianRecordFromHistory(existingCap.id, String(student.nipd), [...prevHist, entry]);
+                        } else {
+                            capaianData.push({
+                                id: nowTs,
+                                nipd: String(student.nipd),
+                                teacher: entry.teacher,
+                                media: entry.media,
+                                jilidPage: entry.jilidPage,
+                                jilidNote: entry.jilidNote,
+                                surahNo: entry.surahNo,
+                                ayat: entry.ayat,
+                                target: entry.target,
+                                actual: entry.actual,
+                                hafalanSurahNo: entry.hafalanSurahNo,
+                                hafalanAyat: entry.hafalanAyat,
+                                recordColor: entry.recordColor,
+                                updatedAt: dateLabel,
+                                updatedAtISO: dateISO,
+                                history: [entry]
+                            });
+                        }
+                        importedCount++;
+                    });
+
+                    if (importedCount > 0) {
+                        markLocalMutation();
+                        saveCurrentTAData(true, 'full');
+                        refreshAllViews();
+                    }
+
+                    if (skippedNames.length > 0) {
+                        showToast(`Impor selesai: ${importedCount} diperbarui, ${unchangedCount} sama, ${skippedNames.length} nama tidak cocok (${skippedNames.slice(0, 3).join(', ')})`, importedCount > 0 ? 'success' : 'error');
+                    } else if (importedCount === 0 && unchangedCount > 0) {
+                        showToast(`Semua ${unchangedCount} data sudah sama dengan data saat ini.`);
+                    } else {
+                        showToast(`Berhasil mengimpor ${importedCount} data capaian siswa (pencocokan nama otomatis)`);
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file Excel. Pastikan menggunakan template Capaian Siswa.", "error");
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function initSurahDropdown() {
