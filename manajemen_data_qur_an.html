@@ -1390,7 +1390,7 @@
                 <div id="rekap-print-header"
                     class="hidden print-only-header border-b-2 border-slate-800 pb-3 mb-4 text-center">
                     <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">LAPORAN CAPAIAN MAPEL AL-QUR'AN</h2>
-                    <p class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800 mt-0.5">SMK ASSALAAM BANDUNG TA. <span class="active-ta-text"></span></p>
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800 mt-0.5">SMK ASSALAAM BANDUNG <span class="active-ta-text"></span></p>
                     <p id="rekap-print-subtitle" class="text-xs text-slate-700 mt-1"></p>
                 </div>
 
@@ -6382,18 +6382,22 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             document.body.classList.toggle('print-single-student-only', isSingleStudentPrint);
 
             if (isSingleStudentPrint) {
-                const st = getScopedMasterSiswa().find(s => String(s.nipd) === String(activeRekapDetailNipd));
                 if (subEl) {
-                    subEl.textContent = st
-                        ? `Laporan Capaian Siswa: ${st.name} (${st.className})`
-                        : 'Laporan Capaian Per Siswa';
+                    subEl.textContent = '';
+                    subEl.classList.add('hidden');
                 }
             } else if (rekapMode === 'nilai') {
                 const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
-                if (subEl) subEl.textContent = `Rekapan Nilai & Catatan Guru — ${classFilter === 'ALL' ? 'Semua Kelas' : 'Kelas ' + classFilter}`;
+                if (subEl) {
+                    subEl.classList.remove('hidden');
+                    subEl.textContent = `Rekapan Nilai & Catatan Guru — ${classFilter === 'ALL' ? 'Semua Kelas' : 'Kelas ' + classFilter}`;
+                }
             } else {
                 const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
-                if (subEl) subEl.textContent = `Rekapan Jumlah Capaian Per Kelas — Periode ${bulan}`;
+                if (subEl) {
+                    subEl.classList.remove('hidden');
+                    subEl.textContent = `Rekapan Jumlah Capaian Per Kelas — Periode ${bulan}`;
+                }
             }
 
             if (metaEl) {
