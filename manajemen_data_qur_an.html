@@ -21,8 +21,8 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #e8eff6;
-            color: #1e293b;
+            background-color: #eef2f6;
+            color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -58,84 +58,84 @@
         }
 
         .nav-tab {
-            border-radius: 0.625rem;
-            color: rgba(224, 242, 254, 0.78);
-            transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+            border-radius: 9999px;
+            color: rgba(255, 255, 255, 0.84);
+            transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         .nav-tab:hover {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.08);
+            background-color: rgba(255, 255, 255, 0.12);
         }
 
         .tab-active,
         .tab-active:hover {
-            background-color: #16496b;
-            color: #ffffff !important;
-            font-weight: 600;
-            box-shadow: inset 3px 0 0 #f96b36, inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            background-color: #ffffff;
+            color: #104982 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 12px -4px rgba(10, 35, 66, 0.35);
         }
 
         .mobile-nav-tab {
-            color: rgba(224, 242, 254, 0.72);
+            color: rgba(255, 255, 255, 0.78);
         }
 
         .mobile-nav-active {
-            color: #ffffff !important;
-            background-color: #16496b;
+            color: #104982 !important;
+            background-color: #ffffff;
             font-weight: 700;
             transform: translateY(-1px);
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+            box-shadow: 0 3px 10px -3px rgba(10, 35, 66, 0.3);
         }
 
-        /* Latar belakang workspace yang tenang, tidak menyilaukan, dan menyatu di semua menu */
+        /* Latar belakang workspace cool-gray bersih ala EDUCATION2025 */
         .app-canvas-bg {
-            background: linear-gradient(180deg, #ebf1f7 0%, #e4ecf4 100%);
+            background: #eef2f6;
         }
 
-        /* Permukaan card konsisten di setiap menu */
+        /* Permukaan card putih bersih sudut membulat lembut */
         .app-surface-card {
-            background-color: #fafcfe;
-            border: 1px solid #d5e1ec;
-            border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(15, 39, 64, 0.05), 0 6px 16px -10px rgba(15, 39, 64, 0.08);
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(16, 73, 130, 0.10);
         }
 
         /* Header tabel seragam di seluruh menu */
         .app-table-head {
-            background-color: #eaf0f7;
-            border-bottom: 1px solid #d2dfeb;
-            color: #26435e;
+            background-color: #f3f6fa;
+            border-bottom: 1px solid #e2e8f0;
+            color: #104982;
         }
 
         /* Input / Select ringkas yang seragam */
         .app-input {
             background-color: #ffffff;
-            border: 1px solid #cbd8e3;
-            border-radius: 0.5rem;
-            color: #1e293b;
+            border: 1px solid #d5dfe9;
+            border-radius: 0.625rem;
+            color: #0f172a;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .app-input:focus {
             outline: none;
-            border-color: #0284c7;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+            border-color: #104982;
+            box-shadow: 0 0 0 3px rgba(16, 73, 130, 0.14);
         }
 
-        /* Kartu KPI ocean-navy selaras sidebar */
+        /* Kartu KPI putih bersih dengan aksen cobalt blue ala EDUCATION2025 */
         .kpi-glass-card {
-            background: linear-gradient(135deg, #0b2d48 0%, #10476c 100%);
-            border: 1px solid rgba(125, 211, 252, 0.22);
-            border-radius: 0.75rem;
-            box-shadow: 0 8px 20px -12px rgba(8, 37, 56, 0.45);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px -14px rgba(16, 73, 130, 0.14);
             transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
         }
 
         .kpi-glass-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px -12px rgba(8, 37, 56, 0.55);
-            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 14px 28px -14px rgba(16, 73, 130, 0.22);
+            border-color: #93c5fd;
         }
 
         @keyframes fadeSlideUp {
@@ -306,19 +306,19 @@
 
             .capaian-inline-table thead th:nth-child(1) {
                 z-index: 4;
-                background-color: #eaf0f7;
+                background-color: #f3f6fa;
             }
 
             .capaian-inline-table tbody td:nth-child(1) {
-                background-color: #fafcfe;
+                background-color: #ffffff;
             }
 
             .capaian-inline-table tbody tr:hover td:nth-child(1) {
-                background-color: #eff5fb;
+                background-color: #f1f6fc;
             }
 
             .capaian-inline-table tbody tr[data-dirty="1"] td:nth-child(1) {
-                background-color: #fff7ed;
+                background-color: #eff6ff;
             }
         }
 
@@ -513,23 +513,23 @@
 
     <!-- ==================== HALAMAN LOGIN UTAMA (STATIS, CENTER & RESPONSIF) ==================== -->
     <div id="login-screen"
-        class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-gradient-to-br from-[#061e30] via-[#0b3954] to-[#126288] p-3 sm:p-6 relative">
+        class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-gradient-to-br from-[#0c3966] via-[#104982] to-[#1d6bb8] p-3 sm:p-6 relative">
         <!-- Ornamen Ambient Lembut (Desktop) -->
         <div class="pointer-events-none hidden sm:block fixed inset-0 overflow-hidden">
-            <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl"></div>
-            <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-cyan-400/15 blur-3xl"></div>
-            <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-[#f96b36]/15 blur-3xl"></div>
+            <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-300/20 blur-3xl"></div>
+            <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-blue-300/15 blur-3xl"></div>
+            <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-cyan-300/15 blur-3xl"></div>
         </div>
 
         <div class="w-full max-w-[420px] flex flex-col items-center relative z-10">
             <!-- Credit Aplikasi di Atas -->
-            <p class="text-[11px] sm:text-xs font-semibold text-sky-100/80 tracking-wide text-center mb-2.5">
+            <p class="text-[11px] sm:text-xs font-semibold text-blue-100/85 tracking-wide text-center mb-2.5">
                 Application By Rendi Yosan, A.Md.
             </p>
 
             <div
-                class="modal-panel bg-[#fafcfe] rounded-2xl w-full shadow-2xl shadow-slate-950/35 border border-white/60 overflow-hidden">
-                <div class="h-1.5 w-full bg-gradient-to-r from-[#0ea5e9] via-[#126288] to-[#f96b36]"></div>
+                class="modal-panel bg-white rounded-2xl w-full shadow-2xl shadow-slate-950/30 border border-white/70 overflow-hidden">
+                <div class="h-1.5 w-full bg-gradient-to-r from-[#104982] via-[#2563eb] to-[#38bdf8]"></div>
                 <div class="p-5 sm:p-7 space-y-4">
                     <div class="text-center space-y-2">
                         <div
@@ -540,7 +540,7 @@
                         </div>
                         <div>
                             <span
-                                class="inline-block px-3 py-0.5 rounded-full bg-sky-100/80 text-[#0b3954] border border-sky-200 text-[10px] font-bold tracking-wider uppercase mb-1">
+                                class="inline-block px-3 py-0.5 rounded-full bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5] text-[10px] font-bold tracking-wider uppercase mb-1">
                                 SMK ASSALAAM
                             </span>
                             <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
@@ -553,20 +553,20 @@
 
                     <!-- Sapaan Arab Elegan di atas Input Username -->
                     <div
-                        class="relative py-2 px-3.5 rounded-xl bg-[#eef5fb] border border-[#cde0ee] text-center overflow-hidden">
+                        class="relative py-2 px-3.5 rounded-xl bg-[#eff5fc] border border-[#d2e2f4] text-center overflow-hidden">
                         <div class="flex items-center justify-center gap-2 mb-0.5">
-                            <span class="h-px w-8 bg-gradient-to-r from-transparent to-sky-400/75"></span>
-                            <span class="w-1.5 h-1.5 rotate-45 bg-[#f96b36]/90 rounded-[1px]"></span>
-                            <span class="h-px w-8 bg-gradient-to-l from-transparent to-sky-400/75"></span>
+                            <span class="h-px w-8 bg-gradient-to-r from-transparent to-[#104982]/45"></span>
+                            <span class="w-1.5 h-1.5 rotate-45 bg-[#104982]/80 rounded-[1px]"></span>
+                            <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#104982]/45"></span>
                         </div>
                         <p dir="rtl" lang="ar"
-                            class="font-arabic text-[15px] sm:text-[17px] font-bold text-[#0b3954] select-none">
+                            class="font-arabic text-[15px] sm:text-[17px] font-bold text-[#104982] select-none">
                             أَهْلًا وَسَهْلًا بِكُمْ فِي تَطْبِيقِ تَقْيِيمِ الْقُرْآنِ الْكَرِيمِ
                         </p>
                         <div class="flex items-center justify-center gap-2 mt-0.5">
-                            <span class="h-px w-10 bg-gradient-to-r from-transparent to-sky-400/60"></span>
-                            <span class="w-1 h-1 rounded-full bg-sky-500/70"></span>
-                            <span class="h-px w-10 bg-gradient-to-l from-transparent to-sky-400/60"></span>
+                            <span class="h-px w-10 bg-gradient-to-r from-transparent to-[#104982]/35"></span>
+                            <span class="w-1 h-1 rounded-full bg-[#104982]/60"></span>
+                            <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#104982]/35"></span>
                         </div>
                     </div>
 
@@ -610,7 +610,7 @@
                         </div>
 
                         <button type="submit"
-                            class="w-full py-2.5 rounded-lg text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] active:scale-[0.99] shadow-md shadow-[#f96b36]/25 transition cursor-pointer flex items-center justify-center gap-2">
+                            class="w-full py-2.5 rounded-full text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] active:scale-[0.99] shadow-md shadow-[#104982]/25 transition cursor-pointer flex items-center justify-center gap-2">
                             <i data-lucide="log-in" class="w-4 h-4"></i>
                             <span>Masuk ke Aplikasi</span>
                         </button>
@@ -619,7 +619,7 @@
                     <!-- Refresh Cloud Ringkas -->
                     <div class="pt-2 border-t border-slate-200/80 text-center">
                         <button type="button" onclick="pullFromOnlineSpreadsheet(false)"
-                            class="inline-flex items-center gap-1.5 text-[11px] text-sky-700 hover:text-sky-800 hover:underline font-semibold cursor-pointer">
+                            class="inline-flex items-center gap-1.5 text-[11px] text-[#104982] hover:text-[#0d3c6b] hover:underline font-semibold cursor-pointer">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                             <span>Refresh Cloud</span>
                         </button>
@@ -633,19 +633,18 @@
     <div id="app-shell" class="hidden flex-1 flex flex-col pb-20 md:pb-0">
         <!-- Sidebar Navigasi Kiri (Desktop & Tablet) -->
         <aside
-            class="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 md:left-0 z-30 bg-[#082538] border-r border-slate-900/20 text-white shadow-xl">
-            <div class="h-1 w-full bg-gradient-to-r from-[#0ea5e9] via-[#14b8a6] to-[#f96b36] shrink-0"></div>
+            class="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 md:left-0 z-30 bg-[#104982] text-white shadow-xl">
             <!-- Brand -->
-            <div class="px-4 py-3.5 flex items-center gap-3 border-b border-white/10">
+            <div class="px-4 py-4 flex items-center gap-3 border-b border-white/15">
                 <div
-                    class="w-12 h-9 flex items-center justify-center shrink-0" style="--logo-navy: #ffffff; --logo-blue: #38bdf8;">
+                    class="w-12 h-9 flex items-center justify-center shrink-0" style="--logo-navy: #ffffff; --logo-blue: #60b4ff;">
                     <svg class="w-full h-full" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
                         <use href="#smk-assalaam-logo"></use>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <p class="text-[13px] font-extrabold tracking-tight text-white truncate">CAPAIAN AL-QUR'AN</p>
-                    <p class="text-[11px] font-medium text-sky-200/70 truncate">SMK Assalaam</p>
+                    <p class="text-[11px] font-medium text-blue-100/80 truncate">SMK Assalaam</p>
                 </div>
             </div>
 
@@ -684,22 +683,22 @@
             </nav>
 
             <!-- Akun User & Logout di Bagian Bawah Sidebar -->
-            <div class="p-2.5 border-t border-white/10">
+            <div class="p-2.5 border-t border-white/15">
                 <div
-                    class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.07] border border-white/10">
+                    class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/10 border border-white/15">
                     <div class="flex items-center gap-2 min-w-0">
                         <div
-                            class="w-8 h-8 rounded-lg bg-[#1976d2] text-white flex items-center justify-center shrink-0">
+                            class="w-8 h-8 rounded-full bg-white text-[#104982] flex items-center justify-center shrink-0 shadow-xs">
                             <i data-lucide="user-round" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0 leading-tight">
                             <p id="current-user-name" class="text-xs font-bold text-white truncate">Super User</p>
-                            <p id="current-user-role" class="text-[10px] font-medium text-sky-200/80 truncate">Super
+                            <p id="current-user-role" class="text-[10px] font-medium text-blue-100/80 truncate">Super
                                 User</p>
                         </div>
                     </div>
                     <button type="button" onclick="handleLogout()"
-                        class="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500/80 text-sky-100 hover:text-white transition cursor-pointer shrink-0"
+                        class="p-1.5 rounded-full bg-white/15 hover:bg-rose-500 text-white transition cursor-pointer shrink-0"
                         title="Keluar / Logout" aria-label="Keluar / Logout">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     </button>
@@ -710,23 +709,23 @@
         <!-- Wrapper Konten Utama Kanan -->
         <div class="app-main-wrap md:pl-60 flex-1 flex flex-col min-w-0">
             <!-- Header Top Bar -->
-            <header class="bg-[#0b2f48] border-b border-white/10 sticky top-0 z-20 shadow-sm">
-                <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-2.5">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <header class="bg-[#eef2f6]/95 backdrop-blur-sm border-b border-[#dde5ef] sticky top-0 z-20">
+                <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                         <!-- Judul & Subtitle -->
                         <div class="flex items-center gap-3 min-w-0">
                             <div
-                                class="md:hidden w-12 h-9 flex items-center justify-center shrink-0" style="--logo-navy: #ffffff; --logo-blue: #38bdf8;">
+                                class="md:hidden w-12 h-9 flex items-center justify-center shrink-0">
                                 <svg class="w-full h-full" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
                                     <use href="#smk-assalaam-logo"></use>
                                 </svg>
                             </div>
                             <div class="min-w-0">
                                 <h1
-                                    class="text-sm sm:text-base font-extrabold text-white tracking-tight uppercase truncate">
+                                    class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight uppercase truncate">
                                     DATA CAPAIAN MAPEL AL QURAN SMK ASSALAAM</h1>
                                 <p id="header-scope-subtitle"
-                                    class="text-[11px] sm:text-xs text-sky-100/75 truncate mt-0.5">
+                                    class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
                                     Sistem Monitoring Capaian Pembelajaran Al-Qur'an & Jilid 1–5
                                 </p>
                             </div>
@@ -737,43 +736,43 @@
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <!-- Indikator Tanggal Berjalan -->
                                 <div
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-medium text-sky-50 whitespace-nowrap">
-                                    <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-sky-300 shrink-0"></i>
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 whitespace-nowrap shadow-2xs">
+                                    <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#104982] shrink-0"></i>
                                     <span id="live-current-date">Memuat tanggal...</span>
                                 </div>
 
                                 <!-- Pemilih Tahun Ajaran -->
                                 <div
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 whitespace-nowrap">
-                                    <span class="text-[10px] font-bold text-sky-200 uppercase">TA:</span>
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dbe4ee] whitespace-nowrap shadow-2xs">
+                                    <span class="text-[10px] font-bold text-[#104982] uppercase">TA:</span>
                                     <select id="academic-year-select" onchange="handleAcademicYearChange()"
                                         aria-label="Pilih Tahun Ajaran"
-                                        class="bg-transparent text-[11px] font-bold text-white focus:outline-none cursor-pointer [&>option]:text-slate-900 [&>option]:bg-white">
+                                        class="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer [&>option]:text-slate-900 [&>option]:bg-white">
                                     </select>
                                     <span id="ta-status-badge"
-                                        class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0ea5e9] text-white">Aktif</span>
+                                        class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#104982] text-white">Aktif</span>
                                 </div>
 
                                 <!-- Indikator Online Cloud Sync -->
                                 <button type="button" onclick="pullFromOnlineSpreadsheet()" id="header-cloud-btn"
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-white transition cursor-pointer whitespace-nowrap"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#f4f8fc] border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 transition cursor-pointer whitespace-nowrap shadow-2xs"
                                     title="Klik untuk sinkronisasi real-time dengan Google Spreadsheet">
                                     <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                                     <span id="header-cloud-label" class="hidden sm:inline">Lokal</span>
-                                    <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-200"></i>
+                                    <i data-lucide="refresh-cw" class="w-3 h-3 text-[#104982]"></i>
                                 </button>
                             </div>
 
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="handleLogout()"
-                                    class="md:hidden p-2 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white border border-white/15 transition cursor-pointer shrink-0"
+                                    class="md:hidden p-2 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-[#dbe4ee] transition cursor-pointer shrink-0 shadow-2xs"
                                     title="Keluar / Logout" aria-label="Keluar / Logout">
                                     <i data-lucide="log-out" class="w-4 h-4"></i>
                                 </button>
 
-                                <!-- Tombol Input Setoran (Coral Orange Accent) -->
+                                <!-- Tombol Input Setoran (Royal Cobalt Blue Accent) -->
                                 <button type="button" onclick="openSetoranModal()"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-md shadow-[#f96b36]/25 transition cursor-pointer whitespace-nowrap shrink-0">
+                                    class="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-md shadow-[#104982]/20 transition cursor-pointer whitespace-nowrap shrink-0">
                                     <i data-lucide="plus" class="w-4 h-4"></i>
                                     <span class="hidden sm:inline">Input </span><span>Setoran</span>
                                 </button>
@@ -785,7 +784,7 @@
 
             <!-- Bottom Navigation Bar (Khusus Smartphone) -->
             <nav
-                class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#082538] border-t border-white/10 px-1 py-1.5 flex items-center justify-around shadow-2xl">
+                class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#104982] border-t border-white/15 px-1 py-1.5 flex items-center justify-around shadow-2xl">
                 <button onclick="switchTab('dashboard')" id="mob-tab-dashboard"
                     class="mobile-nav-tab mobile-nav-active flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] gap-0.5 transition cursor-pointer">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -840,93 +839,93 @@
                     </div>
                     <div id="empty-ta-actions" class="flex flex-wrap gap-2 shrink-0">
                         <button onclick="switchTab('master')"
-                            class="px-3.5 py-2 bg-[#f96b36] hover:bg-[#e85a25] text-white text-xs font-bold rounded-lg shadow-sm transition cursor-pointer">
+                            class="px-3.5 py-2 bg-[#104982] hover:bg-[#0d3c6b] text-white text-xs font-bold rounded-lg shadow-sm transition cursor-pointer">
                             Isi Master Siswa
                         </button>
                     </div>
                 </div>
 
-                <!-- KPI Cards (Ocean Navy Stat Cards) -->
+                <!-- KPI Cards (Clean White + Cobalt Blue Cards ala EDUCATION2025) -->
                 <div class="stagger-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="kpi-glass-card p-4 sm:p-5 text-white relative overflow-hidden">
+                    <div class="kpi-glass-card p-4 sm:p-5 text-slate-900 relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span
-                                class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-sky-200/85">Master
+                                class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Master
                                 Siswa</span>
                             <div
-                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#1976d2] text-white flex items-center justify-center shadow-md shadow-sky-950/30">
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#e8f1fb] text-[#104982] flex items-center justify-center">
                                 <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex items-baseline gap-2">
-                            <h3 id="kpi-total-students" class="text-2xl sm:text-3xl font-extrabold text-white">0</h3>
-                            <span id="kpi-total-classes" class="text-[11px] sm:text-xs font-medium text-sky-200/80">di 0
+                            <h3 id="kpi-total-students" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</h3>
+                            <span id="kpi-total-classes" class="text-[11px] sm:text-xs font-medium text-slate-500">di 0
                                 Kelas</span>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-sky-100/75 mt-1.5">
-                            <span id="kpi-gender-breakdown" class="text-emerald-300 font-semibold">0 L • 0 P</span>
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-1.5">
+                            <span id="kpi-gender-breakdown" class="text-[#104982] font-semibold">0 L • 0 P</span>
                         </p>
                     </div>
 
-                    <div class="kpi-glass-card p-4 sm:p-5 text-white relative overflow-hidden">
+                    <div class="kpi-glass-card p-4 sm:p-5 text-slate-900 relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span
-                                class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-sky-200/85">Tahap
+                                class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Tahap
                                 Al-Qur'an</span>
                             <div
-                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#1976d2] text-white flex items-center justify-center shadow-md shadow-sky-950/30">
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#e8f1fb] text-[#104982] flex items-center justify-center">
                                 <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-baseline gap-1.5">
-                            <h3 id="kpi-quran-count" class="text-2xl sm:text-3xl font-extrabold text-white">0</h3>
+                            <h3 id="kpi-quran-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</h3>
                             <span
-                                class="text-[10px] font-semibold text-emerald-200 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded-full">Lulus
+                                class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Lulus
                                 Jilid 5</span>
                         </div>
-                        <div class="w-full bg-white/15 h-2 rounded-full mt-2.5 overflow-hidden">
+                        <div class="w-full bg-[#e8f1fb] h-2 rounded-full mt-2.5 overflow-hidden">
                             <div id="kpi-quran-bar"
-                                class="bg-gradient-to-r from-[#38bdf8] to-[#f96b36] h-full rounded-full transition-all duration-700 ease-out"
+                                class="bg-gradient-to-r from-[#104982] to-[#2b8be6] h-full rounded-full transition-all duration-700 ease-out"
                                 style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <div class="kpi-glass-card p-4 sm:p-5 text-white relative overflow-hidden">
+                    <div class="kpi-glass-card p-4 sm:p-5 text-slate-900 relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span
-                                class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-sky-200/85">Tahap
+                                class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Tahap
                                 Jilid 1–5</span>
                             <div
-                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#1976d2] text-white flex items-center justify-center shadow-md shadow-sky-950/30">
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#e8f1fb] text-[#104982] flex items-center justify-center">
                                 <i data-lucide="layers" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex items-baseline gap-2">
-                            <h3 id="kpi-jilid-count" class="text-2xl sm:text-3xl font-extrabold text-white">0</h3>
-                            <span class="text-[11px] sm:text-xs font-medium text-sky-200/80">Siswa</span>
+                            <h3 id="kpi-jilid-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</h3>
+                            <span class="text-[11px] sm:text-xs font-medium text-slate-500">Siswa</span>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-sky-100/75 mt-1.5">
-                            <span id="kpi-jilid5-ready" class="text-orange-300 font-semibold">0 siswa</span> di Jilid 5
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-1.5">
+                            <span id="kpi-jilid5-ready" class="text-[#104982] font-semibold">0 siswa</span> di Jilid 5
                         </p>
                     </div>
 
-                    <div class="kpi-glass-card p-4 sm:p-5 text-white relative overflow-hidden">
+                    <div class="kpi-glass-card p-4 sm:p-5 text-slate-900 relative overflow-hidden">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
                             <span
-                                class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-sky-200/85">Ketuntasan</span>
+                                class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">Ketuntasan</span>
                             <div
-                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#1976d2] text-white flex items-center justify-center shadow-md shadow-sky-950/30">
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#e8f1fb] text-[#104982] flex items-center justify-center">
                                 <i data-lucide="award" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-baseline gap-1.5">
-                            <h3 id="kpi-completion-rate" class="text-2xl sm:text-3xl font-extrabold text-white">0%</h3>
+                            <h3 id="kpi-completion-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</h3>
                             <span id="kpi-tuntas-count"
-                                class="text-[10px] font-semibold text-emerald-200 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded-full">0
+                                class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">0
                                 Lancar</span>
                         </div>
-                        <p class="text-[11px] sm:text-xs text-sky-100/75 mt-1.5">
-                            <span id="kpi-pembimbing-count" class="text-sky-200 font-semibold">0 Pembimbing</span>
+                        <p class="text-[11px] sm:text-xs text-slate-500 mt-1.5">
+                            <span id="kpi-pembimbing-count" class="text-[#104982] font-semibold">0 Pembimbing</span>
                             aktif
                         </p>
                     </div>
@@ -942,7 +941,7 @@
                                 melanjutkan ke Al-Qur'an</p>
                         </div>
                         <span
-                            class="text-[11px] font-semibold text-[#0b3954] bg-[#eaf2f8] border border-[#cde0ee] px-3 py-1 rounded-full self-start sm:self-auto">
+                            class="text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1 rounded-full self-start sm:self-auto">
                             Jilid 1 → 2 → 3 → 4 → 5 → Al-Qur'an
                         </span>
                     </div>
@@ -990,20 +989,20 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="downloadMasterTemplate()"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-[#cbd8e3] transition cursor-pointer">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#0284c7]"></i>
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#104982]"></i>
                             <span>Template (.xlsx)</span>
                         </button>
 
                         <label for="import-master-input"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#0b3954] bg-[#eaf2f8] hover:bg-[#dceaf5] border border-[#c5d9ea] transition cursor-pointer">
-                            <i data-lucide="upload" class="w-4 h-4 text-[#0284c7]"></i>
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#104982] bg-[#e8f1fb] hover:bg-[#dbe8f8] border border-[#c5d9ea] transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4 text-[#104982]"></i>
                             <span>Impor Siswa</span>
                         </label>
                         <input type="file" id="import-master-input" accept=".xlsx, .xls, .csv" class="hidden"
                             onchange="handleImportMasterSiswa(event)">
 
                         <button onclick="openMasterModal()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-xs transition cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer">
                             <i data-lucide="user-plus" class="w-4 h-4"></i>
                             <span>Tambah Siswa</span>
                         </button>
@@ -1013,7 +1012,7 @@
                 <!-- Table Master Siswa (Filter Terintegrasi) -->
                 <div class="app-surface-card overflow-hidden">
                     <div
-                        class="px-4 py-3 bg-[#f3f7fb] border-b border-[#d5e1ec] flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+                        class="px-4 py-3 bg-[#f3f6fa] border-b border-[#e2e8f0] flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
                         <div class="relative flex-1 max-w-md">
                             <i data-lucide="search"
                                 class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1047,15 +1046,15 @@
                                     <th class="py-2.5 px-3 sm:px-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="master-table-body" class="divide-y divide-[#e2ebf3] text-xs sm:text-sm">
+                            <tbody id="master-table-body" class="divide-y divide-[#e6ecf2] text-xs sm:text-sm">
                             </tbody>
                         </table>
                     </div>
                     <div id="master-pagination-bar"
-                        class="px-4 py-2.5 bg-[#fafcfe] border-t border-[#e2ebf3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        class="px-4 py-2.5 bg-[#ffffff] border-t border-[#e6ecf2] flex flex-wrap items-center justify-between gap-2 text-xs">
                     </div>
                     <div
-                        class="px-4 py-2.5 bg-[#f3f7fb] border-t border-[#d5e1ec] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
+                        class="px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
                         <span id="master-table-info">Menampilkan 0 siswa</span>
                         <span>Kolom Excel: NIPD | Nama Siswa | Jenis Kelamin | Kelas</span>
                     </div>
@@ -1073,7 +1072,7 @@
                             mereka. Setiap pembimbing otomatis menjadi user, dan hanya ada 1 Super User aktif.</p>
                     </div>
                     <button onclick="openPembimbingModal()"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-xs transition cursor-pointer self-start sm:self-auto">
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer self-start sm:self-auto">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                         <span>Tambah Pembimbing</span>
                     </button>
@@ -1081,7 +1080,7 @@
 
                 <div class="app-surface-card overflow-hidden">
                     <div
-                        class="px-4 py-3 bg-[#f3f7fb] border-b border-[#d5e1ec] flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+                        class="px-4 py-3 bg-[#f3f6fa] border-b border-[#e2e8f0] flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
                         <div class="relative flex-1 max-w-md">
                             <i data-lucide="search"
                                 class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1091,7 +1090,7 @@
                         </div>
                         <div class="text-xs text-slate-600">
                             Total Pembimbing: <span id="pembimbing-total-badge"
-                                class="font-bold text-[#0b3954]">0</span>
+                                class="font-bold text-[#104982]">0</span>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -1105,7 +1104,7 @@
                                     <th class="py-2.5 px-3 sm:px-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="pembimbing-table-body" class="divide-y divide-[#e2ebf3] text-xs sm:text-sm">
+                            <tbody id="pembimbing-table-body" class="divide-y divide-[#e6ecf2] text-xs sm:text-sm">
                             </tbody>
                         </table>
                     </div>
@@ -1123,7 +1122,7 @@
                             langsung pada baris siswa lalu klik Simpan.</p>
                     </div>
                     <span
-                        class="text-[11px] font-semibold text-[#0b3954] bg-[#eaf2f8] border border-[#cde0ee] px-3 py-1 rounded-full self-start sm:self-auto">
+                        class="text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1 rounded-full self-start sm:self-auto">
                         Input Langsung Per Baris
                     </span>
                 </div>
@@ -1131,7 +1130,7 @@
                 <div class="app-surface-card overflow-hidden">
                     <!-- Filter Bar Terintegrasi -->
                     <div
-                        class="px-4 py-3 bg-[#f3f7fb] border-b border-[#d5e1ec] flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
+                        class="px-4 py-3 bg-[#f3f6fa] border-b border-[#e2e8f0] flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
                         <div class="relative flex-1 lg:max-w-sm">
                             <i data-lucide="search"
                                 class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1181,15 +1180,15 @@
                                     <th class="py-2.5 px-2.5 text-right min-w-[105px] w-[105px]">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="capaian-table-body" class="divide-y divide-[#e2ebf3] text-xs">
+                            <tbody id="capaian-table-body" class="divide-y divide-[#e6ecf2] text-xs">
                             </tbody>
                         </table>
                     </div>
                     <div id="capaian-pagination-bar"
-                        class="px-4 py-2.5 bg-[#fafcfe] border-t border-[#e2ebf3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        class="px-4 py-2.5 bg-[#ffffff] border-t border-[#e6ecf2] flex flex-wrap items-center justify-between gap-2 text-xs">
                     </div>
                     <div
-                        class="px-4 py-2.5 bg-[#f3f7fb] border-t border-[#d5e1ec] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
+                        class="px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-500">
                         <span id="table-info">Menampilkan 0 data capaian</span>
                         <span>Isi langsung pada baris siswa lalu klik <b>Simpan</b></span>
                     </div>
@@ -1221,7 +1220,7 @@
                             <!-- Mode Switcher -->
                             <div class="inline-flex p-1 rounded-lg bg-[#e8eff6] border border-[#d0dde9]">
                                 <button type="button" id="rekap-mode-btn-kelas" onclick="switchRekapMode('kelas')"
-                                    class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#0b3954] shadow-xs">
+                                    class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#104982] shadow-xs">
                                     Rekap Per Kelas
                                 </button>
                                 <button type="button" id="rekap-mode-btn-siswa" onclick="switchRekapMode('siswa')"
@@ -1237,7 +1236,7 @@
                             </button>
 
                             <button type="button" onclick="exportRekapanExcel()"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-xs transition cursor-pointer">
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-xs transition cursor-pointer">
                                 <i data-lucide="download" class="w-4 h-4"></i>
                                 <span>Export (.xlsx)</span>
                             </button>
@@ -1246,10 +1245,10 @@
 
                     <!-- Filter Bar Khusus Mode Per Kelas -->
                     <div id="rekap-filter-kelas-bar"
-                        class="px-4 py-2.5 sm:px-5 bg-[#f3f7fb] border-t border-[#d5e1ec] flex flex-wrap items-center justify-between gap-2">
+                        class="px-4 py-2.5 sm:px-5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs text-slate-600">Pilih bulan laporan untuk rekap per kelas:</span>
                         <div class="app-input flex items-center gap-2 px-3 py-1.5">
-                            <i data-lucide="calendar" class="w-4 h-4 text-[#0284c7]"></i>
+                            <i data-lucide="calendar" class="w-4 h-4 text-[#104982]"></i>
                             <select id="rekap-bulan-select" onchange="renderRekapanTable()"
                                 class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
                             </select>
@@ -1258,7 +1257,7 @@
 
                     <!-- Filter Bar Khusus Mode Per Siswa (Rentang Waktu + Kelas + Siswa) -->
                     <div id="rekap-filter-siswa-bar"
-                        class="hidden px-4 py-3 sm:px-5 bg-[#f3f7fb] border-t border-[#d5e1ec] space-y-2.5">
+                        class="hidden px-4 py-3 sm:px-5 bg-[#f3f6fa] border-t border-[#e2e8f0] space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Preset Rentang
@@ -1311,7 +1310,7 @@
                                     class="app-input w-full h-8 pl-9 pr-3 text-xs">
                             </div>
                             <span id="rekap-range-summary"
-                                class="text-[11px] font-semibold text-[#0b3954] bg-[#eaf2f8] border border-[#cde0ee] px-3 py-1 rounded-full self-start sm:self-auto">
+                                class="text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1 rounded-full self-start sm:self-auto">
                                 Rentang: Semua Waktu
                             </span>
                         </div>
@@ -1321,7 +1320,7 @@
                 <!-- Konten Mode 1: Rekap Per Kelas -->
                 <div id="rekap-kelas-container" class="print-card app-surface-card overflow-hidden">
                     <div
-                        class="print-section-title print-bg-emerald bg-[#0b3954] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                        class="print-section-title print-bg-emerald bg-[#104982] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
                         REKAPITULASI CAPAIAN AL-QUR'AN SMK ASSALAAM — <span id="rekap-banner-bulan">BULAN
                             BERJALAN</span>
                     </div>
@@ -1336,27 +1335,27 @@
                                     <th rowspan="2"
                                         class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfe9f3]">JML</th>
                                     <th colspan="6"
-                                        class="py-2 px-2.5 border-r border-[#d2dfeb] bg-[#e2edf7] text-[#0b3954]">
+                                        class="py-2 px-2.5 border-r border-[#d2dfeb] bg-[#e2edf7] text-[#104982]">
                                         JILID & AL-QUR'AN</th>
                                     <th rowspan="2" class="py-2.5 px-2.5 w-16 bg-[#dfe9f3]">TOTAL</th>
                                 </tr>
-                                <tr class="bg-[#f3f7fb] text-[#26435e] font-bold border-b border-[#d2dfeb]">
+                                <tr class="bg-[#f3f6fa] text-[#26435e] font-bold border-b border-[#d2dfeb]">
                                     <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">1</th>
                                     <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">2</th>
                                     <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">3</th>
                                     <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">4</th>
                                     <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">5</th>
                                     <th
-                                        class="py-2 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfeaf5] text-[#0b3954]">
+                                        class="py-2 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfeaf5] text-[#104982]">
                                         QUR</th>
                                 </tr>
                             </thead>
-                            <tbody id="rekapan-table-body" class="divide-y divide-[#e2ebf3]">
+                            <tbody id="rekapan-table-body" class="divide-y divide-[#e6ecf2]">
                             </tbody>
                         </table>
                     </div>
                     <div
-                        class="print-table-footer px-4 py-2.5 bg-[#f3f7fb] border-t border-[#d5e1ec] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
                         <span>
                             <span class="no-print">Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
@@ -1371,7 +1370,7 @@
                     <!-- Kartu Timeline Khusus Saat Memilih 1 Siswa -->
                     <div id="rekap-single-student-card" class="hidden print-card app-surface-card overflow-hidden">
                         <div
-                            class="print-section-title print-bg-emerald bg-[#0b3954] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h3 id="rekap-single-name" class="text-sm sm:text-base font-bold">Nama Siswa</h3>
                                 <p id="rekap-single-meta" class="text-xs text-sky-200">NIPD • Kelas • Rentang Waktu
@@ -1384,7 +1383,7 @@
                         </div>
                         <div class="p-4 space-y-3">
                             <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-                            <div class="print-card overflow-x-auto border border-[#d5e1ec] rounded-lg">
+                            <div class="print-card overflow-x-auto border border-[#e2e8f0] rounded-lg">
                                 <table class="w-full text-left border-collapse text-xs">
                                     <thead>
                                         <tr class="app-table-head text-[11px] font-bold uppercase">
@@ -1397,7 +1396,7 @@
                                             <th class="py-2.5 px-3">Status Record</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="rekap-single-timeline-tbody" class="divide-y divide-[#e2ebf3]"></tbody>
+                                    <tbody id="rekap-single-timeline-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -1406,7 +1405,7 @@
                     <!-- Tabel Rekap Perkembangan Semua Siswa -->
                     <div class="print-card app-surface-card overflow-hidden">
                         <div
-                            class="print-section-title print-bg-emerald bg-[#0b3954] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                            class="print-section-title print-bg-emerald bg-[#104982] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
                             REKAP PERKEMBANGAN CAPAIAN PER SISWA — <span id="rekap-siswa-banner-range">SEMUA
                                 WAKTU</span>
                         </div>
@@ -1424,14 +1423,14 @@
                                         <th class="no-print py-2.5 px-3 text-right">Detail</th>
                                     </tr>
                                 </thead>
-                                <tbody id="rekap-siswa-tbody" class="divide-y divide-[#e2ebf3]"></tbody>
+                                <tbody id="rekap-siswa-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
                             </table>
                         </div>
                         <div id="rekap-siswa-pagination-bar"
-                            class="no-print px-4 py-2.5 bg-[#fafcfe] border-t border-[#e2ebf3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                            class="no-print px-4 py-2.5 bg-[#ffffff] border-t border-[#e6ecf2] flex flex-wrap items-center justify-between gap-2 text-xs">
                         </div>
                         <div
-                            class="print-table-footer px-4 py-2.5 bg-[#f3f7fb] border-t border-[#d5e1ec] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span id="rekap-siswa-info">Menampilkan 0 siswa</span>
                             <span>Setiap input setoran otomatis tercatat ke riwayat perkembangan siswa</span>
                         </div>
@@ -1451,10 +1450,10 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
                     <!-- Card 1: Backend Online Google Spreadsheet Baru -->
                     <div class="app-surface-card p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-[#e2ebf3] pb-3.5">
+                        <div class="flex items-center justify-between border-b border-[#e6ecf2] pb-3.5">
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="w-10 h-10 rounded-lg bg-[#eaf2f8] text-[#0284c7] flex items-center justify-center shrink-0">
+                                    class="w-10 h-10 rounded-lg bg-[#e8f1fb] text-[#104982] flex items-center justify-center shrink-0">
                                     <i data-lucide="cloud" class="w-5 h-5"></i>
                                 </div>
                                 <div>
@@ -1487,19 +1486,19 @@
                                 <label
                                     class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
                                     <input type="checkbox" id="setting-auto-sync" checked
-                                        class="rounded text-[#0284c7] focus:ring-sky-500 w-4 h-4">
+                                        class="rounded text-[#104982] focus:ring-sky-500 w-4 h-4">
                                     <span>Auto-Sync Real-Time setiap kali ada perubahan data</span>
                                 </label>
                             </div>
 
-                            <div class="pt-3 flex flex-wrap items-center gap-2 border-t border-[#e2ebf3]">
+                            <div class="pt-3 flex flex-wrap items-center gap-2 border-t border-[#e6ecf2]">
                                 <button type="submit"
-                                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] transition cursor-pointer">
+                                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] transition cursor-pointer">
                                     Simpan & Hubungkan
                                 </button>
                                 <button type="button" onclick="pullFromOnlineSpreadsheet()"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#0b3954] bg-[#eaf2f8] hover:bg-[#dceaf5] border border-[#c5d9ea] transition cursor-pointer">
-                                    <i data-lucide="cloud-download" class="w-4 h-4 text-[#0284c7]"></i>
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#104982] bg-[#e8f1fb] hover:bg-[#dbe8f8] border border-[#c5d9ea] transition cursor-pointer">
+                                    <i data-lucide="cloud-download" class="w-4 h-4 text-[#104982]"></i>
                                     <span>Tarik Data Online</span>
                                 </button>
                                 <button type="button" onclick="pushToOnlineSpreadsheet(false, 'full')"
@@ -1519,13 +1518,13 @@
                         </form>
 
                         <!-- Panduan & Salin Script Backend Google Spreadsheet -->
-                        <div class="p-3.5 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] space-y-2">
+                        <div class="p-3.5 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-800">Script Backend Google Spreadsheet
                                     Baru</span>
                                 <button type="button" onclick="copyAppsScriptCode()"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white hover:bg-sky-50 text-[#0b3954] border border-[#cbd8e3] text-[11px] font-semibold transition cursor-pointer">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#0284c7]"></i>
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white hover:bg-sky-50 text-[#104982] border border-[#cbd8e3] text-[11px] font-semibold transition cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#104982]"></i>
                                     <span>Salin Kode Script</span>
                                 </button>
                             </div>
@@ -1540,10 +1539,10 @@
 
                     <!-- Card 2: Setting User & Hak Akses -->
                     <div class="app-surface-card p-5 space-y-4 flex flex-col">
-                        <div class="flex items-center justify-between border-b border-[#e2ebf3] pb-3.5">
+                        <div class="flex items-center justify-between border-b border-[#e6ecf2] pb-3.5">
                             <div class="flex items-center gap-3">
                                 <div
-                                    class="w-10 h-10 rounded-lg bg-[#eaf2f8] text-[#0284c7] flex items-center justify-center shrink-0">
+                                    class="w-10 h-10 rounded-lg bg-[#e8f1fb] text-[#104982] flex items-center justify-center shrink-0">
                                     <i data-lucide="shield-check" class="w-5 h-5"></i>
                                 </div>
                                 <div>
@@ -1553,13 +1552,13 @@
                                 </div>
                             </div>
                             <button onclick="openUserModal()"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] transition cursor-pointer">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] transition cursor-pointer">
                                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                 <span>Tambah User</span>
                             </button>
                         </div>
 
-                        <div class="overflow-x-auto flex-1 border border-[#e2ebf3] rounded-lg">
+                        <div class="overflow-x-auto flex-1 border border-[#e6ecf2] rounded-lg">
                             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                                 <thead>
                                     <tr class="app-table-head text-[11px] font-bold uppercase">
@@ -1569,16 +1568,16 @@
                                         <th class="py-2.5 px-3 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="setting-user-tbody" class="divide-y divide-[#e2ebf3]">
+                                <tbody id="setting-user-tbody" class="divide-y divide-[#e6ecf2]">
                                 </tbody>
                             </table>
                         </div>
 
-                        <div class="pt-2 border-t border-[#e2ebf3] flex items-center justify-between">
+                        <div class="pt-2 border-t border-[#e6ecf2] flex items-center justify-between">
                             <span class="text-[11px] text-slate-400">Default awal: <b>admin</b> / <b>123</b> • Maksimal
                                 1 Super User aktif</span>
                             <button type="button" onclick="exportBackupJSON()"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#f3f7fb] hover:bg-[#e5eef6] border border-[#cbd8e3] text-slate-700 text-[11px] font-semibold transition cursor-pointer">
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#f3f6fa] hover:bg-[#e5eef6] border border-[#cbd8e3] text-slate-700 text-[11px] font-semibold transition cursor-pointer">
                                 <i data-lucide="download" class="w-3 h-3"></i>
                                 <span>Backup JSON</span>
                             </button>
@@ -1594,13 +1593,13 @@
     <div id="setoran-modal"
         class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
         <div
-            class="modal-panel bg-[#fafcfe] rounded-xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-[#d5e1ec] max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-[#e2ebf3]">
+            class="modal-panel bg-[#ffffff] rounded-xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-[#e2e8f0] max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-[#e6ecf2]">
                 <div>
                     <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">Input Setoran Capaian
                         Siswa</h3>
                     <p class="text-xs text-slate-500">Tahun Ajaran <span
-                            class="active-ta-text font-semibold text-[#0284c7]"></span> • Tgl: <span
+                            class="active-ta-text font-semibold text-[#104982]"></span> • Tgl: <span
                             id="modal-live-date" class="font-medium"></span></p>
                 </div>
                 <button onclick="closeSetoranModal()"
@@ -1618,10 +1617,10 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Siswa (Dari Data Master
                         Siswa) *</label>
                     <button type="button" id="student-picker-btn" onclick="toggleStudentPicker()"
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#cbd8e3] bg-white hover:border-[#0284c7] focus:outline-none focus:ring-2 focus:ring-sky-500/15 focus:border-[#0284c7] transition flex items-center justify-between text-left cursor-pointer">
+                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#cbd8e3] bg-white hover:border-[#104982] focus:outline-none focus:ring-2 focus:ring-sky-500/15 focus:border-[#104982] transition flex items-center justify-between text-left cursor-pointer">
                         <div class="flex items-center gap-3 min-w-0">
                             <div id="picker-selected-avatar"
-                                class="w-8 h-8 rounded-lg bg-[#eaf2f8] text-[#0b3954] flex items-center justify-center text-xs font-bold shrink-0">
+                                class="w-8 h-8 rounded-lg bg-[#e8f1fb] text-[#104982] flex items-center justify-center text-xs font-bold shrink-0">
                                 ?
                             </div>
                             <div class="min-w-0">
@@ -1635,8 +1634,8 @@
                     </button>
 
                     <div id="student-picker-dropdown"
-                        class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl border border-[#d5e1ec] shadow-xl z-40 overflow-hidden">
-                        <div class="p-2.5 border-b border-[#e2ebf3] bg-[#f3f7fb]">
+                        class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl border border-[#e2e8f0] shadow-xl z-40 overflow-hidden">
+                        <div class="p-2.5 border-b border-[#e6ecf2] bg-[#f3f6fa]">
                             <div class="relative">
                                 <i data-lucide="search"
                                     class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1651,7 +1650,7 @@
                 </div>
 
                 <!-- Auto-filled Master Info Banner -->
-                <div class="grid grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] text-xs">
+                <div class="grid grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] text-xs">
                     <div>
                         <span class="text-slate-400 block text-[11px]">NIPD</span>
                         <span id="preview-nipd" class="font-bold text-slate-800">-</span>
@@ -1662,7 +1661,7 @@
                     </div>
                     <div>
                         <span class="text-slate-400 block text-[11px]">Kelas</span>
-                        <span id="preview-class" class="font-bold text-[#0284c7]">-</span>
+                        <span id="preview-class" class="font-bold text-[#104982]">-</span>
                     </div>
                 </div>
 
@@ -1695,7 +1694,7 @@
 
                 <!-- Opsi Khusus Jilid 1 - 5 -->
                 <div id="jilid-fields-group"
-                    class="p-3.5 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] space-y-3">
+                    class="p-3.5 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Halaman Terakhir (1 –
@@ -1726,7 +1725,7 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Ayat Terakhir *</label>
                             <input type="number" min="1" max="7" id="form-ayat-input" value="1"
                                 class="app-input w-full px-3 py-2 text-sm">
-                            <p id="surah-max-ayat-info" class="text-[11px] text-[#0b3954] font-medium mt-1">Total: 7
+                            <p id="surah-max-ayat-info" class="text-[11px] text-[#104982] font-medium mt-1">Total: 7
                                 Ayat</p>
                         </div>
                     </div>
@@ -1746,10 +1745,10 @@
 
                 <!-- Opsi Hafalan Juz 30 / Juz 'Amma (Berlaku untuk Jilid 1–5 maupun Al-Qur'an) -->
                 <div id="hafalan-fields-group"
-                    class="p-3.5 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] space-y-2.5">
+                    class="p-3.5 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <label class="block text-xs font-bold text-[#0b3954]">Hafalan Juz 30 / Juz 'Amma (Jilid 1–5 & Al-Qur'an)</label>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eaf2f8] text-[#0b3954] border border-[#cde0ee]">Surah 78–114</span>
+                        <label class="block text-xs font-bold text-[#104982]">Hafalan Juz 30 / Juz 'Amma (Jilid 1–5 & Al-Qur'an)</label>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5]">Surah 78–114</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div class="sm:col-span-2">
@@ -1762,13 +1761,13 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Ayat Hafalan</label>
                             <input type="number" min="1" max="40" id="form-hafalan-ayat" value="1"
                                 class="app-input w-full px-3 py-2 text-sm">
-                            <p id="hafalan-max-ayat-info" class="text-[11px] text-[#0284c7] font-medium mt-1">Pilih surah Juz 30</p>
+                            <p id="hafalan-max-ayat-info" class="text-[11px] text-[#104982] font-medium mt-1">Pilih surah Juz 30</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Tanda Warna / Record Capaian Belajar Siswa -->
-                <div class="p-3.5 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] space-y-2.5">
+                <div class="p-3.5 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] space-y-2.5">
                     <label class="block text-xs font-semibold text-slate-700">Tanda Warna / Status Record Belajar
                         Terakhir *</label>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1807,11 +1806,11 @@
                     </div>
                 </div>
 
-                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e2ebf3]">
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e6ecf2]">
                     <button type="button" onclick="closeSetoranModal()"
                         class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-sm transition cursor-pointer">Simpan
+                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-sm transition cursor-pointer">Simpan
                         Capaian</button>
                 </div>
             </form>
@@ -1821,8 +1820,8 @@
     <!-- ==================== MODAL 2: TAMBAH / EDIT MASTER SISWA ==================== -->
     <div id="master-modal"
         class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="modal-panel bg-[#fafcfe] rounded-xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#d5e1ec]">
-            <div class="flex items-center justify-between pb-3 border-b border-[#e2ebf3]">
+        <div class="modal-panel bg-[#ffffff] rounded-xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#e2e8f0]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#e6ecf2]">
                 <h3 id="master-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah Data Master
                     Siswa</h3>
                 <button onclick="closeMasterModal()"
@@ -1857,11 +1856,11 @@
                             class="app-input w-full px-3.5 py-2 text-sm">
                     </div>
                 </div>
-                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e2ebf3]">
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e6ecf2]">
                     <button type="button" onclick="closeMasterModal()"
                         class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-sm transition cursor-pointer">Simpan
+                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-sm transition cursor-pointer">Simpan
                         Siswa</button>
                 </div>
             </form>
@@ -1872,8 +1871,8 @@
     <div id="pembimbing-modal"
         class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
         <div
-            class="modal-panel bg-[#fafcfe] rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#d5e1ec] max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-[#e2ebf3]">
+            class="modal-panel bg-[#ffffff] rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#e2e8f0] max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-[#e6ecf2]">
                 <h3 id="pembimbing-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah Data
                     Pembimbing</h3>
                 <button onclick="closePembimbingModal()"
@@ -1891,11 +1890,11 @@
                 </div>
 
                 <!-- Akun Login Otomatis untuk Pembimbing -->
-                <div class="p-3.5 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec] space-y-3">
+                <div class="p-3.5 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800">Akun Login Otomatis</span>
                         <span
-                            class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eaf2f8] text-[#0b3954] border border-[#cde0ee]">Auto
+                            class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5]">Auto
                             User</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1941,7 +1940,7 @@
                     <p class="text-[11px] text-slate-500 mb-1.5">Kosongkan centang kelas jika pembimbing bebas
                         membimbing semua kelas.</p>
                     <div id="pembimbing-class-checklist"
-                        class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-3 rounded-lg border border-[#d5e1ec] bg-[#f3f7fb]">
+                        class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-3 rounded-lg border border-[#e2e8f0] bg-[#f3f6fa]">
                     </div>
                 </div>
 
@@ -1952,11 +1951,11 @@
                         class="app-input w-full px-3.5 py-2 text-sm">
                 </div>
 
-                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e2ebf3]">
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e6ecf2]">
                     <button type="button" onclick="closePembimbingModal()"
                         class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-sm transition cursor-pointer">Simpan
+                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-sm transition cursor-pointer">Simpan
                         Pembimbing</button>
                 </div>
             </form>
@@ -1966,8 +1965,8 @@
     <!-- ==================== MODAL 4: TAMBAH / EDIT USER SETTING ==================== -->
     <div id="user-modal"
         class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4">
-        <div class="modal-panel bg-[#fafcfe] rounded-xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#d5e1ec]">
-            <div class="flex items-center justify-between pb-3 border-b border-[#e2ebf3]">
+        <div class="modal-panel bg-[#ffffff] rounded-xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#e2e8f0]">
+            <div class="flex items-center justify-between pb-3 border-b border-[#e6ecf2]">
                 <h3 id="user-modal-title" class="text-base sm:text-lg font-bold text-slate-900">Tambah User Pembimbing /
                     Super User</h3>
                 <button onclick="closeUserModal()"
@@ -2019,11 +2018,11 @@
                         <option value="Nonaktif">Nonaktif</option>
                     </select>
                 </div>
-                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e2ebf3]">
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#e6ecf2]">
                     <button type="button" onclick="closeUserModal()"
                         class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
                     <button type="submit"
-                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#f96b36] hover:bg-[#e85a25] shadow-sm transition cursor-pointer">Simpan
+                        class="px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-sm transition cursor-pointer">Simpan
                         User</button>
                 </div>
             </form>
@@ -3023,7 +3022,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0ea5e9] text-white';
             } else if (activeAcademicYear > sysDate.currentAcademicYear) {
                 badge.textContent = 'TA Baru';
-                badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#f96b36] text-white';
+                badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#104982] text-white';
             } else {
                 badge.textContent = 'Arsip';
                 badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-600 text-white';
@@ -3328,10 +3327,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const count = merged.filter(m => m.media === stage).length;
                 const isQuran = stage === "Al-Qur'an";
                 return `
-                    <div class="card-elevate p-3.5 rounded-lg border ${isQuran ? 'bg-[#eaf3fb] border-[#b7d3ea]' : 'bg-[#f3f7fb] border-[#d5e1ec]'} flex flex-col justify-between">
-                        <span class="text-xs font-bold ${isQuran ? 'text-[#0b3954]' : 'text-slate-600'}">${stage}</span>
+                    <div class="card-elevate p-3.5 rounded-lg border ${isQuran ? 'bg-[#eaf3fb] border-[#b7d3ea]' : 'bg-[#f3f6fa] border-[#e2e8f0]'} flex flex-col justify-between">
+                        <span class="text-xs font-bold ${isQuran ? 'text-[#104982]' : 'text-slate-600'}">${stage}</span>
                         <div class="mt-2 flex items-baseline justify-between">
-                            <span class="text-2xl font-extrabold ${isQuran ? 'text-[#0284c7]' : 'text-slate-900'}">${count}</span>
+                            <span class="text-2xl font-extrabold ${isQuran ? 'text-[#104982]' : 'text-slate-900'}">${count}</span>
                             <span class="text-[11px] text-slate-400">siswa</span>
                         </div>
                     </div>
@@ -3353,8 +3352,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     data: {
                         labels: classes.length ? classes : ['Belum ada kelas'],
                         datasets: [
-                            { label: 'Jilid 1–5', data: jilidPerClass, backgroundColor: '#0284c7', borderRadius: 6 },
-                            { label: "Al-Qur'an", data: quranPerClass, backgroundColor: '#f96b36', borderRadius: 6 }
+                            { label: 'Jilid 1–5', data: jilidPerClass, backgroundColor: '#104982', borderRadius: 6 },
+                            { label: "Al-Qur'an", data: quranPerClass, backgroundColor: '#38bdf8', borderRadius: 6 }
                         ]
                     },
                     options: {
@@ -3435,7 +3434,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const rowNo = pg.startIdx + idx + 1;
                     const cap = capaianByNipd.get(String(s.nipd));
                     return `
-                        <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition">
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                             <td class="py-2.5 px-3 sm:px-4 text-slate-500">${rowNo}</td>
                             <td class="py-2.5 px-3 sm:px-4 font-mono text-xs font-semibold text-slate-700">${s.nipd}</td>
                             <td class="py-2.5 px-3 sm:px-4 font-semibold text-slate-900">${s.name}</td>
@@ -3444,7 +3443,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                     ${s.gender}
                                 </span>
                             </td>
-                            <td class="py-2.5 px-3 sm:px-4 font-semibold text-[#0284c7]">${s.className}</td>
+                            <td class="py-2.5 px-3 sm:px-4 font-semibold text-[#104982]">${s.className}</td>
                             <td class="py-2.5 px-3 sm:px-4">
                                 ${cap
                             ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${cap.media}</span>`
@@ -3452,7 +3451,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         }
                             </td>
                             <td class="py-2.5 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
-                                <button onclick="openMasterModal('${s.nipd}')" class="p-1.5 text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit Siswa">
+                                <button onclick="openMasterModal('${s.nipd}')" class="p-1.5 text-slate-500 hover:text-[#104982] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit Siswa">
                                     ${ICON_SVG_PENCIL}
                                 </button>
                                 <button onclick="deleteMasterSiswa('${s.nipd}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Siswa">
@@ -3700,7 +3699,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         : '';
 
                     return `
-                        <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition">
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                             <td class="py-2.5 px-3 sm:px-4 text-slate-500">${idx + 1}</td>
                             <td class="py-2.5 px-3 sm:px-4">
                                 <div class="font-bold text-slate-900">${p.name}</div>
@@ -3709,7 +3708,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <td class="py-2.5 px-3 sm:px-4">${badges}</td>
                             <td class="py-2.5 px-3 sm:px-4 text-center font-semibold text-slate-700">${totalBinaan} Siswa</td>
                             <td class="py-2.5 px-3 sm:px-4 text-right space-x-1 whitespace-nowrap">
-                                <button onclick="openPembimbingModal(${p.id})" class="p-1.5 text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit Pembimbing & Akun">
+                                <button onclick="openPembimbingModal(${p.id})" class="p-1.5 text-slate-500 hover:text-[#104982] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit Pembimbing & Akun">
                                     ${ICON_SVG_PENCIL}
                                 </button>
                                 <button onclick="deletePembimbing(${p.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Pembimbing">
@@ -3930,10 +3929,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const btnEl = document.getElementById(`inline-save-btn-${idx}`);
             if (rowEl) {
                 rowEl.dataset.dirty = '1';
-                rowEl.classList.add('bg-orange-50/70');
+                rowEl.classList.add('bg-blue-50/70');
             }
             if (btnEl) {
-                btnEl.className = 'inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-bold bg-[#f96b36] text-white hover:bg-[#e85a25] shadow-sm ring-2 ring-[#f96b36]/30 transition cursor-pointer';
+                btnEl.className = 'inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-bold bg-[#104982] text-white hover:bg-[#0d3c6b] shadow-sm ring-2 ring-[#104982]/30 transition cursor-pointer';
             }
         }
 
@@ -4155,14 +4154,14 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         : `<option value="${surahNo}" selected>${surahObj.no}. ${surahObj.name} (${surahObj.ayat})</option>`;
 
                     return `
-                        <tr id="inline-row-${idx}" data-dirty="0" class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition align-middle">
+                        <tr id="inline-row-${idx}" data-dirty="0" class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition align-middle">
                             <td class="py-2.5 px-2.5 sm:px-3">
                                 <div class="font-bold text-slate-900 leading-snug text-xs">${row.name}</div>
                                 <div class="text-[10px] font-mono text-slate-500 mt-0.5">NIPD: ${row.nipd}</div>
                                 <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                                    <span class="font-semibold text-[#0284c7] text-[11px]">${row.className}</span>
+                                    <span class="font-semibold text-[#104982] text-[11px]">${row.className}</span>
                                     ${cap
-                            ? `<span class="px-1.5 py-0.5 rounded bg-[#eaf2f8] text-[#0b3954] border border-[#cde0ee] text-[10px] font-semibold leading-none">${cap.updatedAt || sysDate.shortDate}</span>`
+                            ? `<span class="px-1.5 py-0.5 rounded bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5] text-[10px] font-semibold leading-none">${cap.updatedAt || sysDate.shortDate}</span>`
                             : `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium leading-none">Belum Setoran</span>`
                         }
                                 </div>
@@ -4224,7 +4223,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             </td>
                             <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
-                                    <button type="button" id="inline-save-btn-${idx}" onclick="saveInlineSetoran('${safeNipd}', ${idx})" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold ${cap ? 'bg-[#eaf2f8] text-[#0b3954] hover:bg-[#f96b36] hover:text-white border border-[#cde0ee]' : 'bg-[#f96b36] text-white hover:bg-[#e85a25] shadow-xs'} transition cursor-pointer" title="Simpan Capaian Siswa Ini">
+                                    <button type="button" id="inline-save-btn-${idx}" onclick="saveInlineSetoran('${safeNipd}', ${idx})" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold ${cap ? 'bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5]' : 'bg-[#104982] text-white hover:bg-[#0d3c6b] shadow-xs'} transition cursor-pointer" title="Simpan Capaian Siswa Ini">
                                         ${ICON_SVG_SAVE}
                                         <span>Simpan</span>
                                     </button>
@@ -4719,7 +4718,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const kelasCont = document.getElementById('rekap-kelas-container');
             const siswaCont = document.getElementById('rekap-siswa-container');
 
-            const activeCls = 'px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#0b3954] shadow-xs';
+            const activeCls = 'px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#104982] shadow-xs';
             const idleCls = 'px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
 
             if (rekapMode === 'siswa') {
@@ -4947,12 +4946,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const firstTxt = entries.length > 0 ? `${entries[0].dateLabel}: ${formatCapaianText(entries[0])}` : '-';
                     const lastTxt = entries.length > 0 ? `${entries[entries.length - 1].dateLabel}: ${formatCapaianText(entries[entries.length - 1])}` : '-';
                     document.getElementById('rekap-single-summary').innerHTML = `
-                        <div class="p-3 rounded-lg bg-[#f3f7fb] border border-[#d5e1ec]">
+                        <div class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0]">
                             <span class="text-[11px] text-slate-500 block">Capaian Awal Rentang</span>
                             <span class="text-xs font-bold text-slate-800">${firstTxt}</span>
                         </div>
                         <div class="p-3 rounded-lg bg-[#eaf3fb] border border-[#b7d3ea]">
-                            <span class="text-[11px] text-[#0b3954] block">Capaian Akhir Rentang</span>
+                            <span class="text-[11px] text-[#104982] block">Capaian Akhir Rentang</span>
                             <span class="text-xs font-bold text-slate-900">${lastTxt}</span>
                         </div>
                         <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200">
@@ -4968,10 +4967,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         tlBody.innerHTML = entries.map((h, i) => {
                             const rec = RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau;
                             return `
-                                <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition">
+                                <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                                     <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
                                     <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${h.dateLabel}</td>
-                                    <td class="py-2.5 px-3 font-semibold text-[#0284c7] whitespace-nowrap">${h.media}</td>
+                                    <td class="py-2.5 px-3 font-semibold text-[#104982] whitespace-nowrap">${h.media}</td>
                                     <td class="py-2.5 px-3 text-slate-800">${formatCapaianText(h)}</td>
                                     <td class="py-2.5 px-3 text-teal-700 font-medium">${formatHafalanText(h)}</td>
                                     <td class="py-2.5 px-3 text-slate-600">${h.teacher || '-'}</td>
@@ -5017,14 +5016,14 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         }).join('') + (entries.length > 4 ? `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5">+${entries.length - 4} riwayat sebelumnya (klik Detail)</div>` : '');
 
                     return `
-                        <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition align-top">
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition align-top">
                             <td class="py-2.5 px-3 text-slate-500">${rowNo}</td>
                             <td class="py-2.5 px-3">
                                 <div class="font-bold text-slate-900">${st.name}</div>
-                                <div class="text-[11px] text-slate-500 font-mono">${st.nipd} • <span class="font-sans font-semibold text-[#0284c7]">${st.className}</span></div>
+                                <div class="text-[11px] text-slate-500 font-mono">${st.nipd} • <span class="font-sans font-semibold text-[#104982]">${st.className}</span></div>
                             </td>
                             <td class="py-2.5 px-3 text-center">
-                                <span class="inline-flex items-center justify-center min-w-[26px] px-2 py-0.5 rounded-full text-xs font-bold ${entries.length > 0 ? 'bg-[#eaf2f8] text-[#0b3954]' : 'bg-slate-100 text-slate-500'}">${entries.length}x</span>
+                                <span class="inline-flex items-center justify-center min-w-[26px] px-2 py-0.5 rounded-full text-xs font-bold ${entries.length > 0 ? 'bg-[#e8f1fb] text-[#104982]' : 'bg-slate-100 text-slate-500'}">${entries.length}x</span>
                             </td>
                             <td class="py-2.5 px-3 text-xs">
                                 ${first ? `<div class="font-semibold text-slate-800">${formatCapaianText(first)}</div>${formatHafalanText(first) !== '-' ? `<div class="text-[10px] text-teal-700 font-medium">Hafalan: ${formatHafalanText(first)}</div>` : ''}<div class="text-[10px] text-slate-400">${first.dateLabel}</div>` : '<span class="text-slate-400">-</span>'}
@@ -5037,7 +5036,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             </td>
                             <td class="py-2.5 px-3 space-y-1 max-w-xs">${historyChips}</td>
                             <td class="no-print py-2.5 px-3 text-right whitespace-nowrap">
-                                <button type="button" onclick="viewStudentRekapTimeline('${safeNipd}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#0b3954] bg-[#eaf2f8] hover:bg-[#dceaf5] border border-[#cde0ee] transition cursor-pointer">
+                                <button type="button" onclick="viewStudentRekapTimeline('${safeNipd}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] hover:bg-[#dbe8f8] border border-[#cfe0f5] transition cursor-pointer">
                                     Detail
                                 </button>
                             </td>
@@ -5136,7 +5135,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     sub.jml += jml; sub.j1 += j1; sub.j2 += j2; sub.j3 += j3; sub.j4 += j4; sub.j5 += j5; sub.qur += qur; sub.tot += tot;
 
                     html += `
-                        <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition">
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                             <td class="py-2 px-2.5 border-r border-[#dce6ef] text-slate-500">${rowNumber++}</td>
                             <td class="py-2 px-3.5 border-r border-[#dce6ef] text-left font-semibold text-slate-800">${cls}</td>
                             <td class="py-2 px-2.5 border-r border-[#dce6ef] font-bold bg-[#f1f6fb]">${jml}</td>
@@ -5145,7 +5144,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <td class="py-2 px-2.5 border-r border-[#dce6ef]">${j3}</td>
                             <td class="py-2 px-2.5 border-r border-[#dce6ef]">${j4}</td>
                             <td class="py-2 px-2.5 border-r border-[#dce6ef]">${j5}</td>
-                            <td class="py-2 px-2.5 border-r border-[#dce6ef] font-semibold text-[#0284c7] bg-[#eaf3fb]/60">${qur}</td>
+                            <td class="py-2 px-2.5 border-r border-[#dce6ef] font-semibold text-[#104982] bg-[#eaf3fb]/60">${qur}</td>
                             <td class="py-2 px-2.5 font-bold bg-[#f1f6fb]">${tot}</td>
                         </tr>
                     `;
@@ -5171,7 +5170,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             });
 
             html += `
-                <tr class="print-bg-emerald bg-[#0b3954] text-white font-bold">
+                <tr class="print-bg-emerald bg-[#104982] text-white font-bold">
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]"></td>
                     <td class="py-2.5 px-3.5 border-r border-[#164e6e] text-left">TOTAL KESELURUHAN</td>
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]">${grand.jml}</td>
@@ -5299,7 +5298,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700">Semua Kelas</span>`;
 
                 return `
-                    <tr class="odd:bg-[#fafcfe] even:bg-[#f5f8fc] hover:bg-[#edf4fa] transition">
+                    <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                         <td class="py-2.5 px-3">
                             <div class="font-bold text-slate-900">${u.fullName}</div>
                             <div class="text-[11px] font-mono text-slate-400">@${u.username} • pass: ${u.password}</div>
@@ -5309,7 +5308,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         </td>
                         <td class="py-2.5 px-3">${classBadges}</td>
                         <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                            <button onclick="openUserModal(${u.id})" class="p-1.5 text-slate-500 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit User">
+                            <button onclick="openUserModal(${u.id})" class="p-1.5 text-slate-500 hover:text-[#104982] hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit User">
                                 ${ICON_SVG_PENCIL_SM}
                             </button>
                             <button onclick="deleteAppUser(${u.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus User">
