@@ -101,11 +101,31 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(16, 73, 130, 0.10);
         }
 
-        /* Header tabel seragam di seluruh menu */
+        /* Header tabel seragam & freeze saat scroll vertikal di seluruh menu */
         .app-table-head {
             background-color: #f3f6fa;
             border-bottom: 1px solid #e2e8f0;
             color: #104982;
+        }
+
+        .app-surface-card .overflow-x-auto,
+        .app-surface-card .overflow-auto {
+            max-height: 68vh;
+            overflow: auto;
+        }
+
+        .app-surface-card table thead {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+        }
+
+        .app-surface-card table thead th:not([class*="bg-"]) {
+            background-color: #f3f6fa;
+        }
+
+        .app-surface-card table thead th {
+            box-shadow: inset 0 -1px 0 #e2e8f0;
         }
 
         /* Input / Select ringkas yang seragam dengan animasi fokus halus */
@@ -323,8 +343,14 @@
                 box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.12);
             }
 
-            .capaian-inline-table thead th:nth-child(1) {
+            .capaian-inline-table thead {
                 z-index: 4;
+            }
+
+            .capaian-inline-table thead th:nth-child(1) {
+                position: sticky;
+                left: 0;
+                z-index: 6;
                 background-color: #f3f6fa;
             }
 
@@ -421,6 +447,16 @@
 
             #rekap-single-summary span {
                 color: #0f172a !important;
+            }
+
+            .app-surface-card .overflow-x-auto,
+            .app-surface-card .overflow-auto {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .app-surface-card table thead {
+                position: static !important;
             }
 
             #view-rekapan table {
