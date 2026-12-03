@@ -586,6 +586,11 @@
         class="fixed top-4 right-4 sm:bottom-5 sm:top-auto sm:right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm">
     </div>
 
+    <!-- Shared Searchable Surah & Juz 30 Combobox Popover -->
+    <div id="shared-surah-combobox"
+        class="hidden fixed z-[70] bg-white rounded-xl border border-[#d5dfe9] shadow-2xl max-h-60 overflow-y-auto p-1 text-xs">
+    </div>
+
     <!-- ==================== HALAMAN LOGIN UTAMA (SPLIT CARD ALA REFERENSI, STATIS & CENTER) ==================== -->
     <div id="login-screen"
         class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-[#eef2f6] p-3 sm:p-6 relative">
@@ -4335,6 +4340,177 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             onInlineRowDirty(idx);
         }
 
+        let activeSurahCombo = null;
+        let surahComboBlurTimer = null;
+
+        function formatSurahDisplay(surahNo, mode) {
+            const no = Number(surahNo) || 0;
+            if (mode === 'juz30') {
+                if (no < 78) return '';
+                const s = getSurahByNo(no);
+                return `${s.no}. ${s.name} (${s.ayat} Ayat)`;
+            }
+            const s = getSurahByNo(no || 1);
+            return `${s.no}. ${s.name} (${s.ayat})`;
+        }
+
+        function renderSurahComboboxList(query = '') {
+            const box = document.getElementById('shared-surah-combobox');
+            if (!box || !activeSurahCombo) return;
+            const { mode, currentNo } = activeSurahCombo;
+            const list = mode === 'juz30' ? JUZ_30_SURAHS : QURAN_SURAHS;
+            const q = normalizeMatchText(query);
+
+            const filtered = !q
+                ? list
+                : list.filter(s => {
+                    const nameNorm = normalizeMatchText(s.name);
+                    return String(s.no).startsWith(q) || nameNorm.includes(q);
+                });
+
+            let html = '';
+            if (mode === 'juz30') {
+                const isNone = !currentNo || currentNo < 78;
+                html += `<button type="button" onmousedown="event.preventDefault(); selectSurahComboboxItem(0)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#e8f1fb] flex items-center justify-between transition cursor-pointer ${isNone ? 'bg-[#e8f1fb] font-bold text-[#104982]' : 'text-slate-500 italic'}"><span>-- Belum Hafalan Juz 30 --</span></button>`;
+            }
+
+            if (filtered.length === 0) {
+                html += `<div class="px-3 py-2.5 text-center text-slate-400">Surah "${escapeHtmlAttr(query)}" tidak ditemukan</div>`;
+            } else {
+                html += filtered.map(s => {
+                    const isSel = Number(currentNo) === s.no;
+                    const label = mode === 'juz30' ? `${s.no}. ${s.name} (${s.ayat} Ayat)` : `${s.no}. ${s.name} (${s.ayat})`;
+                    return `<button type="button" onmousedown="event.preventDefault(); selectSurahComboboxItem(${s.no})" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#e8f1fb] flex items-center justify-between gap-2 transition cursor-pointer ${isSel ? 'bg-[#104982] text-white font-bold' : 'text-slate-800'}"><span class="truncate">${label}</span></button>`;
+                }).join('');
+            }
+            box.innerHTML = html;
+        }
+
+        function positionSurahCombobox(inputEl) {
+            const box = document.getElementById('shared-surah-combobox');
+            if (!box || !inputEl) return;
+            const rect = inputEl.getBoundingClientRect();
+            const width = Math.max(rect.width, 220);
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const openAbove = spaceBelow < 250 && rect.top > spaceBelow;
+            box.style.width = `${Math.min(width, window.innerWidth - 16)}px`;
+            box.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+            if (openAbove) {
+                box.style.top = 'auto';
+                box.style.bottom = `${window.innerHeight - rect.top + 4}px`;
+            } else {
+                box.style.bottom = 'auto';
+                box.style.top = `${rect.bottom + 4}px`;
+            }
+        }
+
+        function openSurahCombobox(inputEl, idx, mode) {
+            clearTimeout(surahComboBlurTimer);
+            const hiddenId = mode === 'juz30' ? `inline-hafalan-surah-${idx}` : `inline-surah-${idx}`;
+            const currentNo = Number(document.getElementById(hiddenId)?.value) || 0;
+            activeSurahCombo = { inputEl, idx, mode, currentNo };
+            const box = document.getElementById('shared-surah-combobox');
+            if (!box) return;
+            renderSurahComboboxList('');
+            positionSurahCombobox(inputEl);
+            box.classList.remove('hidden');
+            setTimeout(() => { try { inputEl.select(); } catch (e) { } }, 0);
+        }
+
+        function filterSurahCombobox(inputEl, idx, mode) {
+            if (!activeSurahCombo || activeSurahCombo.idx !== idx || activeSurahCombo.mode !== mode) {
+                openSurahCombobox(inputEl, idx, mode);
+            }
+            const q = inputEl.value || '';
+            if (mode === 'juz30' && q.trim() === '') {
+                const hiddenEl = document.getElementById(`inline-hafalan-surah-${idx}`);
+                if (hiddenEl && hiddenEl.value !== '') {
+                    hiddenEl.value = '';
+                    onInlineHafalanSurahChange(idx, true);
+                }
+            }
+            renderSurahComboboxList(q);
+            positionSurahCombobox(inputEl);
+        }
+
+        function selectSurahComboboxItem(surahNo) {
+            clearTimeout(surahComboBlurTimer);
+            if (!activeSurahCombo) return;
+            const { inputEl, idx, mode } = activeSurahCombo;
+            const no = Number(surahNo) || 0;
+            if (mode === 'juz30') {
+                const hiddenEl = document.getElementById(`inline-hafalan-surah-${idx}`);
+                if (hiddenEl) hiddenEl.value = no >= 78 ? String(no) : '';
+                inputEl.value = formatSurahDisplay(no, 'juz30');
+                onInlineHafalanSurahChange(idx, true);
+            } else {
+                const hiddenEl = document.getElementById(`inline-surah-${idx}`);
+                const resolvedNo = no >= 1 ? no : 1;
+                if (hiddenEl) hiddenEl.value = String(resolvedNo);
+                inputEl.value = formatSurahDisplay(resolvedNo, 'all');
+                onInlineSurahChange(idx, true);
+            }
+            closeSurahCombobox();
+        }
+
+        function handleSurahComboboxKey(event, idx, mode) {
+            if (event.key === 'Escape') {
+                closeSurahCombobox();
+                return;
+            }
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const q = (event.target.value || '').trim();
+                if (mode === 'juz30' && !q) {
+                    selectSurahComboboxItem(0);
+                    return;
+                }
+                const list = mode === 'juz30' ? JUZ_30_SURAHS : QURAN_SURAHS;
+                const qNorm = normalizeMatchText(q);
+                const match = list.find(s => String(s.no) === qNorm || String(s.no).startsWith(qNorm) || normalizeMatchText(s.name).includes(qNorm));
+                if (match) {
+                    selectSurahComboboxItem(match.no);
+                } else {
+                    closeSurahCombobox();
+                }
+            }
+        }
+
+        function blurSurahCombobox(inputEl, idx, mode) {
+            surahComboBlurTimer = setTimeout(() => {
+                const hiddenId = mode === 'juz30' ? `inline-hafalan-surah-${idx}` : `inline-surah-${idx}`;
+                const q = (inputEl.value || '').trim();
+                if (mode === 'juz30' && !q) {
+                    const hiddenEl = document.getElementById(hiddenId);
+                    if (hiddenEl && hiddenEl.value !== '') {
+                        hiddenEl.value = '';
+                        onInlineHafalanSurahChange(idx, true);
+                    }
+                } else {
+                    const minNo = mode === 'juz30' ? 78 : 1;
+                    const parsedNo = parseSmartSurahNo(q, minNo, 114);
+                    const hiddenEl = document.getElementById(hiddenId);
+                    if (parsedNo >= minNo && hiddenEl) {
+                        if (Number(hiddenEl.value) !== parsedNo) {
+                            hiddenEl.value = String(parsedNo);
+                            if (mode === 'juz30') onInlineHafalanSurahChange(idx, true);
+                            else onInlineSurahChange(idx, true);
+                        }
+                        inputEl.value = formatSurahDisplay(parsedNo, mode);
+                    } else if (hiddenEl) {
+                        inputEl.value = formatSurahDisplay(Number(hiddenEl.value) || 0, mode);
+                    }
+                }
+                closeSurahCombobox();
+            }, 150);
+        }
+
+        function closeSurahCombobox() {
+            const box = document.getElementById('shared-surah-combobox');
+            if (box) box.classList.add('hidden');
+            activeSurahCombo = null;
+        }
+
         function onInlineSurahChange(idx, markDirty = true) {
             const surahNo = Number(document.getElementById(`inline-surah-${idx}`)?.value) || 1;
             const surah = getSurahByNo(surahNo);
@@ -4579,9 +4755,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 </div>
                                 <div id="inline-quran-${idx}" class="${isQuran ? '' : 'hidden'} space-y-1">
                                     <div class="flex items-center gap-1.5">
-                                        <select id="inline-surah-${idx}" data-loaded="${isQuran ? '1' : '0'}" onfocus="ensureInlineSurahOptionsLoaded(${idx})" onchange="onInlineSurahChange(${idx})" class="app-input flex-1 min-w-[115px] h-8 px-2 text-xs font-medium cursor-pointer">
-                                            ${surahSelectOpts}
-                                        </select>
+                                        <input type="hidden" id="inline-surah-${idx}" value="${surahNo}">
+                                        <div class="relative flex-1 min-w-[125px]">
+                                            <input type="text" id="inline-surah-text-${idx}" value="${surahObj.no}. ${escapeHtmlAttr(surahObj.name)} (${surahObj.ayat})" placeholder="Ketik / pilih surah..." onfocus="openSurahCombobox(this, ${idx}, 'all')" oninput="filterSurahCombobox(this, ${idx}, 'all')" onblur="blurSurahCombobox(this, ${idx}, 'all')" onkeydown="handleSurahComboboxKey(event, ${idx}, 'all')" autocomplete="off" class="app-input w-full h-8 pl-2 pr-6 text-xs font-medium cursor-pointer">
+                                            <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]">▾</span>
+                                        </div>
                                         <div class="app-input flex items-center h-8 px-1.5 w-[72px] shrink-0" title="Ayat Terakhir">
                                             <span class="text-[10px] font-semibold text-slate-400 mr-1 shrink-0">Ayat</span>
                                             <input type="number" min="1" max="${maxAyat}" id="inline-ayat-${idx}" value="${ayat}" oninput="onInlineRowDirty(${idx})" onkeydown="handleInlineKeyDown(event, '${safeNipd}', ${idx})" class="w-full text-xs font-semibold text-slate-800 bg-transparent focus:outline-none">
@@ -4601,9 +4779,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             </td>
                             <td class="py-2.5 px-2">
                                 <div class="space-y-1">
-                                    <select id="inline-hafalan-surah-${idx}" onchange="onInlineHafalanSurahChange(${idx})" class="app-input w-full h-8 px-2 text-xs font-medium cursor-pointer">
-                                        ${getInlineHafalanOptionsHtml(hafalanSurahNo)}
-                                    </select>
+                                    <input type="hidden" id="inline-hafalan-surah-${idx}" value="${hasHafalan ? hafalanSurahNo : ''}">
+                                    <div class="relative">
+                                        <input type="text" id="inline-hafalan-text-${idx}" value="${hasHafalan ? `${hafalanSurahNo}. ${escapeHtmlAttr(getSurahByNo(hafalanSurahNo).name)} (${hafalanMaxAyat} Ayat)` : ''}" placeholder="Ketik / pilih Juz 30..." onfocus="openSurahCombobox(this, ${idx}, 'juz30')" oninput="filterSurahCombobox(this, ${idx}, 'juz30')" onblur="blurSurahCombobox(this, ${idx}, 'juz30')" onkeydown="handleSurahComboboxKey(event, ${idx}, 'juz30')" autocomplete="off" class="app-input w-full h-8 pl-2 pr-6 text-xs font-medium cursor-pointer">
+                                        <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]">▾</span>
+                                    </div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="text-[10px] font-semibold text-slate-500">Ayat:</span>
                                         <input type="number" min="1" max="${hafalanMaxAyat}" id="inline-hafalan-ayat-${idx}" value="${hafalanAyat}" ${hasHafalan ? '' : 'disabled'} placeholder="-" oninput="onInlineRowDirty(${idx})" onkeydown="handleInlineKeyDown(event, '${safeNipd}', ${idx})" class="app-input w-14 h-6 px-1.5 disabled:bg-slate-100 disabled:text-slate-400 text-[11px] font-semibold">
