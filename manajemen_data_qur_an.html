@@ -511,118 +511,124 @@
         class="fixed top-4 right-4 sm:bottom-5 sm:top-auto sm:right-5 z-50 flex flex-col gap-2 max-w-[90vw] sm:max-w-sm">
     </div>
 
-    <!-- ==================== HALAMAN LOGIN UTAMA (STATIS, CENTER & RESPONSIF) ==================== -->
+    <!-- ==================== HALAMAN LOGIN UTAMA (SPLIT CARD ALA REFERENSI, STATIS & CENTER) ==================== -->
     <div id="login-screen"
-        class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-gradient-to-br from-[#0c3966] via-[#104982] to-[#1d6bb8] p-3 sm:p-6 relative">
-        <!-- Ornamen Ambient Lembut (Desktop) -->
-        <div class="pointer-events-none hidden sm:block fixed inset-0 overflow-hidden">
-            <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-300/20 blur-3xl"></div>
-            <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-blue-300/15 blur-3xl"></div>
-            <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-cyan-300/15 blur-3xl"></div>
-        </div>
+        class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-[#eef2f6] p-3 sm:p-6 relative">
+        <div
+            class="modal-panel w-full max-w-[880px] rounded-3xl bg-gradient-to-br from-[#0d4a8a] via-[#135ba6] to-[#1b6fc7] shadow-2xl shadow-[#104982]/25 overflow-hidden relative">
+            <!-- Ornamen Bola & Lengkungan Biru Halus di dalam Kartu -->
+            <div class="pointer-events-none absolute inset-0 overflow-hidden">
+                <div class="absolute -top-20 -left-16 w-72 h-72 rounded-full bg-white/[0.06]"></div>
+                <div class="absolute -bottom-24 left-10 w-64 h-64 rounded-full bg-gradient-to-tr from-[#0a3c73] to-[#2e86de]/60 opacity-80"></div>
+                <div class="hidden md:block absolute -top-24 right-24 w-80 h-80 rounded-full bg-white/[0.04]"></div>
+                <div class="hidden md:block absolute -bottom-16 -right-12 w-56 h-56 rounded-full bg-[#09386b]/55"></div>
+            </div>
 
-        <div class="w-full max-w-[420px] flex flex-col items-center relative z-10">
-            <!-- Credit Aplikasi di Atas -->
-            <p class="text-[11px] sm:text-xs font-semibold text-blue-100/85 tracking-wide text-center mb-2.5">
-                Application By Rendi Yosan, A.Md.
-            </p>
-
-            <div
-                class="modal-panel bg-white rounded-2xl w-full shadow-2xl shadow-slate-950/30 border border-white/70 overflow-hidden">
-                <div class="h-1.5 w-full bg-gradient-to-r from-[#104982] via-[#2563eb] to-[#38bdf8]"></div>
-                <div class="p-5 sm:p-7 space-y-4">
-                    <div class="text-center space-y-2">
-                        <div
-                            class="animate-float-slow inline-flex items-center justify-center mx-auto">
-                            <svg class="h-16 w-auto" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
+            <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 items-stretch">
+                <!-- Panel Kiri: Welcome & Identitas Aplikasi -->
+                <div class="md:col-span-6 px-5 pt-4 pb-2 md:p-9 flex flex-col justify-between text-white">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="animate-float-slow inline-flex items-center">
+                            <svg class="h-10 sm:h-12 w-auto" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
                                 <use href="#smk-assalaam-logo"></use>
                             </svg>
                         </div>
-                        <div>
-                            <span
-                                class="inline-block px-3 py-0.5 rounded-full bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5] text-[10px] font-bold tracking-wider uppercase mb-1">
-                                SMK ASSALAAM
-                            </span>
-                            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-snug">
-                                DATA CAPAIAN MAPEL AL QURAN
-                            </h1>
-                            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Silakan masuk menggunakan akun Super
-                                User atau Guru Pembimbing</p>
-                        </div>
-                    </div>
-
-                    <!-- Sapaan Arab Elegan di atas Input Username -->
-                    <div
-                        class="relative py-2 px-3.5 rounded-xl bg-[#eff5fc] border border-[#d2e2f4] text-center overflow-hidden">
-                        <div class="flex items-center justify-center gap-2 mb-0.5">
-                            <span class="h-px w-8 bg-gradient-to-r from-transparent to-[#104982]/45"></span>
-                            <span class="w-1.5 h-1.5 rotate-45 bg-[#104982]/80 rounded-[1px]"></span>
-                            <span class="h-px w-8 bg-gradient-to-l from-transparent to-[#104982]/45"></span>
-                        </div>
-                        <p dir="rtl" lang="ar"
-                            class="font-arabic text-[15px] sm:text-[17px] font-bold text-[#104982] select-none">
-                            أَهْلًا وَسَهْلًا بِكُمْ فِي تَطْبِيقِ تَقْيِيمِ الْقُرْآنِ الْكَرِيمِ
+                        <p class="text-[10px] sm:text-[11px] font-semibold text-blue-100/85 tracking-wide text-right">
+                            Application By Rendi Yosan, A.Md.
                         </p>
-                        <div class="flex items-center justify-center gap-2 mt-0.5">
-                            <span class="h-px w-10 bg-gradient-to-r from-transparent to-[#104982]/35"></span>
-                            <span class="w-1 h-1 rounded-full bg-[#104982]/60"></span>
-                            <span class="h-px w-10 bg-gradient-to-l from-transparent to-[#104982]/35"></span>
-                        </div>
                     </div>
 
-                    <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
-                        <!-- Input Username dengan Icon Mata -->
+                    <div class="my-3 md:my-auto space-y-1.5 md:space-y-2.5">
+                        <h1 class="text-2xl sm:text-3xl md:text-[34px] font-extrabold tracking-tight uppercase leading-none">
+                            WELCOME
+                        </h1>
+                        <p class="text-xs sm:text-sm font-bold text-blue-100 tracking-wide uppercase">
+                            DATA CAPAIAN MAPEL AL QURAN
+                        </p>
+                        <p class="hidden sm:block text-xs text-blue-100/80 leading-relaxed max-w-sm">
+                            SMK Assalaam — Sistem Monitoring Capaian Pembelajaran Al-Qur'an, Jilid 1–5, dan Hafalan Juz 30 secara real-time.
+                        </p>
+                    </div>
+
+                    <div class="hidden md:flex items-center gap-2 text-[11px] font-semibold text-blue-100/80">
+                        <span class="w-2 h-2 rounded-full bg-sky-300"></span>
+                        <span>SMK ASSALAAM • PORTAL PEMBIMBING &amp; ADMIN</span>
+                    </div>
+                </div>
+
+                <!-- Panel Kanan: Kartu Putih Sign In -->
+                <div class="md:col-span-6 p-3.5 sm:p-5 md:p-7 flex items-center">
+                    <div class="bg-white rounded-2xl w-full p-5 sm:p-6 shadow-xl shadow-slate-950/20 space-y-3.5">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                                    <i data-lucide="user" class="w-4 h-4"></i>
-                                </span>
-                                <input type="text" required id="login-username" autocomplete="username"
-                                    autocapitalize="none" autocorrect="off" spellcheck="false"
-                                    placeholder="Masukkan username..."
-                                    class="app-input w-full pl-10 pr-11 py-2.5 text-sm">
-                                <button type="button" onclick="toggleInputVisibility('login-username', 'eye-username')"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-sky-600 transition cursor-pointer"
-                                    title="Lihat / Sembunyikan Username">
-                                    <i id="eye-username" data-lucide="eye" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-[#104982] tracking-tight">Sign in</h2>
+                            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                                Silakan masuk menggunakan akun Super User atau Guru Pembimbing
+                            </p>
                         </div>
 
-                        <!-- Input Password dengan Icon Mata -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                                    <i data-lucide="lock" class="w-4 h-4"></i>
-                                </span>
-                                <input type="password" required id="login-password" autocomplete="current-password"
-                                    autocapitalize="none" autocorrect="off" spellcheck="false"
-                                    placeholder="Masukkan password..."
-                                    class="app-input w-full pl-10 pr-11 py-2.5 text-sm">
-                                <button type="button" onclick="toggleInputVisibility('login-password', 'eye-password')"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-sky-600 transition cursor-pointer"
-                                    title="Lihat / Sembunyikan Password">
-                                    <i id="eye-password" data-lucide="eye" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                        <!-- Sapaan Arab Elegan di atas Input Username -->
+                        <div
+                            class="relative py-1.5 px-3 rounded-xl bg-[#eff5fc] border border-[#d2e2f4] text-center overflow-hidden">
+                            <p dir="rtl" lang="ar"
+                                class="font-arabic text-[14px] sm:text-[16px] font-bold text-[#104982] select-none">
+                                أَهْلًا وَسَهْلًا بِكُمْ فِي تَطْبِيقِ تَقْيِيمِ الْقُرْآنِ الْكَرِيمِ
+                            </p>
                         </div>
 
-                        <button type="submit"
-                            class="w-full py-2.5 rounded-full text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] active:scale-[0.99] shadow-md shadow-[#104982]/25 transition cursor-pointer flex items-center justify-center gap-2">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            <span>Masuk ke Aplikasi</span>
-                        </button>
-                    </form>
+                        <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                            <!-- Input Username dengan Icon Mata -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                        <i data-lucide="user" class="w-4 h-4"></i>
+                                    </span>
+                                    <input type="text" required id="login-username" autocomplete="username"
+                                        autocapitalize="none" autocorrect="off" spellcheck="false"
+                                        placeholder="Masukkan username..."
+                                        class="app-input w-full pl-10 pr-11 py-2.5 text-sm">
+                                    <button type="button" onclick="toggleInputVisibility('login-username', 'eye-username')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#104982] transition cursor-pointer"
+                                        title="Lihat / Sembunyikan Username">
+                                        <i id="eye-username" data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
 
-                    <!-- Refresh Cloud Ringkas -->
-                    <div class="pt-2 border-t border-slate-200/80 text-center">
-                        <button type="button" onclick="pullFromOnlineSpreadsheet(false)"
-                            class="inline-flex items-center gap-1.5 text-[11px] text-[#104982] hover:text-[#0d3c6b] hover:underline font-semibold cursor-pointer">
-                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                            <span>Refresh Cloud</span>
-                        </button>
+                            <!-- Input Password dengan Icon Mata -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                        <i data-lucide="lock" class="w-4 h-4"></i>
+                                    </span>
+                                    <input type="password" required id="login-password" autocomplete="current-password"
+                                        autocapitalize="none" autocorrect="off" spellcheck="false"
+                                        placeholder="Masukkan password..."
+                                        class="app-input w-full pl-10 pr-11 py-2.5 text-sm">
+                                    <button type="button" onclick="toggleInputVisibility('login-password', 'eye-password')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#104982] transition cursor-pointer"
+                                        title="Lihat / Sembunyikan Password">
+                                        <i id="eye-password" data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] active:scale-[0.99] shadow-md shadow-[#104982]/25 transition cursor-pointer flex items-center justify-center gap-2">
+                                <i data-lucide="log-in" class="w-4 h-4"></i>
+                                <span>Sign in</span>
+                            </button>
+                        </form>
+
+                        <!-- Refresh Cloud Ringkas -->
+                        <div class="pt-2 border-t border-slate-200/80 text-center">
+                            <button type="button" onclick="pullFromOnlineSpreadsheet(false)"
+                                class="inline-flex items-center gap-1.5 text-[11px] text-[#104982] hover:text-[#0d3c6b] hover:underline font-semibold cursor-pointer">
+                                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                <span>Refresh Cloud</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
