@@ -4509,7 +4509,160 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const box = document.getElementById('shared-surah-combobox');
             if (box) box.classList.add('hidden');
             activeSurahCombo = null;
+            activeCustomSelect = null;
         }
+
+        let activeCustomSelect = null;
+
+        function getCustomSelectDisplayText(selectEl) {
+            if (!selectEl) return '';
+            const opt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+            return opt ? opt.textContent.trim() : '';
+        }
+
+        function syncCustomSelectButton(selectEl) {
+            if (!selectEl || !selectEl._customBtn) return;
+            const labelEl = selectEl._customBtn.querySelector('[data-custom-select-label]');
+            if (labelEl) {
+                labelEl.textContent = getCustomSelectDisplayText(selectEl);
+            }
+        }
+
+        function renderCustomSelectOptions(selectEl, query = '') {
+            const box = document.getElementById('shared-surah-combobox');
+            if (!box || !selectEl) return;
+            const opts = Array.from(selectEl.options);
+            const showSearch = opts.length > 8;
+            const q = normalizeMatchText(query);
+            const filtered = !q
+                ? opts
+                : opts.filter(o => normalizeMatchText(o.textContent).includes(q) || normalizeMatchText(o.value).includes(q));
+
+            let html = '';
+            if (showSearch) {
+                html += `
+                    <div class="sticky top-0 bg-white pb-1 mb-1 border-b border-[#e2e8f0] z-10">
+                        <input type="text" id="custom-select-search-input" value="${escapeHtmlAttr(query)}"
+                            placeholder="Ketik untuk mencari..."
+                            oninput="onCustomSelectSearchInput(this.value)"
+                            onkeydown="if(event.key==='Escape'){closeSurahCombobox();}"
+                            class="app-input w-full h-7 px-2 text-xs">
+                    </div>
+                `;
+            }
+
+            if (filtered.length === 0) {
+                html += `<div class="px-3 py-2 text-center text-slate-400">Tidak ditemukan</div>`;
+            } else {
+                html += filtered.map((o) => {
+                    const isSel = o.value === selectEl.value;
+                    const safeVal = escapeHtmlAttr(o.value);
+                    return `<button type="button" data-opt-val="${safeVal}" onmousedown="event.preventDefault(); selectCustomDropdownOption(this.dataset.optVal)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#e8f1fb] flex items-center justify-between gap-2 transition cursor-pointer ${isSel ? 'bg-[#e8f1fb] font-bold text-[#104982]' : 'text-slate-800'}"><span class="truncate">${escapeHtmlAttr(o.textContent.trim())}</span></button>`;
+                }).join('');
+            }
+            box.innerHTML = html;
+        }
+
+        function onCustomSelectSearchInput(val) {
+            if (!activeCustomSelect) return;
+            renderCustomSelectOptions(activeCustomSelect, val);
+            const inp = document.getElementById('custom-select-search-input');
+            if (inp) {
+                inp.focus();
+                const len = inp.value.length;
+                inp.setSelectionRange(len, len);
+            }
+        }
+
+        function openCustomSelectDropdown(selectEl, btnEl) {
+            if (!selectEl || selectEl.disabled) return;
+            if (activeCustomSelect === selectEl) {
+                closeSurahCombobox();
+                return;
+            }
+            activeSurahCombo = null;
+            activeCustomSelect = selectEl;
+            const box = document.getElementById('shared-surah-combobox');
+            if (!box) return;
+            renderCustomSelectOptions(selectEl, '');
+            positionSurahCombobox(btnEl);
+            box.classList.remove('hidden');
+            const inp = document.getElementById('custom-select-search-input');
+            if (inp) setTimeout(() => inp.focus(), 0);
+        }
+
+        function selectCustomDropdownOption(val) {
+            if (!activeCustomSelect) return;
+            const sel = activeCustomSelect;
+            sel.value = val;
+            syncCustomSelectButton(sel);
+            closeSurahCombobox();
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        function upgradeSingleSelect(selectEl) {
+            if (!selectEl || selectEl.dataset.customUpgraded === '1') {
+                if (selectEl && selectEl._customBtn) syncCustomSelectButton(selectEl);
+                return;
+            }
+            selectEl.dataset.customUpgraded = '1';
+            const rawCls = (selectEl.className || '')
+                .replace(/\bcursor-pointer\b/g, '')
+                .replace(/\bappearance-none\b/g, '')
+                .trim();
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-custom-select-btn', '1');
+            btn.className = `${rawCls} inline-flex items-center justify-between gap-1.5 text-left cursor-pointer`;
+            btn.innerHTML = `<span data-custom-select-label class="truncate flex-1"></span><span class="text-slate-400 text-[10px] shrink-0">▾</span>`;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openCustomSelectDropdown(selectEl, btn);
+            });
+
+            selectEl.classList.add('hidden');
+            selectEl.parentNode.insertBefore(btn, selectEl.nextSibling);
+            selectEl._customBtn = btn;
+            syncCustomSelectButton(selectEl);
+        }
+
+        function upgradeAllSelectsToCustomDropdown() {
+            document.querySelectorAll('select').forEach(upgradeSingleSelect);
+        }
+
+        (function initCustomSelectAutoSync() {
+            const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            if (desc && desc.get && desc.set) {
+                Object.defineProperty(HTMLSelectElement.prototype, 'value', {
+                    configurable: true,
+                    get: function () { return desc.get.call(this); },
+                    set: function (v) {
+                        desc.set.call(this, v);
+                        if (this._customBtn) syncCustomSelectButton(this);
+                    }
+                });
+            }
+            let queued = false;
+            const obs = new MutationObserver(() => {
+                if (queued) return;
+                queued = true;
+                queueMicrotask(() => {
+                    queued = false;
+                    upgradeAllSelectsToCustomDropdown();
+                });
+            });
+            if (document.body) {
+                obs.observe(document.body, { childList: true, subtree: true });
+            }
+            document.addEventListener('click', (e) => {
+                const box = document.getElementById('shared-surah-combobox');
+                if (!box || box.classList.contains('hidden')) return;
+                if (box.contains(e.target)) return;
+                if (e.target.closest && e.target.closest('[data-custom-select-btn]')) return;
+                if (activeCustomSelect) closeSurahCombobox();
+            });
+        })();
 
         function onInlineSurahChange(idx, markDirty = true) {
             const surahNo = Number(document.getElementById(`inline-surah-${idx}`)?.value) || 1;
@@ -6480,6 +6633,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         window.addEventListener('DOMContentLoaded', async () => {
             initCalendarAndTA();
             initSurahDropdown();
+            upgradeAllSelectsToCustomDropdown();
             const isTabOwner = await verifyNotDuplicatedTab();
             if (isTabOwner && getCurrentUser()) {
                 // Langsung tampilkan aplikasi saat refresh tanpa menunggu fetch Cloud agar tidak sempat berkedip ke halaman login
