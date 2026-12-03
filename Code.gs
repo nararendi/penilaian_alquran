@@ -14,25 +14,24 @@
 
 var JSON_CHUNK_SIZE = 40000;
 
-var SURAH_NAMES = [
-  "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am",
-  "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim",
-  "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya'",
-  "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml",
-  "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'",
-  "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat",
-  "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad",
-  "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar",
-  "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hasyr", "Al-Mumtahanah",
-  "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim",
-  "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil",
-  "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at",
-  "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj",
-  "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail",
-  "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah",
-  "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr", "Al-Humazah",
-  "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr",
-  "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"
+// Daftar Surah Capaian Al-Qur'an (No. 1–6)
+var CAPAIAN_SURAH_NAMES = {
+  1: "Al-Fatihah",
+  2: "Al-Baqarah",
+  3: "Ali 'Imran",
+  4: "An-Nisa'",
+  5: "Al-Ma'idah",
+  6: "Al-An'am"
+};
+
+// Daftar Surah Hafalan Juz 30 / Juz 'Amma (Urutan 1–37, ID internal 78–114)
+var JUZ_30_SURAH_NAMES = [
+  "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin",
+  "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr",
+  "Al-Balad", "Asy-Syams", "Al-Lail", "Ad-Duha", "Asy-Syarh", "At-Tin",
+  "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah",
+  "At-Takasur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un",
+  "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"
 ];
 
 function doGet(e) {
@@ -261,15 +260,16 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
   capaianData.forEach(function(c) {
     var st = siswaMap[String(c.nipd)] || {};
     var isQuran = c.media === "Al-Qur'an";
-    var surahIdx = Number(c.surahNo || 1) - 1;
-    var surahName = SURAH_NAMES[surahIdx] || ('Surah No. ' + (c.surahNo || 1));
+    var surahNo = Number(c.surahNo || 1);
+    var surahName = CAPAIAN_SURAH_NAMES[surahNo] || ('Surah No. ' + surahNo);
     var capaianLabel = isQuran
-      ? ((c.surahNo || 1) + '. ' + surahName)
+      ? (surahNo + '. ' + surahName)
       : ('Hal. ' + (c.jilidPage || 1) + (c.jilidNote ? ' (' + c.jilidNote + ')' : ''));
     var hafNo = Number(c.hafalanSurahNo || 0);
     var hafOrderNo = hafNo >= 78 ? (hafNo - 77) : hafNo;
+    var hafName = JUZ_30_SURAH_NAMES[hafOrderNo - 1] || ('Surah ' + hafOrderNo);
     var hafLabel = hafNo >= 78
-      ? (hafOrderNo + '. ' + (SURAH_NAMES[hafNo - 1] || ('Surah ' + hafNo)) + ' : Ayat ' + Number(c.hafalanAyat || 1))
+      ? (hafOrderNo + '. ' + hafName + ' : Ayat ' + Number(c.hafalanAyat || 1))
       : '-';
     var recordLabel = c.recordColor === 'merah' ? 'Mengulang (Merah)' : 'Lanjut (Hijau)';
 
