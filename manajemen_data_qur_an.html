@@ -1290,7 +1290,7 @@
                                     <th class="py-2.5 px-2 min-w-[205px]">Isian Capaian</th>
                                     <th class="py-2.5 px-2 min-w-[185px]">Hafalan (Juz 30)</th>
                                     <th class="py-2.5 px-2 min-w-[145px] w-[145px]">Record *</th>
-                                    <th class="py-2.5 px-2.5 text-right min-w-[105px] w-[105px]">Aksi</th>
+                                    <th class="py-2.5 px-2.5 text-right min-w-[92px] w-[92px]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="capaian-table-body" class="divide-y divide-[#e6ecf2] text-xs">
@@ -4589,17 +4589,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 </div>
                             </td>
                             <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1">
-                                    <button type="button" id="inline-save-btn-${idx}" onclick="saveInlineSetoran('${safeNipd}', ${idx})" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold ${cap ? 'bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5]' : 'bg-[#104982] text-white hover:bg-[#0d3c6b] shadow-xs'} transition cursor-pointer" title="Simpan Capaian Siswa Ini">
-                                        ${ICON_SVG_SAVE}
-                                        <span>Simpan</span>
-                                    </button>
-                                    ${cap ? `
-                                        <button type="button" onclick="deleteCapaian(${cap.id})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Data Capaian">
-                                            ${ICON_SVG_TRASH}
-                                        </button>
-                                    ` : ''}
-                                </div>
+                                <button type="button" id="inline-save-btn-${idx}" onclick="saveInlineSetoran('${safeNipd}', ${idx})" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold ${cap ? 'bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5]' : 'bg-[#104982] text-white hover:bg-[#0d3c6b] shadow-xs'} transition cursor-pointer" title="Simpan Capaian Siswa Ini">
+                                    ${ICON_SVG_SAVE}
+                                    <span>Simpan</span>
+                                </button>
                             </td>
                         </tr>
                     `;
