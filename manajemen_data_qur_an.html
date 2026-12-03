@@ -1374,20 +1374,19 @@
                         <div>
                             <h2 class="text-base sm:text-lg font-bold text-slate-900">Rekapan Capaian Al-Qur'an (<span
                                     class="active-ta-text"></span>)</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Lihat rekapitulasi per kelas maupun riwayat
-                                perkembangan per siswa sesuai rentang waktu.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Pilih tab Rekapan Jumlah Capaian per kelas atau Rekapan Nilai &amp; detail per siswa.</p>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
-                            <!-- Mode Switcher -->
+                            <!-- Mode Switcher: 2 Tab Rekapan -->
                             <div class="inline-flex p-1 rounded-lg bg-[#e8eff6] border border-[#d0dde9]">
                                 <button type="button" id="rekap-mode-btn-kelas" onclick="switchRekapMode('kelas')"
                                     class="px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#104982] shadow-xs">
-                                    Rekap Per Kelas
+                                    Rekapan Jumlah Capaian
                                 </button>
-                                <button type="button" id="rekap-mode-btn-siswa" onclick="switchRekapMode('siswa')"
+                                <button type="button" id="rekap-mode-btn-nilai" onclick="switchRekapMode('nilai')"
                                     class="px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
-                                    Rekap / Siswa (Perkembangan)
+                                    Rekapan Nilai
                                 </button>
                             </div>
 
@@ -1405,10 +1404,10 @@
                         </div>
                     </div>
 
-                    <!-- Filter Bar Khusus Mode Per Kelas -->
+                    <!-- Filter Bar Khusus Tab 1: Rekapan Jumlah Capaian -->
                     <div id="rekap-filter-kelas-bar"
                         class="px-4 py-2.5 sm:px-5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs text-slate-600">Pilih bulan laporan untuk rekap per kelas:</span>
+                        <span class="text-xs text-slate-600">Pilih bulan laporan untuk rekapan jumlah capaian per kelas:</span>
                         <div class="app-input flex items-center gap-2 px-3 py-1.5">
                             <i data-lucide="calendar" class="w-4 h-4 text-[#104982]"></i>
                             <select id="rekap-bulan-select" onchange="renderRekapanTable()"
@@ -1416,70 +1415,9 @@
                             </select>
                         </div>
                     </div>
-
-                    <!-- Filter Bar Khusus Mode Per Siswa (Rentang Waktu + Kelas + Siswa) -->
-                    <div id="rekap-filter-siswa-bar"
-                        class="hidden px-4 py-3 sm:px-5 bg-[#f3f6fa] border-t border-[#e2e8f0] space-y-2.5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Preset Rentang
-                                    Waktu</label>
-                                <select id="rekap-range-preset" onchange="applyRekapRangePreset()"
-                                    class="app-input w-full h-9 px-2.5 text-xs font-semibold">
-                                    <option value="ALL">Semua Waktu (TA Aktif)</option>
-                                    <option value="7D">7 Hari Terakhir</option>
-                                    <option value="30D" selected>30 Hari Terakhir</option>
-                                    <option value="MONTH">Bulan Ini</option>
-                                    <option value="SEMESTER">6 Bulan Terakhir</option>
-                                    <option value="CUSTOM">Pilih Tanggal Sendiri</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
-                                <input type="date" id="rekap-start-date" onchange="onManualRekapDateChange()"
-                                    class="app-input w-full h-9 px-2.5 text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai
-                                    Tanggal</label>
-                                <input type="date" id="rekap-end-date" onchange="onManualRekapDateChange()"
-                                    class="app-input w-full h-9 px-2.5 text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Kelas</label>
-                                <select id="rekap-siswa-class"
-                                    onchange="syncRekapStudentDropdown(); renderRekapanSiswaView();"
-                                    class="app-input w-full h-9 px-2.5 text-xs">
-                                    <option value="ALL">Semua Kelas</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Siswa
-                                    (Opsional)</label>
-                                <select id="rekap-siswa-select" onchange="renderRekapanSiswaView()"
-                                    class="app-input w-full h-9 px-2.5 text-xs">
-                                    <option value="ALL">Semua Siswa</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="relative flex-1 max-w-md">
-                                <i data-lucide="search"
-                                    class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="rekap-siswa-search" oninput="onSearchInput('rekapSiswa')"
-                                    placeholder="Cari NIPD atau nama siswa..."
-                                    class="app-input w-full h-8 pl-9 pr-3 text-xs">
-                            </div>
-                            <span id="rekap-range-summary"
-                                class="text-[11px] font-semibold text-[#104982] bg-[#e8f1fb] border border-[#cfe0f5] px-3 py-1 rounded-full self-start sm:self-auto">
-                                Rentang: Semua Waktu
-                            </span>
-                        </div>
-                    </div>
                 </div>
 
-                <!-- Konten Mode 1: Rekap Per Kelas -->
+                <!-- Tab 1: Rekapan Jumlah Capaian -->
                 <div id="rekap-kelas-container" class="space-y-4">
                     <div class="print-card app-surface-card overflow-hidden">
                         <div
@@ -1528,6 +1466,54 @@
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Tab 2: Rekapan Nilai & Detail Per Siswa -->
+                <div id="rekap-nilai-container" class="hidden space-y-4">
+                    <!-- Kartu Detail Timeline Per Siswa (Muncul saat tombol Detail diklik) -->
+                    <div id="rekap-single-student-card" class="hidden print-card app-surface-card overflow-hidden">
+                        <div
+                            class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 id="rekap-single-name" class="text-sm sm:text-base font-bold">Nama Siswa</h3>
+                                <p id="rekap-single-meta" class="text-xs text-sky-200">NIPD • Kelas • TA</p>
+                            </div>
+                            <button type="button" onclick="closeRekapNilaiDetail()"
+                                class="no-print px-3 py-1.5 rounded-md bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+                                Tutup Detail
+                            </button>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+                            <div id="rekap-single-note-box" class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center gap-2">
+                                <span class="text-xs font-bold text-[#104982] shrink-0">Catatan Guru:</span>
+                                <input type="text" id="rekap-single-teacher-note" placeholder="Tulis catatan perkembangan / penilaian siswa..."
+                                    class="no-print app-input flex-1 h-8 px-2.5 text-xs">
+                                <span id="rekap-single-teacher-note-print" class="print-only-inline text-xs text-slate-800">-</span>
+                                <button type="button" id="rekap-single-note-save-btn" onclick="saveSingleStudentTeacherNote()"
+                                    class="no-print px-3 h-8 rounded-lg text-xs font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] transition cursor-pointer shrink-0">
+                                    Simpan Catatan
+                                </button>
+                            </div>
+                            <div class="print-card overflow-x-auto border border-[#e2e8f0] rounded-lg">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="app-table-head text-[11px] font-bold uppercase">
+                                            <th class="py-2.5 px-3">No</th>
+                                            <th class="py-2.5 px-3">Tanggal Setoran</th>
+                                            <th class="py-2.5 px-3">Media</th>
+                                            <th class="py-2.5 px-3">Capaian (Halaman / Surah &amp; Ayat)</th>
+                                            <th class="py-2.5 px-3 text-center">Nilai</th>
+                                            <th class="py-2.5 px-3">Hafalan (Juz 30)</th>
+                                            <th class="py-2.5 px-3">Pembimbing</th>
+                                            <th class="py-2.5 px-3">Status Record</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rekap-single-timeline-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Daftar Nilai & Catatan Guru Per Kelas -->
                     <div class="print-card app-surface-card overflow-hidden">
@@ -1553,7 +1539,8 @@
                                         <th class="py-2.5 px-3">Kelas</th>
                                         <th class="py-2.5 px-3">Media &amp; Capaian</th>
                                         <th class="py-2.5 px-3 text-center w-20">Nilai</th>
-                                        <th class="py-2.5 px-3 min-w-[230px]">Catatan Guru</th>
+                                        <th class="py-2.5 px-3 min-w-[220px]">Catatan Guru</th>
+                                        <th class="no-print py-2.5 px-3 text-right w-20">Detail</th>
                                     </tr>
                                 </thead>
                                 <tbody id="rekap-kelas-nilai-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
@@ -1562,92 +1549,7 @@
                         <div
                             class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span id="rekap-kelas-nilai-info">Menampilkan 0 siswa</span>
-                            <span>Catatan guru otomatis tersinkron ke Rekap Per Siswa &amp; Cloud</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Konten Mode 2: Rekap Perkembangan / Siswa -->
-                <div id="rekap-siswa-container" class="hidden space-y-4">
-                    <!-- Kartu Timeline Khusus Saat Memilih 1 Siswa -->
-                    <div id="rekap-single-student-card" class="hidden print-card app-surface-card overflow-hidden">
-                        <div
-                            class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 id="rekap-single-name" class="text-sm sm:text-base font-bold">Nama Siswa</h3>
-                                <p id="rekap-single-meta" class="text-xs text-sky-200">NIPD • Kelas • Rentang Waktu
-                                </p>
-                            </div>
-                            <button type="button" onclick="resetSingleStudentSelection()"
-                                class="no-print px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
-                                Tampilkan Semua Siswa
-                            </button>
-                        </div>
-                        <div class="p-4 space-y-3">
-                            <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-                            <div id="rekap-single-note-box" class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center gap-2">
-                                <span class="text-xs font-bold text-[#104982] shrink-0">Catatan Guru:</span>
-                                <input type="text" id="rekap-single-teacher-note" placeholder="Tulis catatan perkembangan / penilaian siswa..."
-                                    class="no-print app-input flex-1 h-8 px-2.5 text-xs">
-                                <span id="rekap-single-teacher-note-print" class="print-only-inline text-xs text-slate-800">-</span>
-                                <button type="button" id="rekap-single-note-save-btn" onclick="saveSingleStudentTeacherNote()"
-                                    class="no-print px-3 h-8 rounded-lg text-xs font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] transition cursor-pointer shrink-0">
-                                    Simpan Catatan
-                                </button>
-                            </div>
-                            <div class="print-card overflow-x-auto border border-[#e2e8f0] rounded-lg">
-                                <table class="w-full text-left border-collapse text-xs">
-                                    <thead>
-                                        <tr class="app-table-head text-[11px] font-bold uppercase">
-                                            <th class="py-2.5 px-3">No</th>
-                                            <th class="py-2.5 px-3">Tanggal Setoran</th>
-                                            <th class="py-2.5 px-3">Media</th>
-                                            <th class="py-2.5 px-3">Capaian (Halaman / Surah & Ayat)</th>
-                                            <th class="py-2.5 px-3 text-center">Nilai</th>
-                                            <th class="py-2.5 px-3">Hafalan (Juz 30)</th>
-                                            <th class="py-2.5 px-3">Pembimbing</th>
-                                            <th class="py-2.5 px-3">Status Record</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="rekap-single-timeline-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tabel Rekap Perkembangan Semua Siswa -->
-                    <div class="print-card app-surface-card overflow-hidden">
-                        <div
-                            class="print-section-title print-bg-emerald bg-[#104982] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
-                            REKAP PERKEMBANGAN CAPAIAN PER SISWA — <span id="rekap-siswa-banner-range">SEMUA
-                                WAKTU</span>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs">
-                                <thead>
-                                    <tr class="app-table-head font-bold uppercase text-[11px]">
-                                        <th class="py-2.5 px-3 w-10">No</th>
-                                        <th class="py-2.5 px-3">NIPD, Siswa & Kelas</th>
-                                        <th class="py-2.5 px-3 text-center">Jml Setoran</th>
-                                        <th class="py-2.5 px-3">Capaian Awal (Rentang)</th>
-                                        <th class="py-2.5 px-3">Capaian Akhir (Rentang)</th>
-                                        <th class="py-2.5 px-3 text-center w-16">Nilai</th>
-                                        <th class="py-2.5 px-3 min-w-[210px]">Catatan Guru</th>
-                                        <th class="py-2.5 px-3">Perkembangan</th>
-                                        <th class="py-2.5 px-3">Riwayat dari Waktu ke Waktu</th>
-                                        <th class="no-print py-2.5 px-3 text-right">Detail</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="rekap-siswa-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
-                            </table>
-                        </div>
-                        <div id="rekap-siswa-pagination-bar"
-                            class="no-print px-4 py-2.5 bg-[#ffffff] border-t border-[#e6ecf2] flex flex-wrap items-center justify-between gap-2 text-xs">
-                        </div>
-                        <div
-                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                            <span id="rekap-siswa-info">Menampilkan 0 siswa</span>
-                            <span>Setiap input setoran otomatis tercatat ke riwayat perkembangan siswa</span>
+                            <span>Klik tombol <b>Detail</b> untuk melihat riwayat perkembangan per siswa</span>
                         </div>
                     </div>
                 </div>
@@ -3359,8 +3261,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (tabName === 'pembimbing') renderPembimbingTable();
             if (tabName === 'capaian') renderCapaianTable();
             if (tabName === 'rekapan') {
-                if (rekapMode === 'siswa') switchRekapMode('siswa');
-                else renderRekapanTable();
+                if (rekapMode === 'nilai') switchRekapMode('nilai');
+                else switchRekapMode('kelas');
             }
             if (tabName === 'setting') renderSettingsView();
         }
@@ -5774,14 +5676,15 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         function saveSingleStudentTeacherNote() {
-            const selectedNipd = document.getElementById('rekap-siswa-select')?.value || '';
-            if (!selectedNipd || selectedNipd === 'ALL') return;
+            const selectedNipd = activeRekapDetailNipd || '';
+            if (!selectedNipd) return;
             const inp = document.getElementById('rekap-single-teacher-note');
             const val = inp ? inp.value.trim() : '';
             saveTeacherNoteForStudent(selectedNipd, val);
             const sp = document.getElementById('rekap-single-teacher-note-print');
             if (sp) sp.textContent = val || '-';
-            renderRekapanSiswaView();
+            renderRekapKelasNilaiTable();
+            renderRekapSingleStudentCard(selectedNipd);
         }
 
         function isSameSetoranEntry(prev, next) {
@@ -5953,6 +5856,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         // 12. REKAPAN CAPAIAN (PER KELAS, PER SISWA & PRINT)
         // ==========================================
         let rekapMode = 'kelas';
+        let activeRekapDetailNipd = '';
         let rekapRangeInitialized = false;
 
         function getLevelFromClassName(className) {
@@ -5964,40 +5868,132 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         function switchRekapMode(mode) {
-            rekapMode = mode === 'siswa' ? 'siswa' : 'kelas';
+            rekapMode = mode === 'nilai' ? 'nilai' : 'kelas';
             const btnKelas = document.getElementById('rekap-mode-btn-kelas');
-            const btnSiswa = document.getElementById('rekap-mode-btn-siswa');
+            const btnNilai = document.getElementById('rekap-mode-btn-nilai');
             const filterKelasBar = document.getElementById('rekap-filter-kelas-bar');
-            const filterSiswaBar = document.getElementById('rekap-filter-siswa-bar');
             const kelasCont = document.getElementById('rekap-kelas-container');
-            const siswaCont = document.getElementById('rekap-siswa-container');
+            const nilaiCont = document.getElementById('rekap-nilai-container');
 
             const activeCls = 'px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-white text-[#104982] shadow-xs';
             const idleCls = 'px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
 
-            if (rekapMode === 'siswa') {
+            if (rekapMode === 'nilai') {
                 if (btnKelas) btnKelas.className = idleCls;
-                if (btnSiswa) btnSiswa.className = activeCls;
+                if (btnNilai) btnNilai.className = activeCls;
                 if (filterKelasBar) filterKelasBar.classList.add('hidden');
-                if (filterSiswaBar) filterSiswaBar.classList.remove('hidden');
                 if (kelasCont) kelasCont.classList.add('hidden');
-                if (siswaCont) siswaCont.classList.remove('hidden');
-
-                if (!rekapRangeInitialized) {
-                    rekapRangeInitialized = true;
-                    applyRekapRangePreset(false);
-                }
-                syncRekapStudentDropdown();
-                renderRekapanSiswaView();
+                if (nilaiCont) nilaiCont.classList.remove('hidden');
+                renderRekapKelasNilaiTable();
+                if (activeRekapDetailNipd) renderRekapSingleStudentCard(activeRekapDetailNipd);
             } else {
                 if (btnKelas) btnKelas.className = activeCls;
-                if (btnSiswa) btnSiswa.className = idleCls;
+                if (btnNilai) btnNilai.className = idleCls;
                 if (filterKelasBar) filterKelasBar.classList.remove('hidden');
-                if (filterSiswaBar) filterSiswaBar.classList.add('hidden');
                 if (kelasCont) kelasCont.classList.remove('hidden');
-                if (siswaCont) siswaCont.classList.add('hidden');
+                if (nilaiCont) nilaiCont.classList.add('hidden');
                 renderRekapanTable();
             }
+        }
+
+        function openRekapNilaiDetail(nipd) {
+            activeRekapDetailNipd = String(nipd || '');
+            if (!activeRekapDetailNipd) return;
+            renderRekapSingleStudentCard(activeRekapDetailNipd);
+            const card = document.getElementById('rekap-single-student-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeRekapNilaiDetail() {
+            activeRekapDetailNipd = '';
+            const card = document.getElementById('rekap-single-student-card');
+            if (card) card.classList.add('hidden');
+        }
+
+        function resetSingleStudentSelection() {
+            closeRekapNilaiDetail();
+        }
+
+        function renderRekapSingleStudentCard(nipd) {
+            const singleCard = document.getElementById('rekap-single-student-card');
+            if (!singleCard) return;
+            const st = getScopedMasterSiswa().find(s => String(s.nipd) === String(nipd));
+            if (!st) {
+                singleCard.classList.add('hidden');
+                return;
+            }
+            const cap = getScopedCapaianData().find(c => String(c.nipd) === String(st.nipd)) || null;
+            const entries = getNormalizedHistory(cap);
+            const progression = computeStudentProgressionSummary(entries);
+
+            document.getElementById('rekap-single-name').textContent = `${st.name} (${st.className})`;
+            document.getElementById('rekap-single-meta').textContent = `NIPD: ${st.nipd} • TA ${activeAcademicYear}`;
+
+            const firstTxt = entries.length > 0 ? `${entries[0].dateLabel}: ${formatCapaianText(entries[0])}` : '-';
+            const lastEntry = entries.length > 0 ? entries[entries.length - 1] : cap;
+            const lastTxt = entries.length > 0 ? `${entries[entries.length - 1].dateLabel}: ${formatCapaianText(entries[entries.length - 1])}` : '-';
+            const finalScore = computeCapaianNilai(lastEntry);
+            const scoreRuleHint = finalScore === null
+                ? 'Belum ada setoran'
+                : (lastEntry.media === "Al-Qur'an"
+                    ? (finalScore === 92 ? "Al-Qur'an (Tamat / > Al-Baqarah)" : "Al-Qur'an (≤ Al-Baqarah)")
+                    : ((Number(lastEntry.jilidPage) || 1) > 15 ? `${lastEntry.media} (Hal. > 15)` : `${lastEntry.media} (Hal. 1–15)`));
+            const teacherNoteVal = getTeacherNoteForStudent(st.nipd);
+
+            document.getElementById('rekap-single-summary').innerHTML = `
+                <div class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0]">
+                    <span class="text-[11px] text-slate-500 block">Capaian Awal</span>
+                    <span class="text-xs font-bold text-slate-800">${firstTxt}</span>
+                </div>
+                <div class="p-3 rounded-lg bg-[#eaf3fb] border border-[#b7d3ea]">
+                    <span class="text-[11px] text-[#104982] block">Capaian Akhir</span>
+                    <span class="text-xs font-bold text-slate-900">${lastTxt}</span>
+                </div>
+                <div class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                    <span class="text-[11px] text-emerald-700 block">Ringkasan Perkembangan</span>
+                    <span class="text-xs font-bold text-emerald-900">${progression.text}</span>
+                </div>
+                <div class="p-3 rounded-lg bg-[#e8f1fb] border border-[#cfe0f5] flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] text-[#104982] block">Nilai Capaian</span>
+                        <span class="text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
+                    </div>
+                    <span class="text-xl font-extrabold text-[#104982]">${finalScore !== null ? finalScore : '-'}</span>
+                </div>
+            `;
+
+            const singleNoteInp = document.getElementById('rekap-single-teacher-note');
+            const singleNotePrint = document.getElementById('rekap-single-teacher-note-print');
+            if (singleNoteInp) singleNoteInp.value = teacherNoteVal;
+            if (singleNotePrint) singleNotePrint.textContent = teacherNoteVal || '-';
+
+            const tlBody = document.getElementById('rekap-single-timeline-tbody');
+            if (entries.length === 0) {
+                tlBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada catatan setoran untuk siswa ini.</td></tr>`;
+            } else {
+                tlBody.innerHTML = entries.map((h, i) => {
+                    const rec = RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau;
+                    const rowNilai = computeCapaianNilai(h);
+                    return `
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
+                            <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${h.dateLabel}</td>
+                            <td class="py-2.5 px-3 font-semibold text-[#104982] whitespace-nowrap">${h.media}</td>
+                            <td class="py-2.5 px-3 text-slate-800">${formatCapaianText(h)}</td>
+                            <td class="py-2.5 px-3 text-center">${renderNilaiBadgeHtml(rowNilai)}</td>
+                            <td class="py-2.5 px-3 text-teal-700 font-medium">${formatHafalanText(h)}</td>
+                            <td class="py-2.5 px-3 text-slate-600">${h.teacher || '-'}</td>
+                            <td class="py-2.5 px-3 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${rec.pill}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${rec.dot}"></span>
+                                    ${rec.label}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            singleCard.classList.remove('hidden');
         }
 
         function applyRekapRangePreset(shouldRender = true) {
@@ -6353,22 +6349,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const userLabel = currentUser ? currentUser.fullName : '-';
             let didExpandForPrint = false;
 
-            if (rekapMode === 'siswa') {
-                const { rangeLabel, selectedNipd, rows } = getFilteredRekapSiswaRows();
-                if (subEl) {
-                    const targetLabel = (selectedNipd !== 'ALL' && rows.length === 1)
-                        ? `Rekapan Perkembangan Siswa: ${rows[0].student.name} (${rows[0].student.className})`
-                        : 'Rekapan Perkembangan Capaian Per Siswa';
-                    subEl.textContent = `${targetLabel} — Rentang: ${rangeLabel}`;
-                }
-                if (rows.length > (tablePaginationState.rekapSiswa.pageSize || rows.length)) {
-                    isPrintingRekap = true;
-                    didExpandForPrint = true;
-                    renderRekapanSiswaView();
-                }
+            if (rekapMode === 'nilai') {
+                const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
+                if (subEl) subEl.textContent = `Rekapan Nilai & Catatan Guru — ${classFilter === 'ALL' ? 'Semua Kelas' : classFilter}`;
             } else {
                 const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
-                if (subEl) subEl.textContent = `Rekapan Capaian Per Kelas — Periode ${bulan}`;
+                if (subEl) subEl.textContent = `Rekapan Jumlah Capaian Per Kelas — Periode ${bulan}`;
             }
 
             if (metaEl) {
@@ -6519,7 +6505,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 });
 
             if (filteredStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data siswa pada kelas yang dipilih.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data siswa pada kelas yang dipilih.</td></tr>`;
             } else {
                 tbody.innerHTML = filteredStudents.map((s, idx) => {
                     const rowNo = idx + 1;
@@ -6552,6 +6538,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 </div>
                                 <span id="rekap-kelas-note-print-${rowNo}" class="print-only-inline text-xs text-slate-700">${escapeHtmlAttr(noteVal) || '-'}</span>
                             </td>
+                            <td class="no-print py-2 px-3 text-right whitespace-nowrap">
+                                <button type="button" onclick="openRekapNilaiDetail('${safeNipd}')"
+                                    class="px-2.5 h-7 rounded-lg text-[11px] font-semibold bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5] transition cursor-pointer">
+                                    Detail
+                                </button>
+                            </td>
                         </tr>
                     `;
                 }).join('');
@@ -6564,36 +6556,40 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         function exportRekapanExcel() {
-            if (rekapMode === 'siswa') {
-                const { rows, rangeLabel } = getFilteredRekapSiswaRows();
-                const summaryRows = rows.map((item, i) => {
-                    const first = item.entries[0] || null;
-                    const last = item.entries.length > 0 ? item.entries[item.entries.length - 1] : null;
-                    const nilai = computeCapaianNilai(last || item.cap || null);
-                    const note = getTeacherNoteForStudent(item.student.nipd);
+            const scopedSiswa = getScopedMasterSiswa();
+            const scopedCapaian = getScopedCapaianData();
+            const capByNipd = new Map();
+            scopedCapaian.forEach(c => capByNipd.set(String(c.nipd), c));
+
+            if (rekapMode === 'nilai') {
+                const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
+                const targetStudents = scopedSiswa
+                    .filter(s => classFilter === 'ALL' || s.className === classFilter)
+                    .sort((a, b) => a.className.localeCompare(b.className) || a.name.localeCompare(b.name));
+
+                const studentNilaiRows = targetStudents.map((s, i) => {
+                    const cap = capByNipd.get(String(s.nipd)) || null;
+                    const nilai = computeCapaianNilai(cap);
                     return {
                         "NO": i + 1,
-                        "NIPD": item.student.nipd,
-                        "NAMA SISWA": item.student.name,
-                        "KELAS": item.student.className,
-                        "JML SETORAN": item.entries.length,
-                        "CAPAIAN AWAL": first ? `${first.dateLabel} — ${formatCapaianText(first)}` : "-",
-                        "CAPAIAN AKHIR": last ? `${last.dateLabel} — ${formatCapaianText(last)}` : "-",
+                        "NIPD": s.nipd,
+                        "NAMA SISWA": s.name,
+                        "KELAS": s.className,
+                        "CAPAIAN TERAKHIR": cap ? formatCapaianText(cap) : "-",
                         "NILAI": nilai !== null ? nilai : "-",
-                        "CATATAN GURU": note || "-",
-                        "HAFALAN JUZ 30": last ? formatHafalanText(last) : "-",
-                        "PERKEMBANGAN": item.progression.text
+                        "CATATAN GURU": getTeacherNoteForStudent(s.nipd) || "-"
                     };
                 });
 
                 const detailRows = [];
-                rows.forEach(item => {
-                    item.entries.forEach((h, idx) => {
+                targetStudents.forEach(st => {
+                    const cap = capByNipd.get(String(st.nipd)) || null;
+                    getNormalizedHistory(cap).forEach((h, idx) => {
                         const n = computeCapaianNilai(h);
                         detailRows.push({
-                            "NIPD": item.student.nipd,
-                            "NAMA SISWA": item.student.name,
-                            "KELAS": item.student.className,
+                            "NIPD": st.nipd,
+                            "NAMA SISWA": st.name,
+                            "KELAS": st.className,
                             "SETORAN KE": idx + 1,
                             "TANGGAL": h.dateLabel,
                             "MEDIA": h.media,
@@ -6607,18 +6603,17 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 });
 
                 const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Rekap_Per_Siswa");
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentNilaiRows), "Rekapan_Nilai_Siswa");
                 if (detailRows.length > 0) {
                     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Riwayat_Setoran");
                 }
-                XLSX.writeFile(wb, `Rekapan_Perkembangan_Siswa_${rangeLabel.replace(/[^a-zA-Z0-9]+/g, '_')}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
-                showToast("File Excel Rekapan Per Siswa berhasil diunduh");
+                const clsSuffix = classFilter === 'ALL' ? 'Semua_Kelas' : classFilter.replace(/[^a-zA-Z0-9]+/g, '_');
+                XLSX.writeFile(wb, `Rekapan_Nilai_${clsSuffix}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
+                showToast("File Excel Rekapan Nilai berhasil diunduh");
                 return;
             }
 
             const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
-            const scopedSiswa = getScopedMasterSiswa();
-            const scopedCapaian = getScopedCapaianData();
             const classes = [...new Set(scopedSiswa.map(s => s.className))].sort();
             const exportRows = classes.map((cls, i) => {
                 const studentsInClass = scopedSiswa.filter(s => s.className === cls);
@@ -6647,8 +6642,6 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 };
             });
 
-            const capByNipd = new Map();
-            scopedCapaian.forEach(c => capByNipd.set(String(c.nipd), c));
             const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
             const studentNilaiRows = scopedSiswa
                 .filter(s => classFilter === 'ALL' || s.className === classFilter)
@@ -6934,8 +6927,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             else if (activeTab === 'pembimbing') renderPembimbingTable();
             else if (activeTab === 'capaian') renderCapaianTable();
             else if (activeTab === 'rekapan') {
-                if (rekapMode === 'siswa') renderRekapanSiswaView();
-                else renderRekapanTable();
+                if (rekapMode === 'nilai') {
+                    renderRekapKelasNilaiTable();
+                    if (activeRekapDetailNipd) renderRekapSingleStudentCard(activeRekapDetailNipd);
+                } else {
+                    renderRekapanTable();
+                }
             }
             else if (activeTab === 'setting') renderSettingsView();
         }
