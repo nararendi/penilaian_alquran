@@ -2706,6 +2706,14 @@
         let isSyncInFlight = false;
         let activePullPromise = null;
         let realtimeSyncTimer = null;
+        let localMutationVersion = 0;
+        let lastLocalMutationAt = 0;
+        const LOCAL_SYNC_COOLDOWN_MS = 12000;
+
+        function markLocalMutation() {
+            localMutationVersion++;
+            lastLocalMutationAt = Date.now();
+        }
 
         function hasOpenModal() {
             return ['setoran-modal', 'master-modal', 'pembimbing-modal', 'user-modal'].some(id => {
@@ -2732,7 +2740,8 @@
             stopRealtimeSyncLoop();
             realtimeSyncTimer = setInterval(() => {
                 if (loggedInUserId && appSettings.sync.autoSync && appSettings.sync.webhookUrl &&
-                    document.visibilityState === 'visible' && !isSyncInFlight && !hasOpenModal() && !hasPendingInlineCapaianEdits()) {
+                    document.visibilityState === 'visible' && !isSyncInFlight && !hasOpenModal() &&
+                    !hasPendingInlineCapaianEdits() && (Date.now() - lastLocalMutationAt) >= LOCAL_SYNC_COOLDOWN_MS) {
                     pullFromOnlineSpreadsheet(true);
                 }
             }, 30000);
@@ -2756,6 +2765,7 @@
 
         async function pushCapaianChangeToCloud(action, extraPayload = {}) {
             if (!appSettings.sync.webhookUrl) return;
+            lastLocalMutationAt = Date.now();
             isSyncInFlight = true;
             try {
                 await postToCloudEndpoint({
@@ -2765,6 +2775,7 @@
                     sheetId: appSettings.sync.sheetId || '',
                     ...extraPayload
                 });
+                lastLocalMutationAt = Date.now();
                 const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 appSettings.sync.lastSync = `${sysDate.shortDate} pukul ${nowTime} WIB (TA ${activeAcademicYear})`;
                 saveGlobalSettings(false);
@@ -2814,7 +2825,11 @@
                 return false;
             }
             if (activePullPromise) return activePullPromise;
+            if (silent && (Date.now() - lastLocalMutationAt) < LOCAL_SYNC_COOLDOWN_MS) {
+                return false;
+            }
 
+            const startMutationVer = localMutationVersion;
             isSyncInFlight = true;
             activePullPromise = (async () => {
                 try {
@@ -2825,6 +2840,10 @@
                     const data = await res.json();
 
                     if (data && data.status === 'ok') {
+                        // Jangan timpa data lokal jika user baru saja mengedit/menyimpan selama proses fetch berjalan
+                        if (silent && (localMutationVersion !== startMutationVer || hasPendingInlineCapaianEdits() || (Date.now() - lastLocalMutationAt) < LOCAL_SYNC_COOLDOWN_MS)) {
+                            return true;
+                        }
                         const nextSiswa = Array.isArray(data.masterSiswa) ? data.masterSiswa : masterSiswa;
                         const nextPembimbing = Array.isArray(data.masterPembimbing) ? data.masterPembimbing : masterPembimbing;
                         const nextCapaian = Array.isArray(data.capaianData) ? data.capaianData : capaianData;
@@ -4370,10 +4389,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const recordColor = document.getElementById(`inline-record-${idx}`)?.value || 'hijau';
             const teacher = resolveDefaultTeacherForStudent(nipd);
 
-            const rowEl = document.getElementById(`inline-row-${idx}`);
-            if (rowEl) rowEl.dataset.dirty = '0';
+            markLocalMutation();
 
-            upsertCapaianRecord({
+            const savedRecord = upsertCapaianRecord({
                 nipd, dateISO, media, teacher,
                 jilidPage, jilidNote,
                 surahNo, ayat, target, actual,
@@ -4381,7 +4399,23 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 recordColor,
                 editId: null
             });
-            renderCapaianTable();
+
+            // Perbarui baris ini di tempat tanpa merender ulang seluruh tabel
+            // agar posisi scroll tidak melompat dan editan baris lain yang belum disimpan tetap aman
+            const rowEl = document.getElementById(`inline-row-${idx}`);
+            if (rowEl) {
+                rowEl.dataset.dirty = '0';
+                rowEl.classList.remove('bg-blue-50/70');
+                const statusBadge = rowEl.querySelector('td:first-child span:last-child');
+                if (statusBadge && savedRecord) {
+                    statusBadge.className = 'px-1.5 py-0.5 rounded bg-[#e8f1fb] text-[#104982] border border-[#cfe0f5] text-[10px] font-semibold leading-none';
+                    statusBadge.textContent = savedRecord.updatedAt || formatShortIndoDate(dateISO);
+                }
+            }
+            const btnEl = document.getElementById(`inline-save-btn-${idx}`);
+            if (btnEl) {
+                btnEl.className = 'inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5] transition cursor-pointer';
+            }
         }
 
         function renderCapaianTable() {
@@ -4978,6 +5012,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
 
             saveCurrentTAData(false);
+            markLocalMutation();
             if (targetRecord && appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
                 pushCapaianChangeToCloud('UPSERT_CAPAIAN', { item: targetRecord });
             }
@@ -5876,7 +5911,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && loggedInUserId && appSettings.sync.autoSync && appSettings.sync.webhookUrl && !hasOpenModal() && !hasPendingInlineCapaianEdits()) {
+            if (document.visibilityState === 'visible' && loggedInUserId && appSettings.sync.autoSync && appSettings.sync.webhookUrl && !hasOpenModal() && !hasPendingInlineCapaianEdits() && (Date.now() - lastLocalMutationAt) >= LOCAL_SYNC_COOLDOWN_MS) {
                 pullFromOnlineSpreadsheet(true);
             }
         });
