@@ -1535,7 +1535,7 @@
                             class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wide">DAFTAR PENILAIAN &amp; CATATAN GURU PER KELAS</h3>
-                                <p class="text-[11px] text-sky-100/90 mt-0.5">Jilid 1–5 (Hal 1–15: 80, &gt;15: 82) • Al-Qur'an (≤ Al-Baqarah: 91, Tamat/Lanjut: 92)</p>
+                                <p class="text-[11px] text-sky-100/90 mt-0.5">Jilid 1 (80/82) • Jilid 2 (83/84) • Jilid 3 (85/86) • Jilid 4 (87/88) • Jilid 5 (89/90) [Hal ≤15 / &gt;15] • Al-Qur'an (≤ Al-Baqarah: 91, &gt; Al-Baqarah: 92)</p>
                             </div>
                             <div class="no-print flex items-center gap-2">
                                 <select id="rekap-kelas-detail-select" onchange="renderRekapKelasNilaiTable()"
@@ -5676,6 +5676,14 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             };
         }
 
+        const JILID_SCORE_RULES = {
+            'Jilid 1': { low: 80, high: 82 },
+            'Jilid 2': { low: 83, high: 84 },
+            'Jilid 3': { low: 85, high: 86 },
+            'Jilid 4': { low: 87, high: 88 },
+            'Jilid 5': { low: 89, high: 90 }
+        };
+
         function computeCapaianNilai(entry) {
             if (!entry || !entry.media) return null;
             if (entry.media === "Al-Qur'an") {
@@ -5684,7 +5692,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 return (surahNo > 2 || (surahNo === 2 && ayat >= 286)) ? 92 : 91;
             }
             const page = Number(entry.jilidPage) || 1;
-            return page <= 15 ? 80 : 82;
+            const rule = JILID_SCORE_RULES[entry.media] || JILID_SCORE_RULES['Jilid 1'];
+            return page > 15 ? rule.high : rule.low;
         }
 
         function renderNilaiBadgeHtml(nilai) {
@@ -6182,7 +6191,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         ? 'Belum ada setoran'
                         : (lastEntry.media === "Al-Qur'an"
                             ? (finalScore === 92 ? "Al-Qur'an (Tamat / > Al-Baqarah)" : "Al-Qur'an (≤ Al-Baqarah)")
-                            : (finalScore === 82 ? `${lastEntry.media} (Hal. > 15)` : `${lastEntry.media} (Hal. 1–15)`));
+                            : ((Number(lastEntry.jilidPage) || 1) > 15 ? `${lastEntry.media} (Hal. > 15)` : `${lastEntry.media} (Hal. 1–15)`));
                     const teacherNoteVal = getTeacherNoteForStudent(st.nipd);
 
                     document.getElementById('rekap-single-summary').innerHTML = `
