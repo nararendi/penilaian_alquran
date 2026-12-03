@@ -427,11 +427,13 @@
 
         @media print {
             @page {
-                size: A4 portrait;
-                margin: 15mm 14mm;
+                margin: 6mm 10mm 10mm 10mm;
             }
 
+            html,
             body {
+                margin: 0 !important;
+                padding: 0 !important;
                 background: #ffffff !important;
                 color: #0f172a !important;
             }
@@ -449,14 +451,17 @@
             }
 
             #app-shell {
-                padding-bottom: 0 !important;
-                padding-left: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
                 display: block !important;
                 background: #ffffff !important;
             }
 
             .app-main-wrap {
-                padding-left: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
             }
 
             main {
@@ -465,8 +470,21 @@
                 margin: 0 !important;
             }
 
+            #view-rekapan,
+            #rekap-kelas-container,
+            #rekap-nilai-container,
+            #rekap-single-student-card,
+            #rekap-nilai-list-card {
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+            }
+
             .print-only-header {
                 display: block !important;
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+                margin-bottom: 10px !important;
+                padding-bottom: 8px !important;
             }
 
             .print-only-inline {
