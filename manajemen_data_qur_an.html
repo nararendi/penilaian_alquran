@@ -1539,50 +1539,90 @@
                 </div>
 
                 <!-- Konten Mode 1: Rekap Per Kelas -->
-                <div id="rekap-kelas-container" class="print-card app-surface-card overflow-hidden">
-                    <div
-                        class="print-section-title print-bg-emerald bg-[#104982] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
-                        REKAPITULASI CAPAIAN AL-QUR'AN SMK ASSALAAM — <span id="rekap-banner-bulan">BULAN
-                            BERJALAN</span>
+                <div id="rekap-kelas-container" class="space-y-4">
+                    <div class="print-card app-surface-card overflow-hidden">
+                        <div
+                            class="print-section-title print-bg-emerald bg-[#104982] text-white text-center py-3 px-4 font-bold tracking-wide text-xs sm:text-sm uppercase">
+                            REKAPITULASI CAPAIAN AL-QUR'AN SMK ASSALAAM — <span id="rekap-banner-bulan">BULAN
+                                BERJALAN</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-center border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="app-table-head font-bold border-b border-[#d2dfeb]">
+                                        <th rowspan="2" class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-10">NO</th>
+                                        <th rowspan="2"
+                                            class="py-2.5 px-3.5 border-r border-[#d2dfeb] text-left min-w-[120px]">KELAS
+                                        </th>
+                                        <th rowspan="2"
+                                            class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfe9f3]">JML</th>
+                                        <th colspan="6"
+                                            class="py-2 px-2.5 border-r border-[#d2dfeb] bg-[#e2edf7] text-[#104982]">
+                                            JILID & AL-QUR'AN</th>
+                                        <th rowspan="2" class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-16 bg-[#dfe9f3]">TOTAL</th>
+                                        <th rowspan="2" class="py-2.5 px-2.5 w-24 bg-[#dfe9f3]">RATA² NILAI</th>
+                                    </tr>
+                                    <tr class="bg-[#f3f6fa] text-[#26435e] font-bold border-b border-[#d2dfeb]">
+                                        <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">1</th>
+                                        <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">2</th>
+                                        <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">3</th>
+                                        <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">4</th>
+                                        <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">5</th>
+                                        <th
+                                            class="py-2 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfeaf5] text-[#104982]">
+                                            QUR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekapan-table-body" class="divide-y divide-[#e6ecf2]">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div
+                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
+                            <span>
+                                <span class="no-print">Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
+                                <span class="print-only-inline">Baris cetak tebal = Subtotal per tingkat (Kelas X, XI, XII)
+                                    &amp; Total Keseluruhan</span>
+                            </span>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-center border-collapse text-xs sm:text-sm">
-                            <thead>
-                                <tr class="app-table-head font-bold border-b border-[#d2dfeb]">
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-10">NO</th>
-                                    <th rowspan="2"
-                                        class="py-2.5 px-3.5 border-r border-[#d2dfeb] text-left min-w-[120px]">KELAS
-                                    </th>
-                                    <th rowspan="2"
-                                        class="py-2.5 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfe9f3]">JML</th>
-                                    <th colspan="6"
-                                        class="py-2 px-2.5 border-r border-[#d2dfeb] bg-[#e2edf7] text-[#104982]">
-                                        JILID & AL-QUR'AN</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 w-16 bg-[#dfe9f3]">TOTAL</th>
-                                </tr>
-                                <tr class="bg-[#f3f6fa] text-[#26435e] font-bold border-b border-[#d2dfeb]">
-                                    <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">1</th>
-                                    <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">2</th>
-                                    <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">3</th>
-                                    <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">4</th>
-                                    <th class="py-2 px-2.5 border-r border-[#d2dfeb] w-12">5</th>
-                                    <th
-                                        class="py-2 px-2.5 border-r border-[#d2dfeb] w-14 bg-[#dfeaf5] text-[#104982]">
-                                        QUR</th>
-                                </tr>
-                            </thead>
-                            <tbody id="rekapan-table-body" class="divide-y divide-[#e6ecf2]">
-                            </tbody>
-                        </table>
-                    </div>
-                    <div
-                        class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                        <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
-                        <span>
-                            <span class="no-print">Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
-                            <span class="print-only-inline">Baris cetak tebal = Subtotal per tingkat (Kelas X, XI, XII)
-                                &amp; Total Keseluruhan</span>
-                        </span>
+
+                    <!-- Daftar Nilai & Catatan Guru Per Kelas -->
+                    <div class="print-card app-surface-card overflow-hidden">
+                        <div
+                            class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wide">DAFTAR PENILAIAN &amp; CATATAN GURU PER KELAS</h3>
+                                <p class="text-[11px] text-sky-100/90 mt-0.5">Jilid 1–5 (Hal 1–15: 80, &gt;15: 82) • Al-Qur'an (≤ Al-Baqarah: 91, Tamat/Lanjut: 92)</p>
+                            </div>
+                            <div class="no-print flex items-center gap-2">
+                                <select id="rekap-kelas-detail-select" onchange="renderRekapKelasNilaiTable()"
+                                    class="app-input h-8 px-2.5 text-xs font-semibold min-w-[150px]">
+                                    <option value="ALL">Semua Kelas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="app-table-head font-bold uppercase text-[11px]">
+                                        <th class="py-2.5 px-3 w-10">No</th>
+                                        <th class="py-2.5 px-3">NIPD &amp; Siswa</th>
+                                        <th class="py-2.5 px-3">Kelas</th>
+                                        <th class="py-2.5 px-3">Media &amp; Capaian</th>
+                                        <th class="py-2.5 px-3 text-center w-20">Nilai</th>
+                                        <th class="py-2.5 px-3 min-w-[230px]">Catatan Guru</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekap-kelas-nilai-tbody" class="divide-y divide-[#e6ecf2]"></tbody>
+                            </table>
+                        </div>
+                        <div
+                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span id="rekap-kelas-nilai-info">Menampilkan 0 siswa</span>
+                            <span>Catatan guru otomatis tersinkron ke Rekap Per Siswa &amp; Cloud</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1603,7 +1643,17 @@
                             </button>
                         </div>
                         <div class="p-4 space-y-3">
-                            <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                            <div id="rekap-single-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+                            <div id="rekap-single-note-box" class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center gap-2">
+                                <span class="text-xs font-bold text-[#104982] shrink-0">Catatan Guru:</span>
+                                <input type="text" id="rekap-single-teacher-note" placeholder="Tulis catatan perkembangan / penilaian siswa..."
+                                    class="no-print app-input flex-1 h-8 px-2.5 text-xs">
+                                <span id="rekap-single-teacher-note-print" class="print-only-inline text-xs text-slate-800">-</span>
+                                <button type="button" id="rekap-single-note-save-btn" onclick="saveSingleStudentTeacherNote()"
+                                    class="no-print px-3 h-8 rounded-lg text-xs font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] transition cursor-pointer shrink-0">
+                                    Simpan Catatan
+                                </button>
+                            </div>
                             <div class="print-card overflow-x-auto border border-[#e2e8f0] rounded-lg">
                                 <table class="w-full text-left border-collapse text-xs">
                                     <thead>
@@ -1612,6 +1662,7 @@
                                             <th class="py-2.5 px-3">Tanggal Setoran</th>
                                             <th class="py-2.5 px-3">Media</th>
                                             <th class="py-2.5 px-3">Capaian (Halaman / Surah & Ayat)</th>
+                                            <th class="py-2.5 px-3 text-center">Nilai</th>
                                             <th class="py-2.5 px-3">Hafalan (Juz 30)</th>
                                             <th class="py-2.5 px-3">Pembimbing</th>
                                             <th class="py-2.5 px-3">Status Record</th>
@@ -1639,6 +1690,8 @@
                                         <th class="py-2.5 px-3 text-center">Jml Setoran</th>
                                         <th class="py-2.5 px-3">Capaian Awal (Rentang)</th>
                                         <th class="py-2.5 px-3">Capaian Akhir (Rentang)</th>
+                                        <th class="py-2.5 px-3 text-center w-16">Nilai</th>
+                                        <th class="py-2.5 px-3 min-w-[210px]">Catatan Guru</th>
                                         <th class="py-2.5 px-3">Perkembangan</th>
                                         <th class="py-2.5 px-3">Riwayat dari Waktu ke Waktu</th>
                                         <th class="no-print py-2.5 px-3 text-right">Detail</th>
@@ -5673,9 +5726,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }];
         }
 
-        function buildCapaianRecordFromHistory(id, nipd, history) {
+        function buildCapaianRecordFromHistory(id, nipd, history, teacherNote = '') {
             const sortedHist = sortHistoryAsc(history);
             const latest = sortedHist[sortedHist.length - 1];
+            const fallbackNote = teacherNote || getTeacherNoteForStudent(nipd);
             return {
                 id,
                 nipd,
@@ -5690,10 +5744,96 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 hafalanSurahNo: latest.hafalanSurahNo || 0,
                 hafalanAyat: latest.hafalanAyat || 0,
                 recordColor: latest.recordColor,
+                teacherNote: fallbackNote,
                 updatedAt: latest.dateLabel,
                 updatedAtISO: latest.dateISO,
                 history: sortedHist
             };
+        }
+
+        function computeCapaianNilai(entry) {
+            if (!entry || !entry.media) return null;
+            if (entry.media === "Al-Qur'an") {
+                const surahNo = Number(entry.surahNo) || 1;
+                const ayat = Number(entry.ayat) || 1;
+                return (surahNo > 2 || (surahNo === 2 && ayat >= 286)) ? 92 : 91;
+            }
+            const page = Number(entry.jilidPage) || 1;
+            return page <= 15 ? 80 : 82;
+        }
+
+        function renderNilaiBadgeHtml(nilai) {
+            if (nilai === null || nilai === undefined) {
+                return `<span class="text-xs text-slate-400">-</span>`;
+            }
+            const cls = nilai >= 91
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-[#e8f1fb] text-[#104982] border-[#cfe0f5]';
+            return `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-full text-xs font-extrabold border ${cls}">${nilai}</span>`;
+        }
+
+        function getTeacherNotesStorageKey() {
+            return `smk_assalaam_teacher_notes_${activeAcademicYear.replace('/', '_')}`;
+        }
+
+        function loadTeacherNotesMap() {
+            try {
+                const raw = localStorage.getItem(getTeacherNotesStorageKey());
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getTeacherNoteForStudent(nipd) {
+            const safeNipd = String(nipd || '');
+            const cap = capaianData.find(c => String(c.nipd) === safeNipd);
+            if (cap && typeof cap.teacherNote === 'string' && cap.teacherNote.trim() !== '') {
+                return cap.teacherNote;
+            }
+            const map = loadTeacherNotesMap();
+            return map[safeNipd] || '';
+        }
+
+        function saveTeacherNoteForStudent(nipd, noteText) {
+            const safeNipd = String(nipd || '');
+            const cleanNote = String(noteText || '').trim();
+            const map = loadTeacherNotesMap();
+            if (cleanNote) map[safeNipd] = cleanNote;
+            else delete map[safeNipd];
+            localStorage.setItem(getTeacherNotesStorageKey(), JSON.stringify(map));
+
+            markLocalMutation();
+            const idx = capaianData.findIndex(c => String(c.nipd) === safeNipd);
+            if (idx !== -1) {
+                capaianData[idx].teacherNote = cleanNote;
+                saveCurrentTAData(false);
+                if (appSettings.sync.autoSync && appSettings.sync.webhookUrl) {
+                    pushCapaianChangeToCloud('UPSERT_CAPAIAN', { item: capaianData[idx] });
+                }
+            }
+            showToast("Catatan guru berhasil disimpan");
+        }
+
+        function saveInlineTeacherNote(nipd, inputId, printSpanId = '') {
+            const inp = document.getElementById(inputId);
+            const val = inp ? inp.value.trim() : '';
+            saveTeacherNoteForStudent(nipd, val);
+            if (printSpanId) {
+                const sp = document.getElementById(printSpanId);
+                if (sp) sp.textContent = val || '-';
+            }
+        }
+
+        function saveSingleStudentTeacherNote() {
+            const selectedNipd = document.getElementById('rekap-siswa-select')?.value || '';
+            if (!selectedNipd || selectedNipd === 'ALL') return;
+            const inp = document.getElementById('rekap-single-teacher-note');
+            const val = inp ? inp.value.trim() : '';
+            saveTeacherNoteForStudent(selectedNipd, val);
+            const sp = document.getElementById('rekap-single-teacher-note-print');
+            if (sp) sp.textContent = val || '-';
+            renderRekapanSiswaView();
         }
 
         function isSameSetoranEntry(prev, next) {
@@ -6110,7 +6250,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     document.getElementById('rekap-single-meta').textContent = `NIPD: ${st.nipd} • Rentang: ${rangeLabel} • TA ${activeAcademicYear}`;
 
                     const firstTxt = entries.length > 0 ? `${entries[0].dateLabel}: ${formatCapaianText(entries[0])}` : '-';
+                    const lastEntry = entries.length > 0 ? entries[entries.length - 1] : (item.cap || null);
                     const lastTxt = entries.length > 0 ? `${entries[entries.length - 1].dateLabel}: ${formatCapaianText(entries[entries.length - 1])}` : '-';
+                    const finalScore = computeCapaianNilai(lastEntry);
+                    const scoreRuleHint = finalScore === null
+                        ? 'Belum ada setoran'
+                        : (lastEntry.media === "Al-Qur'an"
+                            ? (finalScore === 92 ? "Al-Qur'an (Tamat / > Al-Baqarah)" : "Al-Qur'an (≤ Al-Baqarah)")
+                            : (finalScore === 82 ? `${lastEntry.media} (Hal. > 15)` : `${lastEntry.media} (Hal. 1–15)`));
+                    const teacherNoteVal = getTeacherNoteForStudent(st.nipd);
+
                     document.getElementById('rekap-single-summary').innerHTML = `
                         <div class="p-3 rounded-lg bg-[#f3f6fa] border border-[#e2e8f0]">
                             <span class="text-[11px] text-slate-500 block">Capaian Awal Rentang</span>
@@ -6124,20 +6273,34 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <span class="text-[11px] text-emerald-700 block">Ringkasan Perkembangan</span>
                             <span class="text-xs font-bold text-emerald-900">${item.progression.text}</span>
                         </div>
+                        <div class="p-3 rounded-lg bg-[#e8f1fb] border border-[#cfe0f5] flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] text-[#104982] block">Nilai Capaian</span>
+                                <span class="text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
+                            </div>
+                            <span class="text-xl font-extrabold text-[#104982]">${finalScore !== null ? finalScore : '-'}</span>
+                        </div>
                     `;
+
+                    const singleNoteInp = document.getElementById('rekap-single-teacher-note');
+                    const singleNotePrint = document.getElementById('rekap-single-teacher-note-print');
+                    if (singleNoteInp) singleNoteInp.value = teacherNoteVal;
+                    if (singleNotePrint) singleNotePrint.textContent = teacherNoteVal || '-';
 
                     const tlBody = document.getElementById('rekap-single-timeline-tbody');
                     if (entries.length === 0) {
-                        tlBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada catatan setoran pada rentang tanggal ini.</td></tr>`;
+                        tlBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada catatan setoran pada rentang tanggal ini.</td></tr>`;
                     } else {
                         tlBody.innerHTML = entries.map((h, i) => {
                             const rec = RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau;
+                            const rowNilai = computeCapaianNilai(h);
                             return `
                                 <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
                                     <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
                                     <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${h.dateLabel}</td>
                                     <td class="py-2.5 px-3 font-semibold text-[#104982] whitespace-nowrap">${h.media}</td>
                                     <td class="py-2.5 px-3 text-slate-800">${formatCapaianText(h)}</td>
+                                    <td class="py-2.5 px-3 text-center">${renderNilaiBadgeHtml(rowNilai)}</td>
                                     <td class="py-2.5 px-3 text-teal-700 font-medium">${formatHafalanText(h)}</td>
                                     <td class="py-2.5 px-3 text-slate-600">${h.teacher || '-'}</td>
                                     <td class="py-2.5 px-3 whitespace-nowrap">
@@ -6163,7 +6326,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const tbody = document.getElementById('rekap-siswa-tbody');
             if (!tbody) return;
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data siswa yang sesuai filter pada TA ${activeAcademicYear}.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data siswa yang sesuai filter pada TA ${activeAcademicYear}.</td></tr>`;
             } else {
                 tbody.innerHTML = pg.items.map((item, idx) => {
                     const rowNo = pg.startIdx + idx + 1;
@@ -6172,6 +6335,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const first = entries[0] || null;
                     const last = entries.length > 0 ? entries[entries.length - 1] : null;
                     const safeNipd = String(st.nipd).replace(/'/g, "\\'");
+                    const latestEntry = last || item.cap || null;
+                    const nilaiSiswa = computeCapaianNilai(latestEntry);
+                    const noteSiswa = getTeacherNoteForStudent(st.nipd);
 
                     const historyChips = entries.length === 0
                         ? `<span class="text-slate-400 italic">Belum ada setoran pada rentang ini</span>`
@@ -6196,6 +6362,20 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             </td>
                             <td class="py-2.5 px-3 text-xs">
                                 ${last ? `<div class="font-semibold text-slate-900">${formatCapaianText(last)}</div>${formatHafalanText(last) !== '-' ? `<div class="text-[10px] text-teal-700 font-medium">Hafalan: ${formatHafalanText(last)}</div>` : ''}<div class="text-[10px] text-slate-400">${last.dateLabel}</div>` : '<span class="text-slate-400">-</span>'}
+                            </td>
+                            <td class="py-2.5 px-3 text-center">${renderNilaiBadgeHtml(nilaiSiswa)}</td>
+                            <td class="py-2.5 px-3">
+                                <div class="no-print flex items-center gap-1">
+                                    <input type="text" id="rekap-siswa-note-${rowNo}" value="${escapeHtmlAttr(noteSiswa)}"
+                                        placeholder="Catatan guru..."
+                                        onkeydown="if(event.key==='Enter'){event.preventDefault();saveInlineTeacherNote('${safeNipd}','rekap-siswa-note-${rowNo}','rekap-siswa-note-print-${rowNo}');}"
+                                        class="app-input w-full min-w-[140px] h-7 px-2 text-[11px]">
+                                    <button type="button" onclick="saveInlineTeacherNote('${safeNipd}','rekap-siswa-note-${rowNo}','rekap-siswa-note-print-${rowNo}')"
+                                        class="px-2 h-7 rounded-lg text-[11px] font-semibold bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5] transition cursor-pointer shrink-0">
+                                        Simpan
+                                    </button>
+                                </div>
+                                <span id="rekap-siswa-note-print-${rowNo}" class="print-only-inline text-xs text-slate-700">${escapeHtmlAttr(noteSiswa) || '-'}</span>
                             </td>
                             <td class="py-2.5 px-3">
                                 <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border ${item.progression.pill}">${item.progression.text}</span>
@@ -6269,20 +6449,21 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
             const tbody = document.getElementById('rekapan-table-body');
             if (classes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data kelas pada akses Anda (TA ${activeAcademicYear}).</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Belum ada data kelas pada akses Anda (TA ${activeAcademicYear}).</td></tr>`;
+                renderRekapKelasNilaiTable();
                 return;
             }
 
             const levels = ['X', 'XI', 'XII', 'LAINNYA'];
             let html = '';
             let rowNumber = 1;
-            const grand = { jml: 0, j1: 0, j2: 0, j3: 0, j4: 0, j5: 0, qur: 0, tot: 0 };
+            const grand = { jml: 0, j1: 0, j2: 0, j3: 0, j4: 0, j5: 0, qur: 0, tot: 0, scoreSum: 0, scoreCount: 0 };
 
             levels.forEach(lvl => {
                 const lvlClasses = classes.filter(c => getLevelFromClassName(c) === lvl);
                 if (lvlClasses.length === 0) return;
 
-                const sub = { jml: 0, j1: 0, j2: 0, j3: 0, j4: 0, j5: 0, qur: 0, tot: 0 };
+                const sub = { jml: 0, j1: 0, j2: 0, j3: 0, j4: 0, j5: 0, qur: 0, tot: 0, scoreSum: 0, scoreCount: 0 };
 
                 lvlClasses.forEach(cls => {
                     const studentsInClass = scopedSiswa.filter(s => s.className === cls);
@@ -6298,7 +6479,19 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     const qur = records.filter(r => r.media === "Al-Qur'an").length;
                     const tot = j1 + j2 + j3 + j4 + j5 + qur;
 
+                    let clsScoreSum = 0;
+                    let clsScoreCount = 0;
+                    records.forEach(r => {
+                        const n = computeCapaianNilai(r);
+                        if (n !== null) {
+                            clsScoreSum += n;
+                            clsScoreCount++;
+                        }
+                    });
+                    const clsAvg = clsScoreCount > 0 ? (clsScoreSum / clsScoreCount).toFixed(1) : '-';
+
                     sub.jml += jml; sub.j1 += j1; sub.j2 += j2; sub.j3 += j3; sub.j4 += j4; sub.j5 += j5; sub.qur += qur; sub.tot += tot;
+                    sub.scoreSum += clsScoreSum; sub.scoreCount += clsScoreCount;
 
                     html += `
                         <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition">
@@ -6311,13 +6504,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             <td class="py-2 px-2.5 border-r border-[#dce6ef]">${j4}</td>
                             <td class="py-2 px-2.5 border-r border-[#dce6ef]">${j5}</td>
                             <td class="py-2 px-2.5 border-r border-[#dce6ef] font-semibold text-[#104982] bg-[#eaf3fb]/60">${qur}</td>
-                            <td class="py-2 px-2.5 font-bold bg-[#f1f6fb]">${tot}</td>
+                            <td class="py-2 px-2.5 border-r border-[#dce6ef] font-bold bg-[#f1f6fb]">${tot}</td>
+                            <td class="py-2 px-2.5 font-extrabold text-[#104982]">${clsAvg}</td>
                         </tr>
                     `;
                 });
 
                 grand.jml += sub.jml; grand.j1 += sub.j1; grand.j2 += sub.j2; grand.j3 += sub.j3;
                 grand.j4 += sub.j4; grand.j5 += sub.j5; grand.qur += sub.qur; grand.tot += sub.tot;
+                grand.scoreSum += sub.scoreSum; grand.scoreCount += sub.scoreCount;
+                const subAvg = sub.scoreCount > 0 ? (sub.scoreSum / sub.scoreCount).toFixed(1) : '-';
 
                 html += `
                     <tr class="print-bg-amber bg-amber-200/80 font-bold text-slate-900 border-y border-amber-300">
@@ -6330,11 +6526,13 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         <td class="py-2 px-2.5 border-r border-amber-300">${sub.j4}</td>
                         <td class="py-2 px-2.5 border-r border-amber-300">${sub.j5}</td>
                         <td class="py-2 px-2.5 border-r border-amber-300">${sub.qur}</td>
-                        <td class="py-2 px-2.5">${sub.tot}</td>
+                        <td class="py-2 px-2.5 border-r border-amber-300">${sub.tot}</td>
+                        <td class="py-2 px-2.5">${subAvg}</td>
                     </tr>
                 `;
             });
 
+            const grandAvg = grand.scoreCount > 0 ? (grand.scoreSum / grand.scoreCount).toFixed(1) : '-';
             html += `
                 <tr class="print-bg-emerald bg-[#104982] text-white font-bold">
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]"></td>
@@ -6346,11 +6544,75 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]">${grand.j4}</td>
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]">${grand.j5}</td>
                     <td class="py-2.5 px-2.5 border-r border-[#164e6e]">${grand.qur}</td>
-                    <td class="py-2.5 px-2.5">${grand.tot}</td>
+                    <td class="py-2.5 px-2.5 border-r border-[#164e6e]">${grand.tot}</td>
+                    <td class="py-2.5 px-2.5">${grandAvg}</td>
                 </tr>
             `;
 
             tbody.innerHTML = html;
+            renderRekapKelasNilaiTable();
+        }
+
+        function renderRekapKelasNilaiTable() {
+            const tbody = document.getElementById('rekap-kelas-nilai-tbody');
+            const infoEl = document.getElementById('rekap-kelas-nilai-info');
+            if (!tbody) return;
+
+            const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
+            const scopedSiswa = getScopedMasterSiswa();
+            const capByNipd = new Map();
+            getScopedCapaianData().forEach(c => capByNipd.set(String(c.nipd), c));
+
+            const filteredStudents = scopedSiswa
+                .filter(s => classFilter === 'ALL' || s.className === classFilter)
+                .sort((a, b) => {
+                    if (a.className !== b.className) return a.className.localeCompare(b.className);
+                    return a.name.localeCompare(b.name);
+                });
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data siswa pada kelas yang dipilih.</td></tr>`;
+            } else {
+                tbody.innerHTML = filteredStudents.map((s, idx) => {
+                    const rowNo = idx + 1;
+                    const cap = capByNipd.get(String(s.nipd)) || null;
+                    const nilai = computeCapaianNilai(cap);
+                    const noteVal = getTeacherNoteForStudent(s.nipd);
+                    const safeNipd = String(s.nipd).replace(/'/g, "\\'");
+                    const capText = cap ? formatCapaianText(cap) : '<span class="text-slate-400 italic">Belum ada setoran</span>';
+
+                    return `
+                        <tr class="odd:bg-[#ffffff] even:bg-[#f8fafc] hover:bg-[#f1f6fc] transition align-middle">
+                            <td class="py-2 px-3 text-slate-500">${rowNo}</td>
+                            <td class="py-2 px-3">
+                                <div class="font-bold text-slate-900">${s.name}</div>
+                                <div class="text-[10px] font-mono text-slate-500">NIPD: ${s.nipd}</div>
+                            </td>
+                            <td class="py-2 px-3 font-semibold text-[#104982] whitespace-nowrap">${s.className}</td>
+                            <td class="py-2 px-3 text-slate-800">${capText}</td>
+                            <td class="py-2 px-3 text-center">${renderNilaiBadgeHtml(nilai)}</td>
+                            <td class="py-2 px-3">
+                                <div class="no-print flex items-center gap-1">
+                                    <input type="text" id="rekap-kelas-note-${rowNo}" value="${escapeHtmlAttr(noteVal)}"
+                                        placeholder="Catatan guru..."
+                                        onkeydown="if(event.key==='Enter'){event.preventDefault();saveInlineTeacherNote('${safeNipd}','rekap-kelas-note-${rowNo}','rekap-kelas-note-print-${rowNo}');}"
+                                        class="app-input w-full h-7 px-2 text-[11px]">
+                                    <button type="button" onclick="saveInlineTeacherNote('${safeNipd}','rekap-kelas-note-${rowNo}','rekap-kelas-note-print-${rowNo}')"
+                                        class="px-2 h-7 rounded-lg text-[11px] font-semibold bg-[#e8f1fb] text-[#104982] hover:bg-[#104982] hover:text-white border border-[#cfe0f5] transition cursor-pointer shrink-0">
+                                        Simpan
+                                    </button>
+                                </div>
+                                <span id="rekap-kelas-note-print-${rowNo}" class="print-only-inline text-xs text-slate-700">${escapeHtmlAttr(noteVal) || '-'}</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (infoEl) {
+                const scoredCount = filteredStudents.filter(s => capByNipd.has(String(s.nipd))).length;
+                infoEl.textContent = `Menampilkan ${filteredStudents.length} siswa (${scoredCount} sudah dinilai • ${classFilter === 'ALL' ? 'Semua Kelas' : classFilter})`;
+            }
         }
 
         function exportRekapanExcel() {
@@ -6359,6 +6621,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const summaryRows = rows.map((item, i) => {
                     const first = item.entries[0] || null;
                     const last = item.entries.length > 0 ? item.entries[item.entries.length - 1] : null;
+                    const nilai = computeCapaianNilai(last || item.cap || null);
+                    const note = getTeacherNoteForStudent(item.student.nipd);
                     return {
                         "NO": i + 1,
                         "NIPD": item.student.nipd,
@@ -6367,6 +6631,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         "JML SETORAN": item.entries.length,
                         "CAPAIAN AWAL": first ? `${first.dateLabel} — ${formatCapaianText(first)}` : "-",
                         "CAPAIAN AKHIR": last ? `${last.dateLabel} — ${formatCapaianText(last)}` : "-",
+                        "NILAI": nilai !== null ? nilai : "-",
+                        "CATATAN GURU": note || "-",
                         "HAFALAN JUZ 30": last ? formatHafalanText(last) : "-",
                         "PERKEMBANGAN": item.progression.text
                     };
@@ -6375,6 +6641,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const detailRows = [];
                 rows.forEach(item => {
                     item.entries.forEach((h, idx) => {
+                        const n = computeCapaianNilai(h);
                         detailRows.push({
                             "NIPD": item.student.nipd,
                             "NAMA SISWA": item.student.name,
@@ -6383,6 +6650,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                             "TANGGAL": h.dateLabel,
                             "MEDIA": h.media,
                             "CAPAIAN": formatCapaianText(h),
+                            "NILAI": n !== null ? n : "-",
                             "HAFALAN (JUZ 30)": formatHafalanText(h),
                             "PEMBIMBING": h.teacher || '-',
                             "STATUS RECORD": (RECORD_BADGES[h.recordColor] || RECORD_BADGES.hijau).label
@@ -6414,6 +6682,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 const j4 = records.filter(r => r.media === 'Jilid 4').length;
                 const j5 = records.filter(r => r.media === 'Jilid 5').length;
                 const qur = records.filter(r => r.media === "Al-Qur'an").length;
+                const scores = records.map(computeCapaianNilai).filter(v => v !== null);
+                const avg = scores.length > 0 ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)) : '-';
                 return {
                     "NO": i + 1,
                     "KELAS": cls,
@@ -6424,13 +6694,36 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     "JILID 4": j4,
                     "JILID 5": j5,
                     "QUR": qur,
-                    "TOTAL": j1 + j2 + j3 + j4 + j5 + qur
+                    "TOTAL": j1 + j2 + j3 + j4 + j5 + qur,
+                    "RATA-RATA NILAI": avg
                 };
             });
 
-            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const capByNipd = new Map();
+            scopedCapaian.forEach(c => capByNipd.set(String(c.nipd), c));
+            const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
+            const studentNilaiRows = scopedSiswa
+                .filter(s => classFilter === 'ALL' || s.className === classFilter)
+                .sort((a, b) => a.className.localeCompare(b.className) || a.name.localeCompare(b.name))
+                .map((s, i) => {
+                    const cap = capByNipd.get(String(s.nipd)) || null;
+                    const nilai = computeCapaianNilai(cap);
+                    return {
+                        "NO": i + 1,
+                        "NIPD": s.nipd,
+                        "NAMA SISWA": s.name,
+                        "KELAS": s.className,
+                        "MEDIA": cap ? cap.media : "-",
+                        "CAPAIAN": cap ? formatCapaianText(cap) : "Belum Setoran",
+                        "HAFALAN (JUZ 30)": cap ? formatHafalanText(cap) : "-",
+                        "NILAI": nilai !== null ? nilai : "-",
+                        "CATATAN GURU": getTeacherNoteForStudent(s.nipd) || "-"
+                    };
+                });
+
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Rekapan_Capaian");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows), "Rekapan_Capaian");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentNilaiRows), "Daftar_Nilai_Catatan_Siswa");
             XLSX.writeFile(wb, `Rekapan_Capaian_SMK_Assalaam_${bulan.replace(/\s+/g, '_')}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
             showToast("File Excel Rekapan berhasil diunduh");
         }
@@ -6672,7 +6965,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function syncClassFilterDropdowns() {
             const scopedSiswa = getScopedMasterSiswa();
             const uniqueClasses = [...new Set(scopedSiswa.map(s => s.className))].sort();
-            ['filter-class', 'master-filter-class', 'rekap-siswa-class'].forEach(id => {
+            ['filter-class', 'master-filter-class', 'rekap-siswa-class', 'rekap-kelas-detail-select'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 const current = el.value;
