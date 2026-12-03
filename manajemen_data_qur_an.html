@@ -1389,10 +1389,9 @@
                 <!-- Header Resmi Khusus Print -->
                 <div id="rekap-print-header"
                     class="hidden print-only-header border-b-2 border-slate-800 pb-3 mb-4 text-center">
-                    <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">SMK ASSALAAM — LAPORAN
-                        CAPAIAN MAPEL AL-QUR'AN</h2>
-                    <p id="rekap-print-subtitle" class="text-xs text-slate-700 mt-0.5"></p>
-                    <p id="rekap-print-meta" class="text-[11px] text-slate-500 mt-0.5"></p>
+                    <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">LAPORAN CAPAIAN MAPEL AL-QUR'AN</h2>
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800 mt-0.5">SMK ASSALAAM BANDUNG TA. <span class="active-ta-text"></span></p>
+                    <p id="rekap-print-subtitle" class="text-xs text-slate-700 mt-1"></p>
                 </div>
 
                 <!-- Control Bar & Mode Switcher -->
@@ -1579,6 +1578,11 @@
                             <span>Klik tombol <b>Detail</b> untuk melihat riwayat perkembangan per siswa</span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Footer Khusus Print -->
+                <div id="rekap-print-footer" class="hidden print-only-header border-t border-slate-300 pt-2 mt-4 text-right">
+                    <p id="rekap-print-meta" class="text-[10px] text-slate-500"></p>
                 </div>
             </section>
 
@@ -6393,7 +6397,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
 
             if (metaEl) {
-                metaEl.textContent = `Tahun Ajaran ${activeAcademicYear} • Dicetak oleh ${userLabel} pada ${sysDate.formattedDate}`;
+                metaEl.textContent = `Dicetak oleh ${userLabel} pada ${sysDate.formattedDate}`;
             }
             window.print();
             document.body.classList.remove('print-single-student-only');
