@@ -225,12 +225,31 @@ function readChunkedJson(sheet) {
   }
 }
 
+function computeCapaianNilaiSheet(c) {
+  if (!c || !c.media) return '-';
+  if (c.media === "Al-Qur'an") {
+    var surahNo = Number(c.surahNo || 1);
+    var ayat = Number(c.ayat || 1);
+    return (surahNo > 2 || (surahNo === 2 && ayat >= 286)) ? 92 : 91;
+  }
+  var page = Number(c.jilidPage || 1);
+  var rules = {
+    'Jilid 1': { low: 80, high: 82 },
+    'Jilid 2': { low: 83, high: 84 },
+    'Jilid 3': { low: 85, high: 86 },
+    'Jilid 4': { low: 87, high: 88 },
+    'Jilid 5': { low: 89, high: 90 }
+  };
+  var rule = rules[c.media] || rules['Jilid 1'];
+  return page > 15 ? rule.high : rule.low;
+}
+
 function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
   var sheet = getOrCreateSheet(ss, 'CAPAIAN_' + taKey, false);
   var headers = [
     'NIPD', 'Nama Siswa', 'L/P', 'Kelas', 'Pembimbing',
     'Media', 'Capaian (Halaman / Surah)', 'Ayat', 'Hafalan (Juz 30)',
-    'Target (Juz)', 'Aktual (Juz)', 'Warna Record', 'Tgl Update'
+    'Nilai', 'Catatan Guru', 'Status Record', 'Tgl Update'
   ];
 
   var siswaMap = {};
@@ -248,9 +267,11 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
       ? ((c.surahNo || 1) + '. ' + surahName)
       : ('Hal. ' + (c.jilidPage || 1) + (c.jilidNote ? ' (' + c.jilidNote + ')' : ''));
     var hafNo = Number(c.hafalanSurahNo || 0);
+    var hafOrderNo = hafNo >= 78 ? (hafNo - 77) : hafNo;
     var hafLabel = hafNo >= 78
-      ? (hafNo + '. ' + (SURAH_NAMES[hafNo - 1] || ('Surah ' + hafNo)) + ' : Ayat ' + Number(c.hafalanAyat || 1))
+      ? (hafOrderNo + '. ' + (SURAH_NAMES[hafNo - 1] || ('Surah ' + hafNo)) + ' : Ayat ' + Number(c.hafalanAyat || 1))
       : '-';
+    var recordLabel = c.recordColor === 'merah' ? 'Mengulang (Merah)' : 'Lanjut (Hijau)';
 
     rows.push([
       String(c.nipd || ''),
@@ -262,9 +283,9 @@ function writeReadableCapaianSheet(ss, taKey, capaianData, masterSiswa) {
       capaianLabel,
       isQuran ? Number(c.ayat || 1) : '-',
       hafLabel,
-      isQuran ? Number(c.target || 0) : '-',
-      isQuran ? Number(c.actual || 0) : '-',
-      c.recordColor || '',
+      computeCapaianNilaiSheet(c),
+      c.teacherNote || '',
+      recordLabel,
       c.updatedAt || ''
     ]);
   });
