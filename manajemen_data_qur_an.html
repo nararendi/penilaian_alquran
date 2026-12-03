@@ -327,6 +327,25 @@
             }
         }
 
+        /* Sorotan baris tabel yang jelas saat hover, fokus, atau sedang diedit */
+        .app-surface-card tbody tr:hover > td {
+            background-color: #dbeafe !important;
+        }
+
+        .capaian-inline-table tbody tr:hover > td:first-child {
+            box-shadow: inset 4px 0 0 #104982;
+        }
+
+        .capaian-inline-table tbody tr:focus-within > td,
+        .capaian-inline-table tbody tr[data-dirty="1"] > td {
+            background-color: #fef3c7 !important;
+        }
+
+        .capaian-inline-table tbody tr:focus-within > td:first-child,
+        .capaian-inline-table tbody tr[data-dirty="1"] > td:first-child {
+            box-shadow: inset 4px 0 0 #d97706;
+        }
+
         /* Freeze kolom NIPD & Siswa khusus Smartphone Portrait; Landscape mengikuti tampilan Desktop */
         @media (max-width: 767px) and (orientation: portrait) {
             .capaian-inline-table th:nth-child(1),
@@ -359,11 +378,12 @@
             }
 
             .capaian-inline-table tbody tr:hover td:nth-child(1) {
-                background-color: #f1f6fc;
+                background-color: #dbeafe !important;
             }
 
+            .capaian-inline-table tbody tr:focus-within td:nth-child(1),
             .capaian-inline-table tbody tr[data-dirty="1"] td:nth-child(1) {
-                background-color: #eff6ff;
+                background-color: #fef3c7 !important;
             }
         }
 
