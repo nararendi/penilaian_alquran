@@ -1483,7 +1483,7 @@
                             </table>
                         </div>
                         <div
-                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            class="no-print print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span>* JML = Total Master Siswa per kelas | QUR = Tahap Al-Qur'an</span>
                             <span>
                                 <span class="no-print">Baris kuning = Subtotal per tingkat (Kelas X, XI, XII)</span>
@@ -1547,7 +1547,7 @@
                             class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wide">DAFTAR PENILAIAN &amp; CATATAN GURU PER KELAS</h3>
-                                <p class="text-[11px] text-sky-100/90 mt-0.5">Jilid 1 (80/82) • Jilid 2 (83/84) • Jilid 3 (85/86) • Jilid 4 (87/88) • Jilid 5 (89/90) [Hal ≤15 / &gt;15] • Al-Qur'an (≤ Al-Baqarah: 91, &gt; Al-Baqarah: 92)</p>
+                                <p class="no-print text-[11px] text-sky-100/90 mt-0.5">Jilid 1 (80/82) • Jilid 2 (83/84) • Jilid 3 (85/86) • Jilid 4 (87/88) • Jilid 5 (89/90) [Hal ≤15 / &gt;15] • Al-Qur'an (≤ Al-Baqarah: 91, &gt; Al-Baqarah: 92)</p>
                             </div>
                             <div class="no-print flex items-center gap-2">
                                 <select id="rekap-kelas-detail-select" onchange="renderRekapKelasNilaiTable()"
@@ -1573,7 +1573,7 @@
                             </table>
                         </div>
                         <div
-                            class="print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            class="no-print print-table-footer px-4 py-2.5 bg-[#f3f6fa] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                             <span id="rekap-kelas-nilai-info">Menampilkan 0 siswa</span>
                             <span>Klik tombol <b>Detail</b> untuk melihat riwayat perkembangan per siswa</span>
                         </div>
@@ -5987,7 +5987,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 <div class="p-3 rounded-lg bg-[#e8f1fb] border border-[#cfe0f5] flex items-center justify-between gap-2">
                     <div>
                         <span class="text-[11px] text-[#104982] block">Nilai Capaian</span>
-                        <span class="text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
+                        <span class="no-print text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
                     </div>
                     <span class="text-xl font-extrabold text-[#104982]">${finalScore !== null ? finalScore : '-'}</span>
                 </div>
@@ -6251,7 +6251,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                         <div class="p-3 rounded-lg bg-[#e8f1fb] border border-[#cfe0f5] flex items-center justify-between gap-2">
                             <div>
                                 <span class="text-[11px] text-[#104982] block">Nilai Capaian</span>
-                                <span class="text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
+                                <span class="no-print text-[10px] font-medium text-slate-600">${scoreRuleHint}</span>
                             </div>
                             <span class="text-xl font-extrabold text-[#104982]">${finalScore !== null ? finalScore : '-'}</span>
                         </div>
