@@ -3391,6 +3391,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
 
         const JUZ_30_SURAHS = QURAN_SURAHS.filter(s => s.no >= 78 && s.no <= 114);
 
+        function getJuz30OrderNo(surahNo) {
+            const no = Number(surahNo) || 0;
+            return no >= 78 && no <= 114 ? (no - 77) : no;
+        }
+
         const ICON_SVG_PENCIL = `<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
         const ICON_SVG_PENCIL_SM = `<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
         const ICON_SVG_TRASH = `<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
@@ -4314,7 +4319,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         ).join('');
 
         const CACHED_JUZ30_OPTIONS_HTML = JUZ_30_SURAHS.map(s =>
-            `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat} Ayat)</option>`
+            `<option value="${s.no}">${getJuz30OrderNo(s.no)}. ${s.name} (${s.ayat} Ayat)</option>`
         ).join('');
 
         function getInlineSurahOptionsHtml(selectedNo = 1) {
@@ -4379,7 +4384,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (mode === 'juz30') {
                 if (no < 78) return '';
                 const s = getSurahByNo(no);
-                return `${s.no}. ${s.name} (${s.ayat} Ayat)`;
+                return `${getJuz30OrderNo(s.no)}. ${s.name} (${s.ayat} Ayat)`;
             }
             const s = getSurahByNo(no || 1);
             return `${s.no}. ${s.name} (${s.ayat})`;
@@ -4396,7 +4401,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 ? list
                 : list.filter(s => {
                     const nameNorm = normalizeMatchText(s.name);
-                    return String(s.no).startsWith(q) || nameNorm.includes(q);
+                    const orderNo = mode === 'juz30' ? getJuz30OrderNo(s.no) : s.no;
+                    return String(orderNo).startsWith(q) || String(s.no).startsWith(q) || nameNorm.includes(q);
                 });
 
             let html = '';
@@ -4410,7 +4416,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             } else {
                 html += filtered.map(s => {
                     const isSel = Number(currentNo) === s.no;
-                    const label = mode === 'juz30' ? `${s.no}. ${s.name} (${s.ayat} Ayat)` : `${s.no}. ${s.name} (${s.ayat})`;
+                    const label = mode === 'juz30'
+                        ? `${getJuz30OrderNo(s.no)}. ${s.name} (${s.ayat} Ayat)`
+                        : `${s.no}. ${s.name} (${s.ayat})`;
                     return `<button type="button" onmousedown="event.preventDefault(); selectSurahComboboxItem(${s.no})" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#e8f1fb] flex items-center justify-between gap-2 transition cursor-pointer ${isSel ? 'bg-[#104982] text-white font-bold' : 'text-slate-800'}"><span class="truncate">${label}</span></button>`;
                 }).join('');
             }
@@ -4500,7 +4508,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 }
                 const list = mode === 'juz30' ? JUZ_30_SURAHS : CAPAIAN_QURAN_SURAHS;
                 const qNorm = normalizeMatchText(q);
-                const match = list.find(s => String(s.no) === qNorm || String(s.no).startsWith(qNorm) || normalizeMatchText(s.name).includes(qNorm));
+                const match = list.find(s => {
+                    const orderNo = mode === 'juz30' ? getJuz30OrderNo(s.no) : s.no;
+                    return String(orderNo) === qNorm || String(orderNo).startsWith(qNorm) || String(s.no) === qNorm || normalizeMatchText(s.name).includes(qNorm);
+                });
                 if (match) {
                     selectSurahComboboxItem(match.no);
                 } else {
@@ -5009,7 +5020,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 <div class="space-y-1">
                                     <input type="hidden" id="inline-hafalan-surah-${idx}" value="${hasHafalan ? hafalanSurahNo : ''}">
                                     <div class="relative">
-                                        <input type="text" id="inline-hafalan-text-${idx}" value="${hasHafalan ? `${hafalanSurahNo}. ${escapeHtmlAttr(getSurahByNo(hafalanSurahNo).name)} (${hafalanMaxAyat} Ayat)` : ''}" placeholder="Ketik / pilih Juz 30..." onfocus="openSurahCombobox(this, ${idx}, 'juz30')" oninput="filterSurahCombobox(this, ${idx}, 'juz30')" onblur="blurSurahCombobox(this, ${idx}, 'juz30')" onkeydown="handleSurahComboboxKey(event, ${idx}, 'juz30')" autocomplete="off" class="app-input w-full h-8 pl-2 pr-6 text-xs font-medium cursor-pointer">
+                                        <input type="text" id="inline-hafalan-text-${idx}" value="${hasHafalan ? `${getJuz30OrderNo(hafalanSurahNo)}. ${escapeHtmlAttr(getSurahByNo(hafalanSurahNo).name)} (${hafalanMaxAyat} Ayat)` : ''}" placeholder="Ketik / pilih Juz 30..." onfocus="openSurahCombobox(this, ${idx}, 'juz30')" oninput="filterSurahCombobox(this, ${idx}, 'juz30')" onblur="blurSurahCombobox(this, ${idx}, 'juz30')" onkeydown="handleSurahComboboxKey(event, ${idx}, 'juz30')" autocomplete="off" class="app-input w-full h-8 pl-2 pr-6 text-xs font-medium cursor-pointer">
                                         <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]">▾</span>
                                     </div>
                                     <div class="flex items-center gap-1.5">
@@ -5110,6 +5121,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (numMatch) {
                 const no = Number(numMatch[1]);
                 if (no >= minNo && no <= maxNo) return no;
+                if (minNo === 78 && maxNo === 114 && no >= 1 && no <= 37) return no + 77;
             }
             const cleanName = normalizeMatchText(str.replace(/\([^)]*\)/g, '').replace(/^\d+\s*/, ''));
             if (!cleanName) return 0;
@@ -5402,7 +5414,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (hafSelect) {
                 hafSelect.innerHTML = `<option value="">-- Belum Hafalan Juz 30 --</option>` +
                     JUZ_30_SURAHS.map(s =>
-                        `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat} Ayat)</option>`
+                        `<option value="${s.no}">${getJuz30OrderNo(s.no)}. ${s.name} (${s.ayat} Ayat)</option>`
                     ).join('');
             }
         }
