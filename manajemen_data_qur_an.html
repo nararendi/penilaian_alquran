@@ -4523,8 +4523,9 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function syncCustomSelectButton(selectEl) {
             if (!selectEl || !selectEl._customBtn) return;
             const labelEl = selectEl._customBtn.querySelector('[data-custom-select-label]');
-            if (labelEl) {
-                labelEl.textContent = getCustomSelectDisplayText(selectEl);
+            const nextText = getCustomSelectDisplayText(selectEl);
+            if (labelEl && labelEl.textContent !== nextText) {
+                labelEl.textContent = nextText;
             }
         }
 
@@ -4627,8 +4628,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             syncCustomSelectButton(selectEl);
         }
 
+        let isUpgradingCustomSelects = false;
+
         function upgradeAllSelectsToCustomDropdown() {
-            document.querySelectorAll('select').forEach(upgradeSingleSelect);
+            if (isUpgradingCustomSelects) return;
+            isUpgradingCustomSelects = true;
+            try {
+                document.querySelectorAll('select').forEach(upgradeSingleSelect);
+            } finally {
+                isUpgradingCustomSelects = false;
+            }
         }
 
         (function initCustomSelectAutoSync() {
@@ -4643,12 +4652,20 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     }
                 });
             }
-            let queued = false;
-            const obs = new MutationObserver(() => {
-                if (queued) return;
-                queued = true;
-                queueMicrotask(() => {
-                    queued = false;
+            let rafId = null;
+            const obs = new MutationObserver((mutations) => {
+                if (isUpgradingCustomSelects) return;
+                const hasSelectMutation = mutations.some(m => {
+                    if (m.target && (m.target.tagName === 'SELECT' || m.target.tagName === 'OPTION')) return true;
+                    for (let i = 0; i < m.addedNodes.length; i++) {
+                        const n = m.addedNodes[i];
+                        if (n.nodeType === 1 && (n.tagName === 'SELECT' || (n.querySelector && n.querySelector('select')))) return true;
+                    }
+                    return false;
+                });
+                if (!hasSelectMutation || rafId !== null) return;
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
                     upgradeAllSelectsToCustomDropdown();
                 });
             });
