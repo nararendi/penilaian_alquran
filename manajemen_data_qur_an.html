@@ -426,9 +426,18 @@
         }
 
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 15mm 14mm;
+            }
+
             body {
                 background: #ffffff !important;
                 color: #0f172a !important;
+            }
+
+            body.print-single-student-only #rekap-nilai-list-card {
+                display: none !important;
             }
 
             aside,
@@ -1516,7 +1525,7 @@
                     </div>
 
                     <!-- Daftar Nilai & Catatan Guru Per Kelas -->
-                    <div class="print-card app-surface-card overflow-hidden">
+                    <div id="rekap-nilai-list-card" class="print-card app-surface-card overflow-hidden">
                         <div
                             class="print-section-title print-bg-emerald bg-[#104982] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
@@ -6347,11 +6356,19 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const metaEl = document.getElementById('rekap-print-meta');
             const currentUser = getCurrentUser();
             const userLabel = currentUser ? currentUser.fullName : '-';
-            let didExpandForPrint = false;
+            const isSingleStudentPrint = (rekapMode === 'nilai' && Boolean(activeRekapDetailNipd));
+            document.body.classList.toggle('print-single-student-only', isSingleStudentPrint);
 
-            if (rekapMode === 'nilai') {
+            if (isSingleStudentPrint) {
+                const st = getScopedMasterSiswa().find(s => String(s.nipd) === String(activeRekapDetailNipd));
+                if (subEl) {
+                    subEl.textContent = st
+                        ? `Laporan Capaian Siswa: ${st.name} (${st.className})`
+                        : 'Laporan Capaian Per Siswa';
+                }
+            } else if (rekapMode === 'nilai') {
                 const classFilter = document.getElementById('rekap-kelas-detail-select')?.value || 'ALL';
-                if (subEl) subEl.textContent = `Rekapan Nilai & Catatan Guru — ${classFilter === 'ALL' ? 'Semua Kelas' : classFilter}`;
+                if (subEl) subEl.textContent = `Rekapan Nilai & Catatan Guru — ${classFilter === 'ALL' ? 'Semua Kelas' : 'Kelas ' + classFilter}`;
             } else {
                 const bulan = document.getElementById('rekap-bulan-select')?.value || sysDate.currentMonthLabel;
                 if (subEl) subEl.textContent = `Rekapan Jumlah Capaian Per Kelas — Periode ${bulan}`;
@@ -6361,10 +6378,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 metaEl.textContent = `Tahun Ajaran ${activeAcademicYear} • Dicetak oleh ${userLabel} pada ${sysDate.formattedDate}`;
             }
             window.print();
-            if (didExpandForPrint) {
-                isPrintingRekap = false;
-                renderRekapanSiswaView();
-            }
+            document.body.classList.remove('print-single-student-only');
         }
 
         function renderRekapanTable() {
