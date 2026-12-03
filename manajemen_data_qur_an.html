@@ -1174,11 +1174,11 @@
                             <thead>
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-2.5 sm:px-3 min-w-[160px]">NIPD & Siswa</th>
-                                    <th class="py-2.5 px-2 w-[104px]">Media *</th>
+                                    <th class="py-2.5 px-2 min-w-[118px] w-[118px]">Media *</th>
                                     <th class="py-2.5 px-2 min-w-[205px]">Isian Capaian</th>
                                     <th class="py-2.5 px-2 min-w-[185px]">Hafalan (Juz 30)</th>
-                                    <th class="py-2.5 px-2 w-[140px]">Record *</th>
-                                    <th class="py-2.5 px-2.5 text-right w-[92px]">Aksi</th>
+                                    <th class="py-2.5 px-2 min-w-[145px] w-[145px]">Record *</th>
+                                    <th class="py-2.5 px-2.5 text-right min-w-[105px] w-[105px]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="capaian-table-body" class="divide-y divide-[#e2ebf3] text-xs">
@@ -4168,7 +4168,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 </div>
                             </td>
                             <td class="py-2.5 px-2 whitespace-nowrap">
-                                <select id="inline-media-${idx}" onchange="onInlineMediaChange(${idx})" class="app-input w-full h-8 px-2 text-xs font-semibold cursor-pointer">
+                                <select id="inline-media-${idx}" onchange="onInlineMediaChange(${idx})" class="app-input w-full min-w-[102px] h-8 px-2 text-xs font-semibold cursor-pointer">
                                     ${mediaSelectHtml}
                                 </select>
                             </td>
@@ -4215,7 +4215,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                                 </div>
                             </td>
                             <td class="py-2.5 px-2 whitespace-nowrap">
-                                <div id="inline-record-wrap-${idx}" class="flex items-center gap-1.5 h-8 px-2 rounded-lg border ${recStyle.wrap} transition">
+                                <div id="inline-record-wrap-${idx}" class="flex items-center gap-1.5 h-8 min-w-[130px] px-2 rounded-lg border ${recStyle.wrap} transition">
                                     <span id="inline-record-dot-${idx}" class="w-2.5 h-2.5 rounded-full ${recStyle.dot} shrink-0"></span>
                                     <select id="inline-record-${idx}" onchange="onInlineRecordColorChange(${idx})" class="w-full bg-transparent text-xs font-semibold focus:outline-none cursor-pointer">
                                         ${recordSelectHtml}
