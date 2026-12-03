@@ -3387,6 +3387,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             return SURAH_BY_NO_MAP.get(Number(no)) || QURAN_SURAHS[0];
         }
 
+        const CAPAIAN_QURAN_SURAHS = QURAN_SURAHS.filter(s => s.no >= 1 && s.no <= 6);
+
         const JUZ_30_SURAHS = QURAN_SURAHS.filter(s => s.no >= 78 && s.no <= 114);
 
         const ICON_SVG_PENCIL = `<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`;
@@ -4307,7 +4309,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 .replace(/>/g, '&gt;');
         }
 
-        const CACHED_SURAH_OPTIONS_HTML = QURAN_SURAHS.map(s =>
+        const CACHED_SURAH_OPTIONS_HTML = CAPAIAN_QURAN_SURAHS.map(s =>
             `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat})</option>`
         ).join('');
 
@@ -4387,7 +4389,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const box = document.getElementById('shared-surah-combobox');
             if (!box || !activeSurahCombo) return;
             const { mode, currentNo } = activeSurahCombo;
-            const list = mode === 'juz30' ? JUZ_30_SURAHS : QURAN_SURAHS;
+            const list = mode === 'juz30' ? JUZ_30_SURAHS : CAPAIAN_QURAN_SURAHS;
             const q = normalizeMatchText(query);
 
             const filtered = !q
@@ -4496,7 +4498,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     selectSurahComboboxItem(0);
                     return;
                 }
-                const list = mode === 'juz30' ? JUZ_30_SURAHS : QURAN_SURAHS;
+                const list = mode === 'juz30' ? JUZ_30_SURAHS : CAPAIAN_QURAN_SURAHS;
                 const qNorm = normalizeMatchText(q);
                 const match = list.find(s => String(s.no) === qNorm || String(s.no).startsWith(qNorm) || normalizeMatchText(s.name).includes(qNorm));
                 if (match) {
@@ -5392,7 +5394,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function initSurahDropdown() {
             const select = document.getElementById('form-surah-select');
             if (select) {
-                select.innerHTML = QURAN_SURAHS.map(s =>
+                select.innerHTML = CAPAIAN_QURAN_SURAHS.map(s =>
                     `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat} Ayat)</option>`
                 ).join('');
             }
