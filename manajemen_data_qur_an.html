@@ -387,6 +387,42 @@
             }
         }
 
+        /* Perbesar kolom pencarian & dropdown pencarian khusus tampilan smartphone */
+        @media (max-width: 767px) {
+            #search-input,
+            #master-search,
+            #pembimbing-search,
+            #rekap-siswa-search,
+            #student-picker-search {
+                height: 2.75rem !important;
+                font-size: 0.9375rem !important;
+            }
+
+            [id^="inline-surah-text-"],
+            [id^="inline-hafalan-text-"] {
+                height: 2.5rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            #shared-surah-combobox {
+                max-height: 52vh !important;
+                padding: 0.375rem !important;
+                font-size: 0.9375rem !important;
+            }
+
+            #shared-surah-combobox button {
+                padding: 0.625rem 0.75rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            #custom-select-search-input {
+                height: 2.5rem !important;
+                font-size: 0.9375rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+        }
+
         .print-only-inline {
             display: none;
         }
@@ -426,7 +462,43 @@
                 display: block !important;
             }
 
-            .print-only-inline {
+            /* Perbesar kolom pencarian & dropdown pencarian khusus tampilan smartphone */
+        @media (max-width: 767px) {
+            #search-input,
+            #master-search,
+            #pembimbing-search,
+            #rekap-siswa-search,
+            #student-picker-search {
+                height: 2.75rem !important;
+                font-size: 0.9375rem !important;
+            }
+
+            [id^="inline-surah-text-"],
+            [id^="inline-hafalan-text-"] {
+                height: 2.5rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            #shared-surah-combobox {
+                max-height: 52vh !important;
+                padding: 0.375rem !important;
+                font-size: 0.9375rem !important;
+            }
+
+            #shared-surah-combobox button {
+                padding: 0.625rem 0.75rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            #custom-select-search-input {
+                height: 2.5rem !important;
+                font-size: 0.9375rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+        }
+
+        .print-only-inline {
                 display: inline !important;
             }
 
@@ -4390,10 +4462,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             const box = document.getElementById('shared-surah-combobox');
             if (!box || !inputEl) return;
             const rect = inputEl.getBoundingClientRect();
-            const width = Math.max(rect.width, 220);
+            const isMobile = window.innerWidth < 768;
+            const targetWidth = isMobile ? Math.max(rect.width, 300) : Math.max(rect.width, 220);
+            const width = Math.min(targetWidth, window.innerWidth - 16);
             const spaceBelow = window.innerHeight - rect.bottom;
-            const openAbove = spaceBelow < 250 && rect.top > spaceBelow;
-            box.style.width = `${Math.min(width, window.innerWidth - 16)}px`;
+            const openAbove = spaceBelow < (isMobile ? 280 : 250) && rect.top > spaceBelow;
+            box.style.width = `${width}px`;
             box.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
             if (openAbove) {
                 box.style.top = 'auto';
