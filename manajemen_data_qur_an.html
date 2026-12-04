@@ -10,8 +10,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS (XLSX) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- SheetJS with Styling (xlsx-js-style) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts: Inter, Plus Jakarta Sans, Amiri & Aref Ruqaa (Arabic Calligraphy) -->
@@ -3706,6 +3706,113 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
         }
 
+        function createStyledExcelSheet(title, subtitle, rows) {
+            const headers = rows.length > 0 ? Object.keys(rows[0]) : ['Keterangan'];
+            const colCount = Math.max(1, headers.length);
+            const thinBorder = {
+                top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+                right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+            };
+            const headerBorder = {
+                top: { style: 'thin', color: { rgb: '0D3C6B' } },
+                bottom: { style: 'medium', color: { rgb: '0D3C6B' } },
+                left: { style: 'thin', color: { rgb: '1E5E9E' } },
+                right: { style: 'thin', color: { rgb: '1E5E9E' } }
+            };
+
+            const titleRow = [title, ...Array(colCount - 1).fill('')];
+            const subRow = [`SMK ASSALAAM BANDUNG • TA ${activeAcademicYear}${subtitle ? ' • ' + subtitle : ''}`, ...Array(colCount - 1).fill('')];
+            const dateRow = [`Dicetak: ${sysDate.formattedDate}`, ...Array(colCount - 1).fill('')];
+            const spacerRow = Array(colCount).fill('');
+
+            const dataAoa = rows.length > 0
+                ? rows.map(r => headers.map(h => r[h] !== undefined && r[h] !== null ? r[h] : ''))
+                : [['Belum ada data untuk ditampilkan', ...Array(colCount - 1).fill('')]];
+
+            const aoa = [titleRow, subRow, dateRow, spacerRow, headers, ...dataAoa];
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: colCount - 1 } }
+            ];
+
+            ws['!rows'] = [
+                { hpt: 26 },
+                { hpt: 19 },
+                { hpt: 18 },
+                { hpt: 8 },
+                { hpt: 26 },
+                ...dataAoa.map(() => ({ hpt: 21 }))
+            ];
+
+            const colWidths = headers.map((h, ci) => {
+                let maxLen = String(h).length;
+                dataAoa.forEach(r => {
+                    const len = String(r[ci] ?? '').length;
+                    if (len > maxLen) maxLen = len;
+                });
+                return { wch: Math.min(44, Math.max(8, maxLen + 4)) };
+            });
+            ws['!cols'] = colWidths;
+
+            for (let c = 0; c < colCount; c++) {
+                const addr0 = XLSX.utils.encode_cell({ r: 0, c });
+                if (ws[addr0]) ws[addr0].s = {
+                    font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: '104982' } },
+                    alignment: { horizontal: 'center', vertical: 'center' },
+                    fill: { fgColor: { rgb: 'E8F1FB' } }
+                };
+                const addr1 = XLSX.utils.encode_cell({ r: 1, c });
+                if (ws[addr1]) ws[addr1].s = {
+                    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '334155' } },
+                    alignment: { horizontal: 'center', vertical: 'center' },
+                    fill: { fgColor: { rgb: 'F8FAFC' } }
+                };
+                const addr2 = XLSX.utils.encode_cell({ r: 2, c });
+                if (ws[addr2]) ws[addr2].s = {
+                    font: { name: 'Calibri', sz: 9.5, italic: true, color: { rgb: '475569' } },
+                    alignment: { horizontal: 'center', vertical: 'center' },
+                    border: { bottom: { style: 'medium', color: { rgb: '104982' } } }
+                };
+                const addrH = XLSX.utils.encode_cell({ r: 4, c });
+                if (ws[addrH]) ws[addrH].s = {
+                    font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+                    fill: { fgColor: { rgb: '104982' } },
+                    alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                    border: headerBorder
+                };
+            }
+
+            for (let rIdx = 0; rIdx < dataAoa.length; rIdx++) {
+                const sheetRow = 5 + rIdx;
+                const rowVals = dataAoa[rIdx];
+                const isTotalRow = rowVals.some(v => String(v).toUpperCase().includes('TOTAL KESELURUHAN'));
+                const bgRgb = isTotalRow ? 'E8F1FB' : (rIdx % 2 === 1 ? 'F8FAFC' : 'FFFFFF');
+
+                for (let c = 0; c < colCount; c++) {
+                    const addr = XLSX.utils.encode_cell({ r: sheetRow, c });
+                    if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+                    const val = rowVals[c];
+                    const hUpper = String(headers[c] || '').toUpperCase();
+                    const isCenterCol = typeof val === 'number' ||
+                        ['NO', 'L/P', 'NILAI', 'JML', 'QUR', 'TOTAL', 'JILID 1', 'JILID 2', 'JILID 3', 'JILID 4', 'JILID 5', 'TGL UPDATE', 'TANGGAL', 'SETORAN KE'].includes(hUpper) ||
+                        hUpper.includes('INDEKS') || hUpper.includes('RATA') || hUpper.includes('JUMLAH') || hUpper.includes('TERCAPAI') || hUpper.includes('TOTAL');
+                    ws[addr].s = {
+                        font: { name: 'Calibri', sz: 10, bold: isTotalRow, color: { rgb: isTotalRow ? '104982' : '0F172A' } },
+                        fill: { fgColor: { rgb: bgRgb } },
+                        alignment: { horizontal: isCenterCol ? 'center' : 'left', vertical: 'center', wrapText: true },
+                        border: thinBorder
+                    };
+                }
+            }
+
+            return ws;
+        }
+
         function exportDashboardIndexExcel() {
             const { rows, levelSummaries, overall } = computeDashboardClassIndexData();
             if (rows.length === 0) {
@@ -3756,8 +3863,8 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             });
 
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Indeks_Per_Kelas");
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Ringkasan_Tingkat");
+            XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("INDEKS KETERCAPAIAN TARGET AL-QUR'AN PER KELAS", "Semua Kelas", detailRows), "Indeks_Per_Kelas");
+            XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("RINGKASAN INDEKS KETERCAPAIAN PER TINGKAT", "Kelas X, XI & XII", summaryRows), "Ringkasan_Tingkat");
             XLSX.writeFile(wb, `Indeks_Ketercapaian_AlQuran_SMK_Assalaam_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
             showToast("File Excel Indeks Ketercapaian Semua Kelas berhasil diunduh");
         }
@@ -4859,8 +4966,14 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             if (recordFilter !== 'ALL') parts.push(recordFilter);
             parts.push(`TA_${activeAcademicYear.replace('/', '-')}`);
 
+            const filterDesc = [
+                classFilter === 'ALL' ? 'Semua Kelas' : `Kelas ${classFilter}`,
+                mediaFilter === 'ALL' ? 'Semua Media' : mediaFilter,
+                recordFilter === 'ALL' ? 'Semua Record' : (recordFilter === 'merah' ? 'Mengulang (Merah)' : 'Lanjut (Hijau)')
+            ].join(' | ');
+
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows), "Data_Capaian");
+            XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("DATA CAPAIAN SISWA MAPEL AL-QUR'AN", filterDesc, exportRows), "Data_Capaian");
             XLSX.writeFile(wb, `${parts.join('_')}.xlsx`);
             showToast(`Berhasil mengunduh ${filtered.length} data capaian siswa`);
         }
@@ -6642,10 +6755,11 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     });
                 });
 
+                const clsLabel = classFilter === 'ALL' ? 'Semua Kelas' : `Kelas ${classFilter}`;
                 const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentNilaiRows), "Rekapan_Nilai_Siswa");
+                XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("REKAPAN NILAI & CATATAN GURU MAPEL AL-QUR'AN", clsLabel, studentNilaiRows), "Rekapan_Nilai_Siswa");
                 if (detailRows.length > 0) {
-                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Riwayat_Setoran");
+                    XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("RIWAYAT SETORAN CAPAIAN SISWA", clsLabel, detailRows), "Riwayat_Setoran");
                 }
                 const clsSuffix = classFilter === 'ALL' ? 'Semua_Kelas' : classFilter.replace(/[^a-zA-Z0-9]+/g, '_');
                 XLSX.writeFile(wb, `Rekapan_Nilai_${clsSuffix}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
@@ -6702,9 +6816,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                     };
                 });
 
+            const clsLabel = classFilter === 'ALL' ? 'Semua Kelas' : `Kelas ${classFilter}`;
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows), "Rekapan_Capaian");
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentNilaiRows), "Daftar_Nilai_Catatan_Siswa");
+            XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("REKAPAN JUMLAH CAPAIAN MAPEL AL-QUR'AN PER KELAS", `Periode ${bulan}`, exportRows), "Rekapan_Capaian");
+            XLSX.utils.book_append_sheet(wb, createStyledExcelSheet("DAFTAR NILAI & CATATAN GURU PER KELAS", clsLabel, studentNilaiRows), "Daftar_Nilai_Catatan_Siswa");
             XLSX.writeFile(wb, `Rekapan_Capaian_SMK_Assalaam_${bulan.replace(/\s+/g, '_')}_TA_${activeAcademicYear.replace('/', '-')}.xlsx`);
             showToast("File Excel Rekapan berhasil diunduh");
         }
