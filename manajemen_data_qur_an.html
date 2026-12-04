@@ -3433,7 +3433,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function formatCapaianText(row) {
             if (row.media === "Al-Qur'an") {
                 const surah = getSurahByNo(row.surahNo);
-                return `QS. ${surah.name} : Ayat ${row.ayat} (${row.actual} Juz)`;
+                return `QS. ${surah.name} : Ayat ${row.ayat}`;
             }
             return `${row.media} — Hal. ${row.jilidPage || 1}${row.jilidNote ? ` (${row.jilidNote})` : ''}`;
         }
