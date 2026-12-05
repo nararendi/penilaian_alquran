@@ -2681,8 +2681,12 @@
             });
         }
 
+        function isMobileSmartphoneDevice() {
+            return window.innerWidth < 768 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        }
+
         function recordAppBackgroundState() {
-            if (!getCurrentUser()) return;
+            if (!isMobileSmartphoneDevice() || !getCurrentUser()) return;
             if (!localStorage.getItem(BG_TIMESTAMP_KEY)) {
                 localStorage.setItem(BG_TIMESTAMP_KEY, String(Date.now()));
             }
@@ -2696,6 +2700,10 @@
         }
 
         function checkSessionTimeoutOnResume(isInitialLoad = false) {
+            if (!isMobileSmartphoneDevice()) {
+                clearAppBackgroundState();
+                return true;
+            }
             const bgTsRaw = localStorage.getItem(BG_TIMESTAMP_KEY);
             if (!bgTsRaw) return true;
 
