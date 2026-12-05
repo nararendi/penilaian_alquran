@@ -4713,16 +4713,16 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         }
 
         function resolveDefaultTeacherForStudent(nipd) {
-            const existingCap = capaianData.find(c => String(c.nipd) === String(nipd));
             const currentUser = getCurrentUser();
-            if (currentUser && currentUser.role !== 'Super User') return currentUser.fullName;
+            if (currentUser && currentUser.fullName) return currentUser.fullName;
+            const existingCap = capaianData.find(c => String(c.nipd) === String(nipd));
             const student = masterSiswa.find(s => String(s.nipd) === String(nipd));
             if (student) {
                 const pembimbing = masterPembimbing.find(p => (p.classes || []).includes(student.className));
                 if (pembimbing && pembimbing.name) return pembimbing.name;
             }
             if (existingCap && existingCap.teacher) return existingCap.teacher;
-            return currentUser ? currentUser.fullName : '';
+            return '';
         }
 
         function onInlineRowDirty(idx) {
@@ -5901,12 +5901,12 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             document.getElementById('preview-gender').textContent = student.gender === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)';
             document.getElementById('preview-class').textContent = student.className;
 
-            const pembimbing = masterPembimbing.find(p => (p.classes || []).includes(student.className));
-            if (!isSuperUser()) {
-                const user = getCurrentUser();
-                if (user) document.getElementById('form-teacher').value = user.fullName;
-            } else if (pembimbing) {
-                document.getElementById('form-teacher').value = pembimbing.name;
+            const user = getCurrentUser();
+            if (user && user.fullName) {
+                document.getElementById('form-teacher').value = user.fullName;
+            } else {
+                const pembimbing = masterPembimbing.find(p => (p.classes || []).includes(student.className));
+                if (pembimbing) document.getElementById('form-teacher').value = pembimbing.name;
             }
 
             document.getElementById('student-picker-dropdown').classList.add('hidden');
@@ -5962,6 +5962,10 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
                 title.textContent = "Input Setoran Capaian Siswa";
                 document.getElementById('edit-id').value = "";
                 document.getElementById('setoran-form').reset();
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.fullName) {
+                    document.getElementById('form-teacher').value = currentUser.fullName;
+                }
                 const dateEl = document.getElementById('form-date-iso');
                 if (dateEl) dateEl.value = sysDate.todayISO;
                 document.getElementById('form-nipd').value = "";
