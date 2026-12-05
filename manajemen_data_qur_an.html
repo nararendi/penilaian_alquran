@@ -2590,16 +2590,13 @@
             localStorage.removeItem(BG_LAST_ROUTE_KEY);
         }
 
-        const HISTORY_GUARD_DEPTH = 5;
         let lastBackToastAt = 0;
 
-        function ensureHistoryGuard(forceTopUp = false) {
+        function ensureHistoryGuard(forcePush = false) {
             if (!window.history || !window.history.pushState) return;
             try {
-                const currentSlot = Number(window.history.state?.guardSlot || 0);
-                if (!forceTopUp && currentSlot >= HISTORY_GUARD_DEPTH) return;
-                for (let slot = currentSlot + 1; slot <= HISTORY_GUARD_DEPTH; slot++) {
-                    window.history.pushState({ appGuard: true, guardSlot: slot, ts: Date.now() }, '', window.location.href);
+                if (forcePush || !window.history.state || !window.history.state.appGuard) {
+                    window.history.pushState({ appGuard: true, ts: Date.now() }, '', window.location.href);
                 }
             } catch (e) { }
         }
