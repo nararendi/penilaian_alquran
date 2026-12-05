@@ -2386,7 +2386,7 @@
 
         const sysDate = getSystemDateInfo();
         const SESSION_ACTIVE_TA_KEY = 'smk_assalaam_session_active_ta';
-        let activeAcademicYear = sessionStorage.getItem(SESSION_ACTIVE_TA_KEY) || sysDate.currentAcademicYear;
+        let activeAcademicYear = localStorage.getItem(SESSION_ACTIVE_TA_KEY) || sysDate.currentAcademicYear;
 
         // ==========================================
         // 2. DATABASE 114 SURAH AL-QUR'AN LENGKAP
@@ -2575,14 +2575,14 @@
             sessionStorage.setItem(SESSION_TAB_GUARD_KEY, currentTabGuardId);
         }
         let tabGuardChannel = null;
-        let loggedInUserId = sessionStorage.getItem(SESSION_USER_KEY) ? Number(sessionStorage.getItem(SESSION_USER_KEY)) : null;
+        let loggedInUserId = localStorage.getItem(SESSION_USER_KEY) ? Number(localStorage.getItem(SESSION_USER_KEY)) : null;
 
         function clearTabSessionStorage() {
             loggedInUserId = null;
             activeTab = 'dashboard';
-            sessionStorage.removeItem(SESSION_USER_KEY);
-            sessionStorage.removeItem(SESSION_ACTIVE_TAB_KEY);
-            sessionStorage.removeItem(SESSION_ACTIVE_TA_KEY);
+            localStorage.removeItem(SESSION_USER_KEY);
+            localStorage.removeItem(SESSION_ACTIVE_TAB_KEY);
+            localStorage.removeItem(SESSION_ACTIVE_TA_KEY);
         }
 
         const BG_TIMESTAMP_KEY = 'smk_assalaam_bg_timestamp';
@@ -2717,7 +2717,7 @@
 
             if (!Number.isFinite(bgTs) || elapsed > SESSION_TIMEOUT_MS) {
                 clearAppBackgroundState();
-                if (getCurrentUser() || sessionStorage.getItem(SESSION_USER_KEY)) {
+                if (getCurrentUser() || localStorage.getItem(SESSION_USER_KEY)) {
                     stopRealtimeSyncLoop();
                     clearTabSessionStorage();
                     showLoginScreen();
@@ -2730,7 +2730,7 @@
             localStorage.removeItem(BG_TIMESTAMP_KEY);
             if (getCurrentUser() && lastRoute && lastRoute.tab) {
                 activeTab = lastRoute.tab;
-                sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, lastRoute.tab);
+                localStorage.setItem(SESSION_ACTIVE_TAB_KEY, lastRoute.tab);
                 if (lastRoute.tab === 'rekapan' && lastRoute.rekapMode) {
                     rekapMode = lastRoute.rekapMode;
                 }
@@ -2837,7 +2837,7 @@
             appShellEl.classList.remove('hidden', 'app-shell-enter');
             void appShellEl.offsetWidth;
             appShellEl.classList.add('app-shell-enter');
-            const savedTab = sessionStorage.getItem(SESSION_ACTIVE_TAB_KEY);
+            const savedTab = localStorage.getItem(SESSION_ACTIVE_TAB_KEY);
             if (savedTab) activeTab = savedTab;
             ensurePembimbingUsersSynced();
             applyRoleUIState();
@@ -2918,9 +2918,9 @@
 
             loggedInUserId = matched.id;
             activeTab = 'dashboard';
-            sessionStorage.setItem(SESSION_USER_KEY, String(matched.id));
-            sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, 'dashboard');
-            sessionStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
+            localStorage.setItem(SESSION_USER_KEY, String(matched.id));
+            localStorage.setItem(SESSION_ACTIVE_TAB_KEY, 'dashboard');
+            localStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
             clearAppBackgroundState();
             document.getElementById('login-username').value = '';
             document.getElementById('login-password').value = '';
@@ -3526,7 +3526,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         function handleAcademicYearChange() {
             activeAcademicYear = document.getElementById('academic-year-select').value;
             if (loggedInUserId) {
-                sessionStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
+                localStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
             }
             const loaded = loadDataForTA(activeAcademicYear);
             masterSiswa = loaded.masterSiswa;
@@ -3609,7 +3609,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
             activeTab = tabName;
             if (loggedInUserId) {
-                sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, tabName);
+                localStorage.setItem(SESSION_ACTIVE_TAB_KEY, tabName);
             }
             const views = ['dashboard', 'master', 'pembimbing', 'capaian', 'rekapan', 'setting'];
             views.forEach(v => {
@@ -7469,7 +7469,7 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
         });
 
         window.addEventListener('pageshow', (event) => {
-            if (event.persisted && !sessionStorage.getItem(SESSION_USER_KEY)) {
+            if (event.persisted && !localStorage.getItem(SESSION_USER_KEY)) {
                 loggedInUserId = null;
                 showLoginScreen();
                 return;
