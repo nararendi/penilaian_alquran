@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>DATA CAPAIAN MAPEL AL QURAN SMK ASSALAAM</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Cpath d='M10,36 A22,22 0 0,1 54,36 Z' fill='%23f4ea00'/%3E%3Ctext x='9' y='34' font-family='Arial,sans-serif' font-weight='800' font-size='15' fill='%231e3186'%3ESMK%3C/text%3E%3Crect x='10' y='40' width='44' height='10' rx='2' fill='%230076bd'/%3E%3Cpath d='M42,14 L38,19 L46,19 Z' fill='%230076bd'/%3E%3Crect x='39' y='20' width='6' height='22' fill='%230076bd'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
@@ -346,8 +346,8 @@
             box-shadow: inset 4px 0 0 #d97706;
         }
 
-        /* Freeze kolom NIPD & Siswa khusus Smartphone Portrait; Landscape mengikuti tampilan Desktop */
-        @media (max-width: 767px) and (orientation: portrait) {
+        /* Freeze kolom NIPD & Siswa khusus Tablet/Phablet Portrait (640px-767px); < 640px menjadi 1 kolom card vertikal */
+        @media (min-width: 640px) and (max-width: 767px) and (orientation: portrait) {
             .capaian-inline-table th:nth-child(1),
             .capaian-inline-table td:nth-child(1) {
                 position: sticky;
@@ -418,6 +418,125 @@
                 font-size: 1rem !important;
                 padding-left: 0.875rem !important;
                 padding-right: 0.875rem !important;
+            }
+        }
+
+        /* Audit Mobile (< 640px & < 480px): Anti-overflow, Safe-area, Card 1 Kolom, Touch Target >= 44px */
+        @media screen and (max-width: 639px) {
+            html,
+            body {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            #app-shell {
+                max-width: 100%;
+                overflow-x: hidden;
+                padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+            }
+
+            .app-main-wrap,
+            main,
+            section {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            #app-shell header {
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-left: env(safe-area-inset-left, 0px);
+                padding-right: env(safe-area-inset-right, 0px);
+            }
+
+            .mobile-bottom-nav {
+                padding-bottom: max(0.375rem, env(safe-area-inset-bottom, 0px)) !important;
+                padding-left: max(0.25rem, env(safe-area-inset-left, 0px)) !important;
+                padding-right: max(0.25rem, env(safe-area-inset-right, 0px)) !important;
+            }
+
+            .mobile-bottom-nav .mobile-nav-tab {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            /* Konversi tabel menjadi susunan card vertikal 1 kolom di mobile */
+            .mobile-card-table {
+                display: block;
+                width: 100%;
+            }
+
+            .mobile-card-table thead {
+                display: none;
+            }
+
+            .mobile-card-table tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                padding: 0.75rem;
+                background: #f8fafc;
+            }
+
+            .mobile-card-table tbody tr {
+                display: flex;
+                flex-direction: column;
+                gap: 0.625rem;
+                background: #ffffff;
+                border: 1px solid #dbe4ee;
+                border-radius: 0.875rem;
+                padding: 0.875rem;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            }
+
+            .mobile-card-table tbody td {
+                display: block;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                border: none !important;
+                text-align: left !important;
+                white-space: normal !important;
+                position: static !important;
+                box-shadow: none !important;
+            }
+
+            /* Tombol & input ramah sentuhan jari (>= 44px) dengan jarak lega */
+            #app-shell main button:not(.no-touch-expand),
+            #app-shell main input:not([type="checkbox"]):not([type="radio"]):not(.sr-only),
+            #app-shell main select,
+            #app-shell main [data-custom-select-btn],
+            .modal-panel button:not(.no-touch-expand),
+            .modal-panel input:not([type="checkbox"]):not([type="radio"]):not(.sr-only),
+            .modal-panel [data-custom-select-btn] {
+                min-height: 44px !important;
+                font-size: 1rem !important;
+            }
+
+            .capaian-inline-table [id^="inline-record-wrap-"] {
+                min-height: 44px !important;
+                height: auto !important;
+            }
+
+            .capaian-inline-table [id^="inline-record-wrap-"] [data-custom-select-btn] {
+                min-height: 42px !important;
+                border: none !important;
+            }
+
+            .capaian-inline-table [id^="inline-save-btn-"] {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media screen and (max-width: 479px) {
+            .stagger-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 0.75rem !important;
+            }
+
+            .app-surface-card {
+                border-radius: 0.875rem !important;
             }
         }
 
@@ -654,7 +773,7 @@
 
     <!-- ==================== HALAMAN LOGIN UTAMA (SPLIT CARD ALA REFERENSI, STATIS & CENTER) ==================== -->
     <div id="login-screen"
-        class="hidden h-screen h-[100dvh] overflow-hidden flex-col items-center justify-center bg-[#eef2f6] p-3 sm:p-6 relative">
+        class="hidden min-h-screen min-h-[100dvh] overflow-y-auto overflow-x-hidden flex-col items-center justify-center bg-[#eef2f6] p-3 sm:p-6 relative">
         <div
             class="modal-panel w-full max-w-[880px] rounded-3xl bg-gradient-to-br from-[#0d4a8a] via-[#135ba6] to-[#1b6fc7] shadow-2xl shadow-[#104982]/25 overflow-hidden relative">
             <!-- Ornamen Bola & Lengkungan Biru Halus di dalam Kartu -->
@@ -926,7 +1045,7 @@
 
             <!-- Bottom Navigation Bar (Khusus Smartphone) -->
             <nav
-                class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#104982] border-t border-white/15 px-1 py-1.5 flex items-center justify-around shadow-2xl">
+                class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#104982] border-t border-white/15 px-1 py-1.5 flex items-center justify-around shadow-2xl">
                 <button onclick="switchTab('dashboard')" id="mob-tab-dashboard"
                     class="mobile-nav-tab mobile-nav-active flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] gap-0.5 transition cursor-pointer">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -1141,7 +1260,7 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <table class="mobile-card-table w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-3 sm:px-4 w-12">No</th>
@@ -1222,7 +1341,7 @@
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="mobile-card-table w-full text-left border-collapse">
                             <thead>
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-3 sm:px-4 w-12">No</th>
@@ -1282,7 +1401,7 @@
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="mobile-card-table w-full text-left border-collapse">
                             <thead>
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-3 sm:px-4 w-12">No</th>
@@ -1358,7 +1477,7 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="capaian-inline-table w-full text-left border-collapse">
+                        <table class="capaian-inline-table mobile-card-table w-full text-left border-collapse">
                             <thead>
                                 <tr class="app-table-head text-[11px] font-bold uppercase tracking-wider">
                                     <th class="py-2.5 px-2.5 sm:px-3 min-w-[150px]">Siswa & Kelas</th>
@@ -1522,7 +1641,7 @@
                                 </button>
                             </div>
                             <div class="print-card overflow-x-auto border border-[#e2e8f0] rounded-lg">
-                                <table class="w-full text-left border-collapse text-xs">
+                                <table class="mobile-card-table w-full text-left border-collapse text-xs">
                                     <thead>
                                         <tr class="app-table-head text-[11px] font-bold uppercase">
                                             <th class="py-2.5 px-3">No</th>
@@ -1557,7 +1676,7 @@
                             </div>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs">
+                            <table class="mobile-card-table w-full text-left border-collapse text-xs">
                                 <thead>
                                     <tr class="app-table-head font-bold uppercase text-[11px]">
                                         <th class="py-2.5 px-3 w-10">No</th>
@@ -1707,7 +1826,7 @@
                         </div>
 
                         <div class="overflow-x-auto flex-1 border border-[#e6ecf2] rounded-lg">
-                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <table class="mobile-card-table w-full text-left border-collapse text-xs sm:text-sm">
                                 <thead>
                                     <tr class="app-table-head text-[11px] font-bold uppercase">
                                         <th class="py-2.5 px-3">Nama & Akun</th>
