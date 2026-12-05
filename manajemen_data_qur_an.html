@@ -2287,6 +2287,30 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 5: KONFIRMASI LOGOUT ==================== -->
+    <div id="logout-confirm-modal" onclick="if(event.target===this)closeLogoutModal()"
+        class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="modal-panel bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-[#e2e8f0] text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200">
+                <i data-lucide="log-out" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Konfirmasi Logout</h3>
+                <p class="text-xs sm:text-sm text-slate-600">Apakah Anda ingin logout dari aplikasi?</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeLogoutModal()"
+                    class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+                    Tidak
+                </button>
+                <button type="button" onclick="confirmLogout()"
+                    class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition cursor-pointer">
+                    Ya, Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
         // 1. KALENDER PENDIDIKAN & TANGGAL BERJALAN
@@ -2581,6 +2605,11 @@
         }
 
         function closeAnyOpenOverlay() {
+            const logoutModal = document.getElementById('logout-confirm-modal');
+            if (logoutModal && !logoutModal.classList.contains('hidden')) {
+                closeLogoutModal();
+                return true;
+            }
             const combo = document.getElementById('shared-surah-combobox');
             if (combo && !combo.classList.contains('hidden')) {
                 closeSurahCombobox();
@@ -2891,6 +2920,25 @@
         }
 
         function handleLogout() {
+            const modal = document.getElementById('logout-confirm-modal');
+            if (!modal) {
+                confirmLogout();
+                return;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logout-confirm-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmLogout() {
+            closeLogoutModal();
             stopRealtimeSyncLoop();
             clearAppBackgroundState();
             clearTabSessionStorage();
@@ -3008,7 +3056,7 @@
         }
 
         function hasOpenModal() {
-            return ['setoran-modal', 'master-modal', 'pembimbing-modal', 'user-modal'].some(id => {
+            return ['setoran-modal', 'master-modal', 'pembimbing-modal', 'user-modal', 'logout-confirm-modal'].some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains('hidden');
             });
