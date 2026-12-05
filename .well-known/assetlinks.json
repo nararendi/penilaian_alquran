@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.penilaianalquran.twa",
+      "sha256_cert_fingerprints": [
+        "2A:5F:2F:4D:BC:15:55:37:9A:BA:55:21:53:55:61:2A:C0:10:18:21:3D:2F:48:E6:43:76:92:44:BC:1A:45:64"
+      ]
+    }
+  }
+]
