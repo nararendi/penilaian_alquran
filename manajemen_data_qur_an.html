@@ -2566,11 +2566,16 @@
             localStorage.removeItem(BG_LAST_ROUTE_KEY);
         }
 
-        function ensureHistoryGuard() {
+        const HISTORY_GUARD_DEPTH = 5;
+        let lastBackToastAt = 0;
+
+        function ensureHistoryGuard(forceTopUp = false) {
             if (!window.history || !window.history.pushState) return;
             try {
-                if (!window.history.state || !window.history.state.appGuard) {
-                    window.history.pushState({ appGuard: true, ts: Date.now() }, '', window.location.href);
+                const currentSlot = Number(window.history.state?.guardSlot || 0);
+                if (!forceTopUp && currentSlot >= HISTORY_GUARD_DEPTH) return;
+                for (let slot = currentSlot + 1; slot <= HISTORY_GUARD_DEPTH; slot++) {
+                    window.history.pushState({ appGuard: true, guardSlot: slot, ts: Date.now() }, '', window.location.href);
                 }
             } catch (e) { }
         }
@@ -2615,14 +2620,20 @@
         }
 
         function initBackButtonGuard() {
-            ensureHistoryGuard();
+            ensureHistoryGuard(true);
             if (backGuardInitialized) return;
             backGuardInitialized = true;
+
+            // Pastikan setiap sentuhan/klik user mengisi ulang buffer history (agar tidak dianggap skippable oleh Chrome Android)
+            const replenishOnGesture = () => {
+                if (getCurrentUser()) ensureHistoryGuard(false);
+            };
+            document.addEventListener('pointerdown', replenishOnGesture, { passive: true });
+            document.addEventListener('keydown', replenishOnGesture, { passive: true });
+
             window.addEventListener('popstate', () => {
-                // Tahan state history agar tombol Back tidak mengeluarkan pengguna dari aplikasi
-                try {
-                    window.history.pushState({ appGuard: true, ts: Date.now() }, '', window.location.href);
-                } catch (e) { }
+                // Langsung isi ulang buffer history agar Back 2x cepat tetap tertahan di dalam aplikasi
+                ensureHistoryGuard(true);
 
                 if (!getCurrentUser()) return;
                 if (closeAnyOpenOverlay()) return;
@@ -2631,7 +2642,11 @@
                     switchTab('dashboard');
                     return;
                 }
-                showToast("Gunakan tombol Log Out untuk keluar dari aplikasi", "info");
+                const now = Date.now();
+                if (now - lastBackToastAt > 1200) {
+                    lastBackToastAt = now;
+                    showToast("Gunakan tombol Log Out untuk keluar dari aplikasi", "info");
+                }
             });
         }
 
