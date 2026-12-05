@@ -2556,6 +2556,137 @@
             sessionStorage.removeItem(SESSION_ACTIVE_TA_KEY);
         }
 
+        const BG_TIMESTAMP_KEY = 'smk_assalaam_bg_timestamp';
+        const BG_LAST_ROUTE_KEY = 'smk_assalaam_bg_last_route';
+        const SESSION_TIMEOUT_MS = 60 * 1000; // 1 menit (60.000 ms)
+        let backGuardInitialized = false;
+
+        function clearAppBackgroundState() {
+            localStorage.removeItem(BG_TIMESTAMP_KEY);
+            localStorage.removeItem(BG_LAST_ROUTE_KEY);
+        }
+
+        function ensureHistoryGuard() {
+            if (!window.history || !window.history.pushState) return;
+            try {
+                if (!window.history.state || !window.history.state.appGuard) {
+                    window.history.pushState({ appGuard: true, ts: Date.now() }, '', window.location.href);
+                }
+            } catch (e) { }
+        }
+
+        function closeAnyOpenOverlay() {
+            const combo = document.getElementById('shared-surah-combobox');
+            if (combo && !combo.classList.contains('hidden')) {
+                closeSurahCombobox();
+                return true;
+            }
+            const picker = document.getElementById('student-picker-dropdown');
+            if (picker && !picker.classList.contains('hidden')) {
+                picker.classList.add('hidden');
+                return true;
+            }
+            const setoranModal = document.getElementById('setoran-modal');
+            if (setoranModal && !setoranModal.classList.contains('hidden')) {
+                closeSetoranModal();
+                return true;
+            }
+            const masterModal = document.getElementById('master-modal');
+            if (masterModal && !masterModal.classList.contains('hidden')) {
+                closeMasterModal();
+                return true;
+            }
+            const pembimbingModal = document.getElementById('pembimbing-modal');
+            if (pembimbingModal && !pembimbingModal.classList.contains('hidden')) {
+                closePembimbingModal();
+                return true;
+            }
+            const userModal = document.getElementById('user-modal');
+            if (userModal && !userModal.classList.contains('hidden')) {
+                closeUserModal();
+                return true;
+            }
+            const detailCard = document.getElementById('rekap-single-student-card');
+            if (activeTab === 'rekapan' && detailCard && !detailCard.classList.contains('hidden')) {
+                closeRekapNilaiDetail();
+                return true;
+            }
+            return false;
+        }
+
+        function initBackButtonGuard() {
+            ensureHistoryGuard();
+            if (backGuardInitialized) return;
+            backGuardInitialized = true;
+            window.addEventListener('popstate', () => {
+                // Tahan state history agar tombol Back tidak mengeluarkan pengguna dari aplikasi
+                try {
+                    window.history.pushState({ appGuard: true, ts: Date.now() }, '', window.location.href);
+                } catch (e) { }
+
+                if (!getCurrentUser()) return;
+                if (closeAnyOpenOverlay()) return;
+
+                if (activeTab !== 'dashboard') {
+                    switchTab('dashboard');
+                    return;
+                }
+                showToast("Gunakan tombol Log Out untuk keluar dari aplikasi", "info");
+            });
+        }
+
+        function recordAppBackgroundState() {
+            if (!getCurrentUser()) return;
+            if (!localStorage.getItem(BG_TIMESTAMP_KEY)) {
+                localStorage.setItem(BG_TIMESTAMP_KEY, String(Date.now()));
+            }
+            try {
+                localStorage.setItem(BG_LAST_ROUTE_KEY, JSON.stringify({
+                    url: window.location.pathname + window.location.search + window.location.hash,
+                    tab: activeTab,
+                    rekapMode: typeof rekapMode !== 'undefined' ? rekapMode : 'kelas'
+                }));
+            } catch (e) { }
+        }
+
+        function checkSessionTimeoutOnResume(isInitialLoad = false) {
+            const bgTsRaw = localStorage.getItem(BG_TIMESTAMP_KEY);
+            if (!bgTsRaw) return true;
+
+            const bgTs = Number(bgTsRaw);
+            const elapsed = Date.now() - bgTs;
+            let lastRoute = null;
+            try {
+                const rawRoute = localStorage.getItem(BG_LAST_ROUTE_KEY);
+                if (rawRoute) lastRoute = JSON.parse(rawRoute);
+            } catch (e) { }
+
+            if (!Number.isFinite(bgTs) || elapsed > SESSION_TIMEOUT_MS) {
+                clearAppBackgroundState();
+                if (getCurrentUser() || sessionStorage.getItem(SESSION_USER_KEY)) {
+                    stopRealtimeSyncLoop();
+                    clearTabSessionStorage();
+                    showLoginScreen();
+                    showToast("Sesi berakhir otomatis (aplikasi ditinggalkan > 1 menit). Silakan login kembali.", "error");
+                }
+                return false;
+            }
+
+            // Selisih <= 1 menit: pertahankan sesi & tampilkan halaman terakhir yang dibuka
+            localStorage.removeItem(BG_TIMESTAMP_KEY);
+            if (getCurrentUser() && lastRoute && lastRoute.tab) {
+                activeTab = lastRoute.tab;
+                sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, lastRoute.tab);
+                if (lastRoute.tab === 'rekapan' && lastRoute.rekapMode) {
+                    rekapMode = lastRoute.rekapMode;
+                }
+                if (!isInitialLoad) {
+                    switchTab(activeTab);
+                }
+            }
+            return true;
+        }
+
         function initTabGuardListener() {
             if (typeof BroadcastChannel === 'undefined' || tabGuardChannel) return;
             try {
@@ -2645,6 +2776,7 @@
 
         function showAppShell() {
             initTabGuardListener();
+            initBackButtonGuard();
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('flex');
             const appShellEl = document.getElementById('app-shell');
@@ -2735,6 +2867,7 @@
             sessionStorage.setItem(SESSION_USER_KEY, String(matched.id));
             sessionStorage.setItem(SESSION_ACTIVE_TAB_KEY, 'dashboard');
             sessionStorage.setItem(SESSION_ACTIVE_TA_KEY, activeAcademicYear);
+            clearAppBackgroundState();
             document.getElementById('login-username').value = '';
             document.getElementById('login-password').value = '';
 
@@ -2744,6 +2877,7 @@
 
         function handleLogout() {
             stopRealtimeSyncLoop();
+            clearAppBackgroundState();
             clearTabSessionStorage();
             showLoginScreen();
             showToast("Anda telah keluar dari aplikasi", "info");
@@ -7245,19 +7379,35 @@ function jsonResponse(obj) { return ContentService.createTextOutput(JSON.stringi
             }
         });
 
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                recordAppBackgroundState();
+            } else if (document.visibilityState === 'visible') {
+                checkSessionTimeoutOnResume(false);
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            recordAppBackgroundState();
+        });
+
         window.addEventListener('pageshow', (event) => {
             if (event.persisted && !sessionStorage.getItem(SESSION_USER_KEY)) {
                 loggedInUserId = null;
                 showLoginScreen();
+                return;
             }
+            checkSessionTimeoutOnResume(false);
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
             initCalendarAndTA();
             initSurahDropdown();
             upgradeAllSelectsToCustomDropdown();
+            initBackButtonGuard();
             const isTabOwner = await verifyNotDuplicatedTab();
-            if (isTabOwner && getCurrentUser()) {
+            const sessionValid = checkSessionTimeoutOnResume(true);
+            if (isTabOwner && sessionValid && getCurrentUser()) {
                 // Langsung tampilkan aplikasi saat refresh tanpa menunggu fetch Cloud agar tidak sempat berkedip ke halaman login
                 showAppShell();
                 if (appSettings.sync.webhookUrl) {
