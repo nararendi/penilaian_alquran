@@ -991,73 +991,72 @@
         <div class="app-main-wrap md:pl-60 flex-1 flex flex-col min-w-0">
             <!-- Header Top Bar -->
             <header class="bg-[#eef2f6]/95 backdrop-blur-sm border-b border-[#dde5ef] sticky top-0 z-20">
-                <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3">
+                <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                        <!-- Judul & Subtitle -->
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div
-                                class="md:hidden w-12 h-9 flex items-center justify-center shrink-0">
-                                <svg class="w-full h-full" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
-                                    <use href="#smk-assalaam-logo"></use>
-                                </svg>
+                        <!-- Baris 1 Mobile / Kiri Desktop: Logo, Judul & Logout Mobile -->
+                        <div class="flex items-center justify-between gap-2.5 min-w-0">
+                            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                                <div class="md:hidden w-11 h-8 flex items-center justify-center shrink-0">
+                                    <svg class="w-full h-full" viewBox="0 0 360 218" role="img" aria-label="Logo SMK Assalaam">
+                                        <use href="#smk-assalaam-logo"></use>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h1
+                                        class="text-[13px] sm:text-base font-extrabold text-slate-900 tracking-tight uppercase truncate">
+                                        DATA CAPAIAN MAPEL AL QURAN SMK ASSALAAM</h1>
+                                    <p id="header-scope-subtitle"
+                                        class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
+                                        Sistem Monitoring Capaian Pembelajaran Al-Qur'an &amp; Jilid 1–5
+                                    </p>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <h1
-                                    class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight uppercase truncate">
-                                    DATA CAPAIAN MAPEL AL QURAN SMK ASSALAAM</h1>
-                                <p id="header-scope-subtitle"
-                                    class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
-                                    Sistem Monitoring Capaian Pembelajaran Al-Qur'an & Jilid 1–5
-                                </p>
-                            </div>
+
+                            <button type="button" onclick="handleLogout()"
+                                class="md:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-[#dbe4ee] transition cursor-pointer shrink-0 shadow-2xs"
+                                title="Keluar / Logout" aria-label="Keluar / Logout">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                            </button>
                         </div>
 
-                        <!-- Bar Kontrol Kanan: Tanggal, TA, Cloud, Logout (Mobile), Input Setoran -->
-                        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 shrink-0">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <!-- Indikator Tanggal Berjalan -->
-                                <div
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 whitespace-nowrap shadow-2xs">
-                                    <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#104982] shrink-0"></i>
-                                    <span id="live-current-date">Memuat tanggal...</span>
-                                </div>
+                        <!-- Bar Kontrol: Grid 2x2 Rapi di Smartphone, Flex Bar di Tablet/Desktop -->
+                        <div class="grid grid-cols-12 gap-2 sm:flex sm:flex-wrap sm:items-center lg:justify-end shrink-0">
+                            <!-- Indikator Tanggal Berjalan -->
+                            <div
+                                class="col-span-7 sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-white border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 min-w-0 shadow-2xs">
+                                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#104982] shrink-0"></i>
+                                <span id="live-current-date" class="truncate">Memuat tanggal...</span>
+                            </div>
 
-                                <!-- Pemilih Tahun Ajaran -->
-                                <div
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#dbe4ee] whitespace-nowrap shadow-2xs">
-                                    <span class="text-[10px] font-bold text-[#104982] uppercase">TA:</span>
+                            <!-- Indikator Online Cloud Sync -->
+                            <button type="button" onclick="pullFromOnlineSpreadsheet()" id="header-cloud-btn"
+                                class="col-span-5 sm:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-[#f4f8fc] border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 transition cursor-pointer min-w-0 shadow-2xs"
+                                title="Klik untuk sinkronisasi real-time dengan Google Spreadsheet">
+                                <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+                                <span id="header-cloud-label" class="truncate">Lokal</span>
+                                <i data-lucide="refresh-cw" class="w-3 h-3 text-[#104982] shrink-0"></i>
+                            </button>
+
+                            <!-- Pemilih Tahun Ajaran -->
+                            <div
+                                class="col-span-7 sm:w-auto inline-flex items-center justify-between sm:justify-start gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-white border border-[#dbe4ee] min-w-0 shadow-2xs">
+                                <div class="flex items-center gap-1 min-w-0 flex-1">
+                                    <span class="text-[10px] font-bold text-[#104982] uppercase shrink-0">TA:</span>
                                     <select id="academic-year-select" onchange="handleAcademicYearChange()"
                                         aria-label="Pilih Tahun Ajaran"
-                                        class="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer [&>option]:text-slate-900 [&>option]:bg-white">
+                                        class="bg-transparent text-[11px] font-bold text-slate-800 focus:outline-none cursor-pointer truncate max-w-full [&>option]:text-slate-900 [&>option]:bg-white">
                                     </select>
-                                    <span id="ta-status-badge"
-                                        class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#104982] text-white">Aktif</span>
                                 </div>
-
-                                <!-- Indikator Online Cloud Sync -->
-                                <button type="button" onclick="pullFromOnlineSpreadsheet()" id="header-cloud-btn"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#f4f8fc] border border-[#dbe4ee] text-[11px] font-semibold text-slate-700 transition cursor-pointer whitespace-nowrap shadow-2xs"
-                                    title="Klik untuk sinkronisasi real-time dengan Google Spreadsheet">
-                                    <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-                                    <span id="header-cloud-label" class="hidden sm:inline">Lokal</span>
-                                    <i data-lucide="refresh-cw" class="w-3 h-3 text-[#104982]"></i>
-                                </button>
+                                <span id="ta-status-badge"
+                                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#104982] text-white shrink-0">Aktif</span>
                             </div>
 
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="handleLogout()"
-                                    class="md:hidden p-2 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-[#dbe4ee] transition cursor-pointer shrink-0 shadow-2xs"
-                                    title="Keluar / Logout" aria-label="Keluar / Logout">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                                </button>
-
-                                <!-- Tombol Input Setoran (Royal Cobalt Blue Accent) -->
-                                <button type="button" onclick="openSetoranModal()"
-                                    class="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-md shadow-[#104982]/20 transition cursor-pointer whitespace-nowrap shrink-0">
-                                    <i data-lucide="plus" class="w-4 h-4"></i>
-                                    <span class="hidden sm:inline">Input </span><span>Setoran</span>
-                                </button>
-                            </div>
+                            <!-- Tombol Input Setoran (Royal Cobalt Blue Accent) -->
+                            <button type="button" onclick="openSetoranModal()"
+                                class="col-span-5 sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold text-white bg-[#104982] hover:bg-[#0d3c6b] shadow-md shadow-[#104982]/20 transition cursor-pointer whitespace-nowrap shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+                                <span class="hidden sm:inline">Input </span><span>Setoran</span>
+                            </button>
                         </div>
                     </div>
                 </div>
